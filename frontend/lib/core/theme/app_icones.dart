@@ -84,6 +84,7 @@ abstract final class AppIcones {
   static const IconData seta = LucideIcons.arrowRight;
   static const IconData expandir = LucideIcons.chevronDown;
   static const IconData confirmar = LucideIcons.check;
+  static const IconData maisAcoes = LucideIcons.ellipsisVertical;
 
   // Estados
   static const IconData sucesso = LucideIcons.circleCheck;

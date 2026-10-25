@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/theme/app_icones.dart';
+import 'icone_em_quadrado.dart';
 
 /// Informa que a geração com IA falhou. Devolve `true` se o aluno tocar em
 /// "Tentar novamente".
@@ -11,7 +13,11 @@ Future<bool> perguntarTentarNovamente(BuildContext context, Object erro) async {
   final tentar = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      icon: const Icon(Icons.cloud_off_outlined),
+      icon: const IconeEmQuadrado(
+        icone: AppIcones.semConexao,
+        tom: TomFuncao.ia,
+        tamanho: 52,
+      ),
       title: const Text('Não foi possível gerar'),
       content: Text(ApiException.mensagemParaIa(erro)),
       actions: [
@@ -20,9 +26,9 @@ Future<bool> perguntarTentarNovamente(BuildContext context, Object erro) async {
           child: const Text('Fechar'),
         ),
         FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size(88, 48)),
+          style: FilledButton.styleFrom(minimumSize: const Size(96, 48)),
           onPressed: () => Navigator.pop(context, true),
-          icon: const Icon(Icons.refresh),
+          icon: const Icon(AppIcones.atualizar, size: 18),
           label: const Text('Tentar novamente'),
         ),
       ],

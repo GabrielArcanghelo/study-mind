@@ -44,6 +44,7 @@ abstract final class AppCores {
   static const fundo = Color(0xFFF5F6FA);
   static const superficie = Color(0xFFFFFFFF);
   static const branco = Color(0xFFFFFFFF);
+  static const transparente = Color(0x00000000);
   static const veu = Color(0x8C000000); // preto 55%
   static const alca = Color(0xFFD5D9E3);
   static const sombraAba = Color(0x14121826); // rgba(18,24,38,0.08)

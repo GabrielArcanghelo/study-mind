@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/rotas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/botao_icone.dart';
 import '../../providers/notificacoes_provider.dart';
 
-/// Sino do AppBar do Início, com o contador de notificações não lidas.
+/// Sino (botão quadrado) do topo do Início, com o contador de notificações não lidas.
 class SinoNotificacoes extends ConsumerWidget {
   const SinoNotificacoes({super.key});
 
@@ -19,15 +22,19 @@ class SinoNotificacoes extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final naoLidas = ref.watch(contadorNaoLidasProvider);
 
-    return IconButton(
-      tooltip: naoLidas > 0
+    final c = context.coresSM;
+    return BotaoIcone(
+      icone: AppIcones.notificacoes,
+      dica: naoLidas > 0
           ? 'Notificações ($naoLidas não lidas)'
           : 'Notificações',
-      onPressed: () => context.push(Rotas.notificacoes),
-      icon: Badge(
+      aoPressionar: () => context.push(Rotas.notificacoes),
+      // Laranja escuro: tom de "lembrete" com contraste para o número branco.
+      selo: Badge(
         isLabelVisible: naoLidas > 0,
+        backgroundColor: c.chamaTexto,
+        textColor: c.superficie,
         label: Text(rotulo(naoLidas)),
-        child: const Icon(Icons.notifications_outlined),
       ),
     );
   }

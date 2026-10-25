@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Mensagem amigável para listas sem itens (ou telas ainda sem conteúdo).
+import '../../core/theme/cores_study_mind.dart';
+import 'icone_em_quadrado.dart';
+
+/// Mensagem amigável para listas sem itens (ou telas ainda sem conteúdo):
+/// ícone grande num quadrado suave, título, texto e botão, centralizados.
 class EstadoVazio extends StatelessWidget {
   const EstadoVazio({
     super.key,
@@ -8,6 +12,7 @@ class EstadoVazio extends StatelessWidget {
     required this.titulo,
     this.mensagem,
     this.acao,
+    this.tom = TomFuncao.primaria,
   });
 
   final IconData icone;
@@ -17,32 +22,40 @@ class EstadoVazio extends StatelessWidget {
   /// Botão opcional, ex.: "Criar matéria".
   final Widget? acao;
 
+  /// Cor da função do ícone (ex.: violeta quando a ação é gerar com IA).
+  final TomFuncao tom;
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icone, size: 64, color: tema.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              titulo,
-              style: tema.textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            if (mensagem != null) ...[
-              const SizedBox(height: 8),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(28),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconeEmQuadrado.grande(icone: icone, tom: tom),
+              const SizedBox(height: 22),
               Text(
-                mensagem!,
-                style: tema.textTheme.bodyMedium,
+                titulo,
+                style: tema.textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
+              if (mensagem != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  mensagem!,
+                  style: tema.textTheme.bodyMedium?.copyWith(
+                    color: context.coresSM.textoSuave,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (acao != null) ...[const SizedBox(height: 24), acao!],
             ],
-            if (acao != null) ...[const SizedBox(height: 24), acao!],
-          ],
+          ),
         ),
       ),
     );
