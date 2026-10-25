@@ -6,6 +6,10 @@ import '../../../perfil/presentation/widgets/botao_perfil.dart';
 import '../../data/models/filtro_historico.dart';
 import '../widgets/aba_historico.dart';
 import '../widgets/aba_proximas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/fab_estendido.dart';
+import '../../../../shared/widgets/seletor_abas.dart';
 
 /// Aba Agenda, com duas abas internas: **Próximas** (em andamento e
 /// agendadas) e **Histórico** (sessões passadas, com filtros).
@@ -81,31 +85,46 @@ class _AgendaScreenState extends State<AgendaScreen>
 
   @override
   Widget build(BuildContext context) {
+    final celular = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Agenda'),
-        actions: const [BotaoPerfil()],
-        bottom: TabBar(
-          controller: _abas,
-          tabs: const [
-            Tab(icon: Icon(Icons.event_outlined), text: 'Próximas'),
-            Tab(icon: Icon(Icons.history), text: 'Histórico'),
-          ],
-        ),
-      ),
       floatingActionButton: _abas.index == _indiceProximas
-          ? FloatingActionButton.extended(
-              onPressed: () => context.go(Rotas.novaSessao),
-              icon: const Icon(Icons.add),
-              label: const Text('Agendar'),
+          ? FabEstendido(
+              aoPressionar: () => context.go(Rotas.novaSessao),
+              icone: AppIcones.adicionar,
+              rotulo: 'Agendar',
             )
           : null,
-      body: TabBarView(
-        controller: _abas,
-        children: [
-          const AbaProximas(),
-          AbaHistorico(filtro: _filtro),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Column(
+                  children: [
+                    TituloAba(
+                      titulo: 'Agenda',
+                      acoes: [if (celular) const BotaoPerfil()],
+                    ),
+                    SeletorAbas(
+                      controller: _abas,
+                      abas: const ['Próximas', 'Histórico'],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _abas,
+                children: [
+                  const AbaProximas(),
+                  AbaHistorico(filtro: _filtro),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

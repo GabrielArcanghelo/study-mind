@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/datas.dart';
 import '../../data/models/sessao.dart';
 import '../../data/regras_sessao.dart';
@@ -7,7 +9,9 @@ import '../../providers/sessoes_provider.dart';
 import 'etiqueta_situacao.dart';
 import 'marcador_materia.dart';
 
-/// Sessão na lista da agenda: horário (UTC-3), título, matéria e situação.
+/// Sessão na lista da agenda: horário (UTC-3) à esquerda, título, matéria
+/// e a etiqueta da situação. Na "Hora de começar" o cartão inteiro fica
+/// azul (é o destaque da tela).
 class CartaoSessao extends StatelessWidget {
   const CartaoSessao({
     super.key,
@@ -25,30 +29,48 @@ class CartaoSessao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final c = context.coresSM;
+    final situacao = situacaoDe(sessao, agora);
+    final destaque = situacao == SituacaoSessao.horaDeComecar;
+    final corTexto = destaque ? c.noPrimaria : c.tinta;
+    final corSuave = destaque ? c.noPrimaria.withValues(alpha: 0.85) : c.textoSuave;
+    final raio = BorderRadius.circular(destaque ? AppRaios.destaque : AppRaios.cartao);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      color: destaque ? c.primaria : c.superficie,
+      shape: RoundedRectangleBorder(
+        borderRadius: raio,
+        side: destaque ? BorderSide.none : BorderSide(color: c.borda),
+      ),
       child: InkWell(
+        borderRadius: raio,
         onTap: aoTocar,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
           child: Row(
             children: [
               SizedBox(
-                width: 56,
+                width: 58,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       Datas.formatarHora(sessao.inicioPrevisto),
-                      style: tema.textTheme.titleSmall,
+                      style: TextStyle(
+                        fontFamily: AppFontes.titulos,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 17,
+                        color: corTexto,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                    Text(_fimExibido(sessao), style: tema.textTheme.bodySmall),
+                    Text(
+                      _fimExibido(sessao),
+                      style: tema.textTheme.bodySmall?.copyWith(color: corSuave),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,15 +79,21 @@ class CartaoSessao extends StatelessWidget {
                       sessao.titulo,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: tema.textTheme.titleMedium,
+                      style: tema.textTheme.titleMedium?.copyWith(
+                        color: corTexto,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    MarcadorMateria(assunto: assunto),
+                    MarcadorMateria(
+                      assunto: assunto,
+                      corTexto: destaque ? corSuave : null,
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              EtiquetaSituacao(situacao: situacaoDe(sessao, agora)),
+              EtiquetaSituacao(situacao: situacao, sobreDestaque: destaque),
             ],
           ),
         ),

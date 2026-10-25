@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_exception.dart';
+import '../../../../core/theme/app_icones.dart';
 import '../../../../core/utils/formatadores.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 import '../../../../core/utils/validadores.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
 import '../../data/models/metas.dart';
@@ -66,8 +69,24 @@ class _DialogoMetasState extends ConsumerState<DialogoMetas> {
     final envio = ref.watch(metasControllerProvider);
     final editando = widget.metas.temAlguma;
 
+    final tema = Theme.of(context);
     return AlertDialog(
-      title: Text(editando ? 'Editar metas' : 'Definir metas'),
+      title: Row(
+        children: [
+          const IconeEmQuadrado(
+            icone: AppIcones.metas,
+            tom: TomFuncao.sucesso,
+            tamanho: 48,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              editando ? 'Editar metas' : 'Definir metas',
+              style: tema.textTheme.headlineSmall,
+            ),
+          ),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formulario,
@@ -81,7 +100,7 @@ class _DialogoMetasState extends ConsumerState<DialogoMetas> {
               _CampoMeta(
                 controlador: _diaria,
                 rotulo: 'Meta diária (minutos)',
-                icone: Icons.today_outlined,
+                icone: AppIcones.hoje,
                 maximo: Validadores.limiteMetaDiaria,
                 habilitado: !envio.isLoading,
                 autofoco: true,
@@ -90,7 +109,7 @@ class _DialogoMetasState extends ConsumerState<DialogoMetas> {
               _CampoMeta(
                 controlador: _semanal,
                 rotulo: 'Meta semanal (minutos)',
-                icone: Icons.date_range_outlined,
+                icone: AppIcones.periodo,
                 maximo: Validadores.limiteMetaSemanal,
                 habilitado: !envio.isLoading,
                 aoConfirmar: _salvar,
@@ -140,24 +159,27 @@ class _CampoMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controlador,
-      autofocus: autofoco,
-      enabled: habilitado,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      textInputAction: aoConfirmar == null
-          ? TextInputAction.next
-          : TextInputAction.done,
-      onFieldSubmitted: aoConfirmar == null ? null : (_) => aoConfirmar!(),
-      validator: Validadores.metaMinutos(maximo),
-      decoration: InputDecoration(
-        labelText: rotulo,
-        prefixIcon: Icon(icone),
-        helperText:
-            'De 1 a $maximo min (${Formatadores.minutos(maximo)}). '
-            'Deixe em branco para não ter meta.',
-        helperMaxLines: 2,
+    return CampoComRotulo(
+      rotulo: rotulo,
+      child: TextFormField(
+        controller: controlador,
+        autofocus: autofoco,
+        enabled: habilitado,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        textInputAction: aoConfirmar == null
+            ? TextInputAction.next
+            : TextInputAction.done,
+        onFieldSubmitted: aoConfirmar == null ? null : (_) => aoConfirmar!(),
+        validator: Validadores.metaMinutos(maximo),
+        style: Theme.of(context).textTheme.titleLarge,
+        decoration: InputDecoration(
+          prefixIcon: Icon(icone, size: 20),
+          helperText:
+              'De 1 a $maximo min (${Formatadores.minutos(maximo)}). '
+              'Deixe em branco para não ter meta.',
+          helperMaxLines: 2,
+        ),
       ),
     );
   }

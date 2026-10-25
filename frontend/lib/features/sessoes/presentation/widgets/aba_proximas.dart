@@ -15,6 +15,8 @@ import '../../providers/sessoes_provider.dart';
 import 'cartao_em_andamento.dart';
 import 'cartao_sessao.dart';
 import 'com_relogio.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
 
 /// Aba "Próximas" da Agenda: sessão em andamento em destaque e as próximas
 /// sessões agrupadas por dia. O que já passou fica na aba "Histórico".
@@ -87,7 +89,7 @@ class AbaProximas extends ConsumerWidget {
     void abrir(Sessao sessao) => context.go(Rotas.sessao(sessao.id));
 
     Widget cartao(Sessao sessao) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: CartaoSessao(
         sessao: sessao,
         assunto: catalogo?.assunto(sessao.idAssunto),
@@ -96,9 +98,10 @@ class AbaProximas extends ConsumerWidget {
       ),
     );
 
+    // Sobrelinha do dia: "HOJE", "AMANHÃ", "TER., 27/10".
     Widget titulo(String texto) => Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Text(texto, style: tema.textTheme.titleMedium),
+      padding: const EdgeInsets.only(top: 14, bottom: 10),
+      child: Text(texto.toUpperCase(), style: tema.textTheme.labelSmall),
     );
 
     return [
@@ -108,15 +111,16 @@ class AbaProximas extends ConsumerWidget {
           assunto: catalogo?.assunto(sessao.idAssunto),
           aoTocar: () => abrir(sessao),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
       ],
       if (agenda.proximas.isEmpty)
-        const Card(
-          margin: EdgeInsets.only(top: 8),
-          child: ListTile(
-            leading: Icon(Icons.event_available_outlined),
-            title: Text('Nenhuma sessão agendada'),
-            subtitle: Text('Toque em “Agendar” para planejar a próxima.'),
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: AvisoInline(
+            tipo: TipoAviso.info,
+            icone: AppIcones.hoje,
+            titulo: 'Nenhuma sessão agendada',
+            mensagem: 'Toque em “Agendar” para planejar a próxima.',
           ),
         ),
       for (final MapEntry(key: dia, value: doDia)
@@ -136,7 +140,7 @@ class _AgendaVazia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EstadoVazio(
-      icone: Icons.event_outlined,
+      icone: AppIcones.agenda,
       titulo: 'Nenhuma sessão agendada',
       mensagem:
           'Planeje seus horários de estudo: você recebe um lembrete '
@@ -144,7 +148,7 @@ class _AgendaVazia extends StatelessWidget {
       acao: FilledButton.icon(
         style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
         onPressed: () => context.go(Rotas.novaSessao),
-        icon: const Icon(Icons.add),
+        icon: const Icon(AppIcones.adicionar, size: 20),
         label: const Text('Agendar sessão'),
       ),
     );

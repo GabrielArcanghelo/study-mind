@@ -8,7 +8,10 @@ import '../../../../shared/widgets/aviso_erro.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
-import '../../../materias/presentation/widgets/seletor_cor.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../core/theme/paleta_materias.dart';
 import '../../providers/acoes_sessao_provider.dart';
 import '../../providers/sessoes_provider.dart';
 
@@ -133,7 +136,7 @@ class _FolhaEstudarAgoraState extends ConsumerState<FolhaEstudarAgora> {
     );
     if (semAssuntos) {
       return EstadoVazio(
-        icone: Icons.school_outlined,
+        icone: AppIcones.estudar,
         titulo: 'Nenhum assunto para estudar',
         mensagem:
             'Toda sessão fica ligada a um assunto de uma matéria. '
@@ -141,7 +144,7 @@ class _FolhaEstudarAgoraState extends ConsumerState<FolhaEstudarAgora> {
         acao: FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: () => _irPara(Rotas.estudar),
-          icon: const Icon(Icons.arrow_forward),
+          icon: const Icon(AppIcones.seta, size: 20),
           label: const Text('Ir para Estudar'),
         ),
       );
@@ -156,14 +159,17 @@ class _FolhaEstudarAgoraState extends ConsumerState<FolhaEstudarAgora> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Estudar agora', style: tema.textTheme.titleLarge),
+              Text('Estudar agora', style: tema.textTheme.headlineSmall),
+              const SizedBox(height: 4),
               Text(
                 'Escolha o assunto. O cronômetro começa ao tocar em Iniciar.',
-                style: tema.textTheme.bodySmall,
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: context.coresSM.textoSuave,
+                ),
               ),
             ],
           ),
@@ -171,6 +177,7 @@ class _FolhaEstudarAgoraState extends ConsumerState<FolhaEstudarAgora> {
         Flexible(
           child: ListView(
             shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             children: [
               for (final materia in catalogo.materias)
                 ..._itensDaMateria(context, materia, selecionado?.assuntoId),
@@ -194,40 +201,114 @@ class _FolhaEstudarAgoraState extends ConsumerState<FolhaEstudarAgora> {
     int? idSelecionado,
   ) {
     final tema = Theme.of(context);
-    final cor = corDeHex(materia.cor) ?? tema.colorScheme.primary;
+    final c = context.coresSM;
+    final cor = context.coresMateria(materia.cor).cor;
 
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        padding: const EdgeInsets.fromLTRB(2, 16, 2, 8),
         child: Row(
           children: [
-            Icon(Icons.circle, size: 10, color: cor),
-            const SizedBox(width: 8),
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text(materia.nome, style: tema.textTheme.titleSmall),
+              child: Text(
+                materia.nome,
+                style: tema.textTheme.titleSmall?.copyWith(
+                  color: c.textoSuave,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
+              ),
             ),
           ],
         ),
       ),
       if (materia.assuntos.isEmpty)
-        const ListTile(
-          enabled: false,
-          leading: Icon(Icons.radio_button_unchecked),
-          title: Text('Sem assuntos — cadastre um na aba Estudar'),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            'Sem assuntos — cadastre um na aba Estudar',
+            style: tema.textTheme.bodySmall,
+          ),
         ),
       for (final assunto in materia.assuntos)
-        ListTile(
+        Padding(
           key: assunto.assuntoId == idSelecionado ? _chaveSelecionado : null,
-          selected: assunto.assuntoId == idSelecionado,
-          leading: Icon(
-            assunto.assuntoId == idSelecionado
-                ? Icons.radio_button_checked
-                : Icons.radio_button_unchecked,
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _ItemAssunto(
+            nome: assunto.assuntoNome,
+            selecionado: assunto.assuntoId == idSelecionado,
+            aoTocar: () => setState(() => _escolhido = assunto.assuntoId),
           ),
-          title: Text(assunto.assuntoNome),
-          onTap: () => setState(() => _escolhido = assunto.assuntoId),
         ),
     ];
+  }
+}
+
+/// Assunto como cartão com "rádio"; o escolhido fica azul.
+class _ItemAssunto extends StatelessWidget {
+  const _ItemAssunto({
+    required this.nome,
+    required this.selecionado,
+    required this.aoTocar,
+  });
+
+  final String nome;
+  final bool selecionado;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    final raio = BorderRadius.circular(AppRaios.cartao);
+    return Semantics(
+      selected: selecionado,
+      button: true,
+      child: Material(
+        color: selecionado ? c.primariaSuave : c.superficie,
+        shape: RoundedRectangleBorder(
+          borderRadius: raio,
+          side: BorderSide(
+            color: selecionado ? c.primaria : c.borda,
+            width: selecionado ? 2 : 1,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: raio,
+          onTap: aoTocar,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(
+                    selecionado ? AppIcones.marcado : AppIcones.naoMarcado,
+                    size: 22,
+                    color: selecionado ? c.primaria : c.textoSuave,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      nome,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        height: 1.3,
+                        fontWeight: selecionado ? FontWeight.w600 : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -251,8 +332,9 @@ class _Rodape extends ConsumerWidget {
     final selecionado = this.selecionado;
     final idOutra = idOutraEmAndamento;
 
+    final tema = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -264,33 +346,48 @@ class _Rodape extends ConsumerWidget {
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () => aoVerOutra(idOutra),
-                icon: const Icon(Icons.timer_outlined),
+                icon: const Icon(AppIcones.timer, size: 18),
                 label: const Text('Ver sessão em andamento'),
               ),
             ],
             const SizedBox(height: 12),
           ],
-          Text(
-            selecionado == null
-                ? 'Nenhum assunto escolhido'
-                : '${selecionado.materiaNome} › ${selecionado.assuntoNome}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 8),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-            onPressed: selecionado == null || acao.isLoading
-                ? null
-                : () => aoIniciar(selecionado.assuntoId),
-            icon: acao.isLoading
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.play_arrow),
-            label: const Text('Iniciar'),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Você vai estudar', style: tema.textTheme.bodySmall),
+                    Text(
+                      selecionado == null
+                          ? 'Nenhum assunto escolhido'
+                          : '${selecionado.materiaNome} › '
+                                '${selecionado.assuntoNome}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(128, 52)),
+                onPressed: selecionado == null || acao.isLoading
+                    ? null
+                    : () => aoIniciar(selecionado.assuntoId),
+                icon: acao.isLoading
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(AppIcones.iniciar, size: 20),
+                label: const Text('Iniciar'),
+              ),
+            ],
           ),
         ],
       ),

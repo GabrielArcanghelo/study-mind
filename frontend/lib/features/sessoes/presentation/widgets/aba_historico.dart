@@ -14,8 +14,10 @@ import '../../data/regras_sessao.dart';
 import '../../providers/historico_provider.dart';
 import '../../providers/sessoes_provider.dart';
 import 'barra_filtros_historico.dart';
-import 'cartao_sessao.dart';
+import 'cartao_historico.dart';
 import 'resumo_historico.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 
 /// Aba "Histórico" da Agenda (US07): sessões passadas, com filtros que
 /// ficam na URL, resumo do filtro e paginação por "Carregar mais".
@@ -56,7 +58,7 @@ class AbaHistorico extends ConsumerWidget {
           hoje: hoje,
           aoMudar: (novo) => _mudar(context, novo),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         ...historico.when(
           skipLoadingOnReload: true,
           loading: () => const [
@@ -87,7 +89,7 @@ class AbaHistorico extends ConsumerWidget {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 32),
         child: EstadoVazio(
-          icone: Icons.history,
+          icone: AppIcones.historico,
           titulo: 'Nenhuma sessão nos últimos 30 dias',
           mensagem:
               'As sessões concluídas, canceladas ou perdidas aparecem '
@@ -98,13 +100,13 @@ class AbaHistorico extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: EstadoVazio(
-        icone: Icons.filter_alt_off_outlined,
+        icone: AppIcones.buscaVazia,
+        tom: TomFuncao.neutro,
         titulo: 'Nenhuma sessão encontrada com esses filtros',
-        acao: OutlinedButton.icon(
+        acao: OutlinedButton(
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: () => _mudar(context, const FiltroHistorico()),
-          icon: const Icon(Icons.clear_all),
-          label: const Text('Limpar filtros'),
+          child: const Text('Limpar filtros'),
         ),
       ),
     );
@@ -124,16 +126,16 @@ class AbaHistorico extends ConsumerWidget {
       ResumoHistorico(total: estado.total, tempoEstudado: estado.tempoTotal),
       for (final grupo in agruparHistorico(estado.itens)) ...[
         Padding(
-          padding: const EdgeInsets.only(top: 16, bottom: 8),
+          padding: const EdgeInsets.only(top: 18, bottom: 10),
           child: Text(
-            _tituloDoDia(grupo.dia, hoje),
-            style: tema.textTheme.titleMedium,
+            _tituloDoDia(grupo.dia, hoje).toUpperCase(),
+            style: tema.textTheme.labelSmall,
           ),
         ),
         for (final sessao in grupo.sessoes)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: CartaoSessao(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: CartaoHistorico(
               sessao: sessao,
               assunto: catalogo?.assunto(sessao.idAssunto),
               agora: agora,
@@ -184,8 +186,9 @@ class AbaHistorico extends ConsumerWidget {
               onPressed: controller.carregarMais,
               icon: Icon(
                 estado.erroAoCarregarMais != null
-                    ? Icons.refresh
-                    : Icons.expand_more,
+                    ? AppIcones.atualizar
+                    : AppIcones.expandir,
+                size: 18,
               ),
               label: Text(
                 estado.erroAoCarregarMais != null

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/anel_progresso.dart';
 import '../../data/models/sessao.dart';
 import '../../data/regras_sessao.dart';
 
-/// Timer circular de uma sessão em andamento.
+/// Timer circular (anel de 272 px) de uma sessão em andamento.
 ///
 /// Não guarda estado: recebe [agora] (de um `ComRelogio`) e calcula o tempo
 /// a partir de `iniciada_em`, que veio da API. Na sessão agendada é uma
@@ -12,7 +15,7 @@ import '../../data/regras_sessao.dart';
 class RelogioSessao extends StatelessWidget {
   const RelogioSessao({super.key, required this.sessao, required this.agora});
 
-  static const _tamanho = 220.0;
+  static const _tamanho = 272.0;
 
   final Sessao sessao;
   final DateTime agora;
@@ -20,7 +23,7 @@ class RelogioSessao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = tema.colorScheme;
+    final c = context.coresSM;
     final restante = tempoRestante(sessao, agora);
     final total = sessao.duracao.inSeconds;
     final progresso = total == 0 ? 1.0 : 1 - restante.inSeconds / total;
@@ -36,40 +39,39 @@ class RelogioSessao extends StatelessWidget {
                 : 'Faltam ${formatarCronometro(restante)}',
           );
 
-    final cor = !sessao.imediata
-        ? null
-        : esgotado
-        ? cores.error
-        : pertoDoTeto(sessao, agora)
-        ? cores.tertiary
-        : null;
+    // Azul no normal; laranja perto do limite ou no limite da imediata.
+    final cor = sessao.imediata && (esgotado || pertoDoTeto(sessao, agora))
+        ? c.chama
+        : c.primaria;
+    final longo = tempo.length > 5;
 
     return Semantics(
       label: descricao,
-      child: SizedBox.square(
-        dimension: _tamanho,
-        child: Stack(
-          fit: StackFit.expand,
+      excludeSemantics: true,
+      child: AnelProgresso(
+        valor: progresso,
+        cor: cor,
+        trilho: c.trilho,
+        tamanho: _tamanho,
+        espessura: 14,
+        centro: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(
-              value: progresso,
-              strokeWidth: 10,
-              color: cor,
-              backgroundColor: cores.surfaceContainerHighest,
-            ),
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    tempo,
-                    style: tema.textTheme.displayMedium?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  Text(legenda, style: tema.textTheme.bodyMedium),
-                ],
+            if (sessao.imediata && esgotado) ...[
+              Icon(AppIcones.timerEsgotado, color: c.chama, size: 30),
+              const SizedBox(height: 6),
+            ],
+            Text(
+              tempo,
+              style: tema.textTheme.displayLarge?.copyWith(
+                fontSize: longo ? 48 : 60,
+                color: c.tinta,
               ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              legenda,
+              style: tema.textTheme.bodyMedium?.copyWith(color: c.textoSuave),
             ),
           ],
         ),

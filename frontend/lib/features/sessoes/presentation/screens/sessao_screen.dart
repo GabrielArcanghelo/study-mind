@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/router/rotas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_tema.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
@@ -15,6 +18,7 @@ import '../widgets/acoes_sessao.dart';
 import '../widgets/cabecalho_sessao.dart';
 import '../widgets/com_relogio.dart';
 import '../widgets/escolha_teto.dart';
+import '../widgets/etiqueta_situacao.dart';
 import '../widgets/relogio_sessao.dart';
 
 /// Detalhe de uma sessão com o timer e as ações (iniciar, concluir, cancelar).
@@ -99,9 +103,16 @@ class _SessaoScreenState extends ConsumerState<SessaoScreen> {
     final sessao = ref.watch(sessaoProvider(widget.sessaoId));
     final catalogo = ref.watch(catalogoAssuntosProvider).value;
     final acao = ref.watch(acoesSessaoControllerProvider);
+    // Sessão em andamento (e limite atingido) é sempre no modo foco escuro,
+    // mesmo com o app no tema claro: menos distração durante o estudo.
+    final foco = sessao.value?.status == StatusSessao.emAndamento;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sessão de estudo')),
+    final tela = Scaffold(
+      appBar: CabecalhoTela(
+        titulo: foco ? null : 'Sessão',
+        acoes: const [],
+        aoVoltar: () => _voltar(context),
+      ),
       body: sessao.when(
         skipLoadingOnReload: true,
         loading: () => const Carregando(),
@@ -120,6 +131,15 @@ class _SessaoScreenState extends ConsumerState<SessaoScreen> {
         ),
       ),
     );
+    return foco ? Theme(data: AppTema.escuro, child: tela) : tela;
+  }
+
+  void _voltar(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(Rotas.agenda);
+    }
   }
 
   Widget _conteudo(
@@ -131,34 +151,40 @@ class _SessaoScreenState extends ConsumerState<SessaoScreen> {
   ) {
     final situacao = situacaoDe(sessao, agora);
     final idOutra = _idOutraEmAndamento;
+    final foco = sessao.status == StatusSessao.emAndamento;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: 560),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CabecalhoSessao(
-                sessao: sessao,
-                assunto: assunto,
-                situacao: situacao,
-              ),
-              const SizedBox(height: 24),
-              if (sessao.status == StatusSessao.emAndamento) ...[
+              if (foco) ...[
+                Center(child: _SeloFoco(situacao: situacao)),
+                const SizedBox(height: 18),
+                CabecalhoFoco(sessao: sessao, assunto: assunto),
+                const SizedBox(height: 28),
                 Center(
                   child: RelogioSessao(sessao: sessao, agora: agora),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 28),
+              ] else ...[
+                CabecalhoSessao(
+                  sessao: sessao,
+                  assunto: assunto,
+                  situacao: situacao,
+                ),
+                const SizedBox(height: 14),
               ],
               AvisoDaSituacao(sessao: sessao, situacao: situacao),
               if (pertoDoTeto(sessao, agora)) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 AvisoPertoDoTeto(sessao: sessao, agora: agora),
               ],
               if (acao.hasError) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 AvisoErro(mensagem: ApiException.mensagemDe(acao.error!)),
                 if (idOutra != null) ...[
                   const SizedBox(height: 8),
@@ -167,12 +193,12 @@ class _SessaoScreenState extends ConsumerState<SessaoScreen> {
                       minimumSize: const Size(0, 48),
                     ),
                     onPressed: () => context.go(Rotas.sessao(idOutra)),
-                    icon: const Icon(Icons.timer_outlined),
+                    icon: const Icon(AppIcones.timer, size: 18),
                     label: const Text('Ver sessão em andamento'),
                   ),
                 ],
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
               if (situacao == SituacaoSessao.limiteAtingido)
                 EscolhaTeto(
                   sessao: sessao,
@@ -195,5 +221,21 @@ class _SessaoScreenState extends ConsumerState<SessaoScreen> {
         ),
       ),
     );
+  }
+}
+
+/// "MODO FOCO" no topo, ou a etiqueta da situação quando ela pede atenção
+/// (ex.: "Limite atingido", "Tempo esgotado").
+class _SeloFoco extends StatelessWidget {
+  const _SeloFoco({required this.situacao});
+
+  final SituacaoSessao situacao;
+
+  @override
+  Widget build(BuildContext context) {
+    if (situacao != SituacaoSessao.emAndamento) {
+      return EtiquetaSituacao(situacao: situacao);
+    }
+    return Text('MODO FOCO', style: Theme.of(context).textTheme.labelSmall);
   }
 }

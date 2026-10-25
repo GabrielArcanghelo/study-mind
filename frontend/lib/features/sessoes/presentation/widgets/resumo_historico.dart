@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../data/regras_sessao.dart';
 
-/// Resumo do topo do histórico: quantas sessões atendem ao filtro e o tempo
-/// estudado nelas (só as concluídas). Os dois números vêm do servidor e
-/// cobrem todas as páginas, não só as já carregadas.
+/// Resumo do topo do histórico, em dois cartões: quantas sessões atendem ao
+/// filtro e o tempo estudado nelas (só as concluídas, em verde). Os dois
+/// números vêm do servidor e cobrem todas as páginas, não só as carregadas.
 class ResumoHistorico extends StatelessWidget {
   const ResumoHistorico({
     super.key,
@@ -17,37 +19,86 @@ class ResumoHistorico extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-
-    Widget numero(String valor, String legenda) => Expanded(
-      child: Column(
+    final c = context.coresSM;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(valor, style: tema.textTheme.titleLarge),
-          const SizedBox(height: 2),
-          Text(
-            legenda,
-            style: tema.textTheme.bodySmall,
-            textAlign: TextAlign.center,
+          Expanded(
+            child: _Cartao(
+              valor: '$total',
+              legenda: total == 1 ? 'sessão' : 'sessões',
+              fundo: c.superficie,
+              borda: c.borda,
+              corValor: c.tinta,
+              corLegenda: c.textoSuave,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _Cartao(
+              valor: tempoEstudado == Duration.zero
+                  ? '0 min'
+                  : formatarDuracao(tempoEstudado),
+              legenda: 'estudados (só concluídas)',
+              fundo: c.sucessoSuave,
+              borda: c.sucessoSuave,
+              corValor: c.sucessoForte,
+              corLegenda: c.sucessoForte,
+            ),
           ),
         ],
       ),
     );
+  }
+}
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          children: [
-            numero('$total', total == 1 ? 'sessão' : 'sessões'),
-            numero(
-              tempoEstudado == Duration.zero
-                  ? '0 min'
-                  : formatarDuracao(tempoEstudado),
-              'estudados (só concluídas)',
+class _Cartao extends StatelessWidget {
+  const _Cartao({
+    required this.valor,
+    required this.legenda,
+    required this.fundo,
+    required this.borda,
+    required this.corValor,
+    required this.corLegenda,
+  });
+
+  final String valor;
+  final String legenda;
+  final Color fundo;
+  final Color borda;
+  final Color corValor;
+  final Color corLegenda;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: fundo,
+        borderRadius: BorderRadius.circular(AppRaios.destaque),
+        border: Border.all(color: borda),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            valor,
+            style: TextStyle(
+              fontFamily: AppFontes.titulos,
+              fontWeight: FontWeight.w800,
+              fontSize: 24,
+              color: corValor,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            legenda,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: corLegenda,
+            ),
+          ),
+        ],
       ),
     );
   }

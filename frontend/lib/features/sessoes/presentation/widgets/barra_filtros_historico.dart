@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/datas.dart';
+import '../../../../shared/widgets/folha_inferior.dart';
 import '../../data/models/filtro_historico.dart';
-import '../../data/models/sessao.dart';
 import '../../providers/sessoes_provider.dart';
+import 'folha_filtros_historico.dart';
 
-/// Filtros do histórico: matéria, status e período (atalhos + personalizado).
+/// Barra compacta do histórico: botão "Filtros" (abre a folha inferior) e
+/// os filtros ativos como chips removíveis (✕). Sem filtros, mostra atalhos
+/// para o período e a matéria, que também abrem a folha.
 ///
 /// Não guarda estado: cada mudança devolve um novo [FiltroHistorico] em
 /// [aoMudar], e quem chama o grava na URL.
@@ -26,138 +32,212 @@ class BarraFiltrosHistorico extends StatelessWidget {
   final ValueChanged<FiltroHistorico> aoMudar;
   final DataCalendario hoje;
 
-  static const _rotulosStatus = {
-    StatusSessao.concluida: 'Concluídas',
-    StatusSessao.cancelada: 'Canceladas',
-    StatusSessao.perdida: 'Perdidas',
-  };
-
-  Future<void> _escolherIntervalo(BuildContext context) async {
-    final atual = filtro.intervalo(hoje);
-    DateTime comoData(DataCalendario dia) =>
-        DateTime(dia.ano, dia.mes, dia.dia);
-
-    final escolhido = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: comoData(hoje),
-      initialDateRange: DateTimeRange(
-        start: comoData(atual.de),
-        end: comoData(atual.ate),
-      ),
-      helpText: 'Escolha o período',
-      saveText: 'Aplicar',
-    );
-    if (escolhido == null) return;
-
-    // O seletor trabalha com dias de calendário; só ano, mês e dia importam.
-    DataCalendario dia(DateTime data) =>
-        DataCalendario(data.year, data.month, data.day);
-    aoMudar(
-      FiltroHistorico.personalizado(
-        materiaId: filtro.materiaId,
-        status: filtro.status,
-        de: dia(escolhido.start),
-        ate: dia(escolhido.end),
+  void _abrirFolha(BuildContext context) {
+    mostrarFolhaInferior<void>(
+      context,
+      builder: (_) => FolhaFiltrosHistorico(
+        filtro: filtro,
+        catalogo: catalogo,
+        hoje: hoje,
+        aoMudar: aoMudar,
       ),
     );
   }
 
-  String _rotuloPersonalizado() {
-    final de = filtro.de;
-    final ate = filtro.ate;
-    if (filtro.periodo != PeriodoHistorico.personalizado ||
-        de == null ||
-        ate == null) {
-      return PeriodoHistorico.personalizado.rotulo;
-    }
-    String formatar(DataCalendario dia) =>
-        dia.ano == hoje.ano ? dia.formatarDiaMes() : dia.formatar();
-    return '${formatar(de)} – ${formatar(ate)}';
-  }
+  int get _ativos => [
+    filtro.materiaId != null,
+    filtro.status != null,
+    filtro.periodo != FiltroHistorico.periodoPadrao,
+  ].where((ativo) => ativo).length;
+
+  String _nomeDaMateria(int id) =>
+      catalogo?.materias.where((m) => m.id == id).firstOrNull?.nome ??
+      'Matéria selecionada';
 
   @override
   Widget build(BuildContext context) {
-    final materias = catalogo?.materias ?? const <MateriaDoCatalogo>[];
     final materiaId = filtro.materiaId;
-    final materiaConhecida = materias.any((materia) => materia.id == materiaId);
+    final status = filtro.status;
+    void abrir() => _abrirFolha(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        DropdownButtonFormField<int?>(
-          // A URL pode mudar por fora (limpar filtros, voltar): recria o campo.
-          key: ValueKey(materiaId),
-          initialValue: materiaId,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Matéria'),
-          onChanged: catalogo == null
-              ? null
-              : (id) => aoMudar(
-                  id == null
-                      ? filtro.copiarCom(semMateria: true)
-                      : filtro.copiarCom(materiaId: id),
-                ),
-          items: [
-            const DropdownMenuItem<int?>(
-              value: null,
-              child: Text('Todas as matérias'),
+        _BotaoFiltros(ativos: _ativos, aoTocar: abrir),
+        if (!filtro.temFiltrosAtivos) ...[
+          _ChipAtalho(rotulo: filtro.periodo.rotulo, aoTocar: abrir),
+          _ChipAtalho(rotulo: 'Matéria', aoTocar: abrir),
+        ] else ...[
+          if (filtro.periodo != FiltroHistorico.periodoPadrao)
+            _ChipRemovivel(
+              rotulo: rotuloDoPeriodo(filtro, hoje),
+              aoRemover: () =>
+                  aoMudar(filtro.comPeriodo(FiltroHistorico.periodoPadrao)),
             ),
-            for (final materia in materias)
-              DropdownMenuItem<int?>(
-                value: materia.id,
-                child: Text(materia.nome, overflow: TextOverflow.ellipsis),
-              ),
-            // Matéria da URL que não está (ainda) no catálogo.
-            if (materiaId != null && !materiaConhecida)
-              DropdownMenuItem<int?>(
-                value: materiaId,
-                child: const Text('Matéria selecionada'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            ChoiceChip(
-              label: const Text('Todos os status'),
-              selected: filtro.status == null,
-              onSelected: (_) => aoMudar(filtro.copiarCom(semStatus: true)),
+          if (materiaId != null)
+            _ChipRemovivel(
+              rotulo: _nomeDaMateria(materiaId),
+              aoRemover: () => aoMudar(filtro.copiarCom(semMateria: true)),
             ),
-            for (final status in statusDoHistorico)
-              ChoiceChip(
-                label: Text(_rotulosStatus[status]!),
-                selected: filtro.status == status,
-                onSelected: (_) => aoMudar(filtro.copiarCom(status: status)),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final periodo in const [
-              PeriodoHistorico.ultimos7Dias,
-              PeriodoHistorico.ultimos30Dias,
-              PeriodoHistorico.esteMes,
-            ])
-              ChoiceChip(
-                label: Text(periodo.rotulo),
-                selected: filtro.periodo == periodo,
-                onSelected: (_) => aoMudar(filtro.comPeriodo(periodo)),
-              ),
-            ChoiceChip(
-              avatar: const Icon(Icons.date_range, size: 18),
-              label: Text(_rotuloPersonalizado()),
-              selected: filtro.periodo == PeriodoHistorico.personalizado,
-              onSelected: (_) => _escolherIntervalo(context),
+          if (status != null)
+            _ChipRemovivel(
+              rotulo: rotulosStatusHistorico[status] ?? status.name,
+              aoRemover: () => aoMudar(filtro.copiarCom(semStatus: true)),
             ),
-          ],
-        ),
+        ],
       ],
+    );
+  }
+}
+
+/// Botão escuro "Filtros" com a quantidade de filtros ativos.
+class _BotaoFiltros extends StatelessWidget {
+  const _BotaoFiltros({required this.ativos, required this.aoTocar});
+
+  final int ativos;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    final raio = BorderRadius.circular(AppRaios.campo);
+    return Semantics(
+      button: true,
+      label: ativos == 0 ? 'Filtros' : 'Filtros, $ativos ativos',
+      excludeSemantics: true,
+      child: Material(
+        color: c.tinta,
+        borderRadius: raio,
+        child: InkWell(
+          borderRadius: raio,
+          onTap: aoTocar,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(AppIcones.filtros, size: 18, color: c.fundo),
+                const SizedBox(width: 8),
+                Text(
+                  'Filtros',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: c.fundo,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (ativos > 0) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.fundo,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$ativos',
+                      style: TextStyle(
+                        fontFamily: AppFontes.titulos,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: c.tinta,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Atalho neutro com seta (abre a folha).
+class _ChipAtalho extends StatelessWidget {
+  const _ChipAtalho({required this.rotulo, required this.aoTocar});
+
+  final String rotulo;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    final raio = BorderRadius.circular(AppRaios.campo);
+    return Material(
+      color: c.superficie,
+      shape: RoundedRectangleBorder(
+        borderRadius: raio,
+        side: BorderSide(color: c.bordaCampo, width: 1.5),
+      ),
+      child: InkWell(
+        borderRadius: raio,
+        onTap: aoTocar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                rotulo,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(width: 6),
+              Icon(AppIcones.expandir, size: 16, color: c.texto2),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Filtro ativo: texto + ✕ para removê-lo.
+class _ChipRemovivel extends StatelessWidget {
+  const _ChipRemovivel({required this.rotulo, required this.aoRemover});
+
+  final String rotulo;
+  final VoidCallback aoRemover;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    final raio = BorderRadius.circular(AppRaios.campo);
+    return Semantics(
+      button: true,
+      label: 'Remover filtro $rotulo',
+      excludeSemantics: true,
+      child: Material(
+        color: c.primariaSuave,
+        shape: RoundedRectangleBorder(
+          borderRadius: raio,
+          side: BorderSide(color: c.primaria, width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: raio,
+          onTap: aoRemover,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  rotulo,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: c.primariaTextoSuave,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(AppIcones.fechar, size: 16, color: c.primariaTextoSuave),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

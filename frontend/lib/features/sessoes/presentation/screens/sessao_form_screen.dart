@@ -16,6 +16,10 @@ import '../../providers/acoes_sessao_provider.dart';
 import '../../providers/sessoes_provider.dart';
 import '../widgets/campo_toque.dart';
 import '../widgets/seletor_materia_assunto.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
 
 /// Agendar uma sessão: matéria/assunto, título, data, horário e duração.
 class SessaoFormScreen extends ConsumerWidget {
@@ -26,7 +30,7 @@ class SessaoFormScreen extends ConsumerWidget {
     final catalogo = ref.watch(catalogoAssuntosProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Agendar sessão')),
+      appBar: const CabecalhoTela(titulo: 'Agendar sessão'),
       body: catalogo.when(
         loading: () => const Carregando(),
         error: (erro, _) => MensagemErro(
@@ -36,7 +40,7 @@ class SessaoFormScreen extends ConsumerWidget {
         data: (catalogo) => catalogo.materias.any((m) => m.assuntos.isNotEmpty)
             ? _Formulario(catalogo: catalogo)
             : EstadoVazio(
-                icone: Icons.topic_outlined,
+                icone: AppIcones.assunto,
                 titulo: 'Nenhum assunto para estudar',
                 mensagem:
                     'A sessão é ligada a um assunto. Crie uma matéria '
@@ -44,7 +48,7 @@ class SessaoFormScreen extends ConsumerWidget {
                 acao: FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                   onPressed: () => context.go(Rotas.estudar),
-                  icon: const Icon(Icons.arrow_forward),
+                  icon: const Icon(AppIcones.seta, size: 20),
                   label: const Text('Ir para Estudar'),
                 ),
               ),
@@ -179,10 +183,10 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final fim = _inicio.add(_duracao);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: 640),
           child: Form(
             key: _formulario,
             child: Column(
@@ -201,13 +205,15 @@ class _FormularioState extends ConsumerState<_Formulario> {
                   aoEscolherAssunto: _escolherAssunto,
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: _titulo,
-                  enabled: habilitado,
-                  textCapitalization: TextCapitalization.sentences,
-                  validator: Validadores.tituloSessao,
-                  onChanged: (_) => _tituloEditado = true,
-                  decoration: const InputDecoration(labelText: 'Título'),
+                CampoComRotulo(
+                  rotulo: 'Título',
+                  child: TextFormField(
+                    controller: _titulo,
+                    enabled: habilitado,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: Validadores.tituloSessao,
+                    onChanged: (_) => _tituloEditado = true,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -216,16 +222,16 @@ class _FormularioState extends ConsumerState<_Formulario> {
                       child: CampoToque(
                         rotulo: 'Data',
                         valor: _dia.formatar(),
-                        icone: Icons.calendar_today_outlined,
+                        icone: AppIcones.data,
                         aoTocar: habilitado ? _escolherDia : null,
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: CampoToque(
                         rotulo: 'Início',
                         valor: Datas.formatarHora(_inicio),
-                        icone: Icons.schedule_outlined,
+                        icone: AppIcones.relogio,
                         aoTocar: habilitado ? _escolherHora : null,
                         erro: _erroHorario,
                       ),
@@ -233,26 +239,38 @@ class _FormularioState extends ConsumerState<_Formulario> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                DropdownButtonFormField<Duration>(
-                  initialValue: _duracao,
-                  decoration: InputDecoration(
-                    labelText: 'Duração',
-                    helperText:
-                        'Termina às ${Datas.formatarHora(fim)}'
-                        '${DataCalendario.doInstante(fim) == _dia ? '' : ' do dia seguinte'}.',
-                  ),
-                  onChanged: habilitado
-                      ? (valor) => setState(() => _duracao = valor ?? _duracao)
-                      : null,
-                  items: [
-                    for (final minutos in _duracoes)
-                      DropdownMenuItem(
-                        value: Duration(minutes: minutos),
-                        child: Text(
-                          formatarDuracao(Duration(minutes: minutos)),
+                CampoComRotulo(
+                  rotulo: 'Duração',
+                  child: DropdownButtonFormField<Duration>(
+                    initialValue: _duracao,
+                    icon: const Icon(AppIcones.expandir, size: 20),
+                    decoration: InputDecoration(
+                      helperText:
+                          'Termina às ${Datas.formatarHora(fim)}'
+                          '${DataCalendario.doInstante(fim) == _dia ? '' : ' do dia seguinte'}.',
+                    ),
+                    onChanged: habilitado
+                        ? (valor) =>
+                              setState(() => _duracao = valor ?? _duracao)
+                        : null,
+                    items: [
+                      for (final minutos in _duracoes)
+                        DropdownMenuItem(
+                          value: Duration(minutes: minutos),
+                          child: Text(
+                            formatarDuracao(Duration(minutes: minutos)),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const AvisoInline(
+                  tipo: TipoAviso.info,
+                  icone: AppIcones.notificacoes,
+                  mensagem:
+                      'Você receberá um lembrete alguns minutos antes do '
+                      'início.',
                 ),
                 const SizedBox(height: 24),
                 BotaoPrincipal(

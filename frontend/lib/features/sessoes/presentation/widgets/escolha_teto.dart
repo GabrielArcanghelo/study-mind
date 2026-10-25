@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
 import '../../../../shared/widgets/dialogo_confirmacao.dart';
 import '../../data/models/sessao.dart';
 import '../../data/regras_sessao.dart';
@@ -17,14 +20,12 @@ class AvisoPertoDoTeto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
     final falta = formatarCronometro(tempoRestante(sessao, agora));
     final teto = formatarDuracao(sessao.duracao);
 
-    return _Caixa(
-      fundo: cores.tertiaryContainer,
-      texto: cores.onTertiaryContainer,
-      icone: Icons.hourglass_bottom,
+    return AvisoInline(
+      tipo: TipoAviso.atencao,
+      icone: AppIcones.ampulheta,
       mensagem:
           'Faltam $falta para o limite de $teto. Depois disso, o tempo '
           'não é mais contado.',
@@ -70,17 +71,16 @@ class EscolhaTeto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
+    final c = context.coresSM;
     final teto = formatarDuracao(sessao.duracao);
     final aberta = formatarTempoAberta(tempoAberta(sessao, agora));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Caixa(
-          fundo: cores.errorContainer,
-          texto: cores.onErrorContainer,
-          icone: Icons.timer_off_outlined,
+        AvisoInline(
+          tipo: TipoAviso.atencao,
+          icone: AppIcones.timerEsgotado,
           mensagem:
               'Esta sessão está aberta há $aberta e chegou ao limite de '
               '$teto. Se você estudou esse tempo, conclua para registrar '
@@ -92,55 +92,31 @@ class EscolhaTeto extends StatelessWidget {
           const LinearProgressIndicator(),
           const SizedBox(height: 12),
         ],
+        // Mesmo fundo nos dois: nenhuma das escolhas é "a certa" (RN01).
         FilledButton.tonalIcon(
-          style: FilledButton.styleFrom(minimumSize: _alturaBotao),
+          style: FilledButton.styleFrom(
+            minimumSize: _alturaBotao,
+            backgroundColor: c.superficie,
+            foregroundColor: c.tinta,
+            side: BorderSide(color: c.borda),
+          ),
           onPressed: carregando ? null : aoConcluir,
-          icon: const Icon(Icons.check),
+          icon: const Icon(AppIcones.confirmar, size: 20),
           label: Text('Concluir e registrar $teto'),
         ),
         const SizedBox(height: 12),
         FilledButton.tonalIcon(
-          style: FilledButton.styleFrom(minimumSize: _alturaBotao),
+          style: FilledButton.styleFrom(
+            minimumSize: _alturaBotao,
+            backgroundColor: c.superficie,
+            foregroundColor: c.erroTexto,
+            side: BorderSide(color: c.borda),
+          ),
           onPressed: carregando ? null : () => _confirmarDescarte(context),
-          icon: const Icon(Icons.delete_outline),
+          icon: const Icon(AppIcones.excluir, size: 20),
           label: const Text('Descartar sessão'),
         ),
       ],
-    );
-  }
-}
-
-class _Caixa extends StatelessWidget {
-  const _Caixa({
-    required this.fundo,
-    required this.texto,
-    required this.icone,
-    required this.mensagem,
-  });
-
-  final Color fundo;
-  final Color texto;
-  final IconData icone;
-  final String mensagem;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: fundo,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icone, color: texto),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(mensagem, style: TextStyle(color: texto)),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/datas.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
 import '../../../../shared/widgets/dialogo_confirmacao.dart';
 import '../../data/models/sessao.dart';
 import '../../data/regras_sessao.dart';
@@ -23,56 +26,56 @@ class AvisoDaSituacao extends StatelessWidget {
 
     final (icone, texto) = switch (situacao) {
       SituacaoSessao.agendada => (
-        Icons.notifications_outlined,
+        AppIcones.notificacoes,
         'Você receberá um lembrete alguns minutos antes do início.',
       ),
       SituacaoSessao.horaDeComecar || SituacaoSessao.atrasada => (
-        Icons.info_outline,
+        AppIcones.info,
         'Esta sessão estava marcada para $inicio. Ao iniciar agora, o '
             'timer contará a duração completa ($duracao).',
       ),
       SituacaoSessao.emAndamento when sessao.imediata => (
-        Icons.timer_outlined,
+        AppIcones.timer,
         'Iniciada às ${_hora(sessao.iniciadaEm)}. Você pode sair desta '
             'tela: o tempo continua contando, até o limite de $duracao.',
       ),
       SituacaoSessao.emAndamento => (
-        Icons.timer_outlined,
+        AppIcones.timer,
         'Iniciada às ${_hora(sessao.iniciadaEm)}. Você pode sair desta '
             'tela: o tempo continua contando.',
       ),
       // A explicação completa fica em `EscolhaTeto`, logo abaixo.
       SituacaoSessao.limiteAtingido => (
-        Icons.timer_off_outlined,
+        AppIcones.timerEsgotado,
         'Iniciada às ${_hora(sessao.iniciadaEm)}.',
       ),
       SituacaoSessao.tempoEsgotado => (
-        Icons.celebration_outlined,
+        AppIcones.conquista,
         'Tempo concluído! Toque em “Concluir sessão” para registrar seu '
             'estudo.',
       ),
       SituacaoSessao.concluida => (
-        Icons.check_circle_outline,
+        AppIcones.sucesso,
         _textoConcluida(),
       ),
       SituacaoSessao.perdida => (
-        Icons.event_busy_outlined,
+        AppIcones.sessaoPerdida,
         'O horário desta sessão terminou sem que ela fosse iniciada.',
       ),
       SituacaoSessao.cancelada => (
-        Icons.block_outlined,
+        AppIcones.bloqueado,
         'Sessão cancelada. Ela não conta tempo de estudo nem sequência.',
       ),
     };
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icone),
-        const SizedBox(width: 12),
-        Expanded(child: Text(texto)),
-      ],
-    );
+    final tipo = switch (situacao) {
+      SituacaoSessao.concluida || SituacaoSessao.tempoEsgotado =>
+        TipoAviso.sucesso,
+      SituacaoSessao.atrasada => TipoAviso.atencao,
+      SituacaoSessao.perdida => TipoAviso.erro,
+      _ => TipoAviso.info,
+    };
+    return AvisoInline(mensagem: texto, tipo: tipo, icone: icone);
   }
 
   String _textoConcluida() {
@@ -151,22 +154,25 @@ class BotoesSessao extends StatelessWidget {
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: _alturaBotao),
           onPressed: carregando ? null : aoIniciar,
-          icon: const Icon(Icons.play_arrow),
+          icon: const Icon(AppIcones.iniciar, size: 20),
           label: const Text('Iniciar sessão'),
         ),
       if (podeConcluir(sessao))
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: _alturaBotao),
           onPressed: carregando ? null : () => _confirmarConclusao(context),
-          icon: const Icon(Icons.check),
+          icon: const Icon(AppIcones.confirmar, size: 20),
           label: const Text('Concluir sessão'),
         ),
+      // Ação destrutiva: texto coral, sem fundo (a confirmação vem depois).
       if (podeCancelar(sessao, agora))
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(minimumSize: _alturaBotao),
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: _alturaBotao,
+            foregroundColor: context.coresSM.erroTexto,
+          ),
           onPressed: carregando ? null : () => _confirmarCancelamento(context),
-          icon: const Icon(Icons.close),
-          label: Text(_rotuloCancelar),
+          child: Text(_rotuloCancelar),
         ),
     ];
 
