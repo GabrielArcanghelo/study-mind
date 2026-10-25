@@ -15,6 +15,7 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
     this.titulo,
     this.sobrelinha,
     this.corSobrelinha,
+    this.subtitulo,
     this.acoes = const [],
     this.inferior,
     this.mostrarVoltar = true,
@@ -25,6 +26,9 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
   final String? titulo;
   final String? sobrelinha;
   final Color? corSobrelinha;
+
+  /// Texto pequeno abaixo do título (ex.: "10 questões").
+  final String? subtitulo;
   final List<Widget> acoes;
 
   /// Fica logo abaixo do título (ex.: `SeletorAbas`).
@@ -89,6 +93,13 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
                   overflow: TextOverflow.ellipsis,
                   style: tema.textTheme.titleLarge,
                 ),
+                if (subtitulo != null)
+                  Text(
+                    subtitulo!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tema.textTheme.bodySmall,
+                  ),
               ],
             ),
       actions: [

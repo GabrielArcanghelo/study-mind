@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/formatadores.dart';
+import '../../../../shared/widgets/anel_progresso.dart';
+import '../../../../shared/widgets/botao_principal.dart';
 import '../../data/models/questionario.dart';
 import '../../data/models/resultado_questionario.dart';
 import 'cartao_correcao.dart';
 
-/// Resultado logo após responder: pontuação em destaque e a correção de
+/// Resultado logo após responder: anel com a pontuação e a correção de
 /// cada questão. Não fica salvo no app (sem histórico no MVP).
 class ResultadoQuestionarioView extends StatelessWidget {
   const ResultadoQuestionarioView({
@@ -29,42 +33,51 @@ class ResultadoQuestionarioView extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            _Placar(resultado: resultado),
-            const SizedBox(height: 16),
-            for (final (indice, questao) in questoes.indexed) ...[
-              CartaoCorrecao(
-                numero: indice + 1,
-                questao: questao,
-                escolhida: escolhas[questao.id],
-                detalhe: resultado.detalheDa(questao.id),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                children: [
+                  _Placar(resultado: resultado),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Correção',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  for (final (indice, questao) in questoes.indexed) ...[
+                    CartaoCorrecao(
+                      numero: indice + 1,
+                      questao: questao,
+                      escolhida: escolhas[questao.id],
+                      detalhe: resultado.detalheDa(questao.id),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                ],
               ),
-              const SizedBox(height: 8),
-            ],
-            const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(140, 48),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: aoRefazer,
+                      icon: const Icon(AppIcones.revisar, size: 20),
+                      label: const Text('Refazer'),
+                    ),
                   ),
-                  onPressed: aoRefazer,
-                  icon: const Icon(Icons.replay),
-                  label: const Text('Refazer'),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(140, 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: BotaoPrincipal(
+                      texto: 'Voltar',
+                      aoPressionar: aoVoltar,
+                    ),
                   ),
-                  onPressed: aoVoltar,
-                  child: const Text('Voltar'),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -81,31 +94,45 @@ class _Placar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = tema.colorScheme;
+    final c = context.coresSM;
     final percentual = Formatadores.percentual(resultado.pontuacao);
     final acertos = resultado.acertos == 1
         ? '1 acerto'
         : '${resultado.acertos} acertos';
 
     return Card(
-      margin: EdgeInsets.zero,
-      color: cores.primaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: c.borda),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text(
-              '$percentual%',
-              style: tema.textTheme.displayMedium?.copyWith(
-                color: cores.onPrimaryContainer,
+            AnelProgresso(
+              valor: resultado.pontuacao / 100,
+              cor: c.sucesso,
+              trilho: c.sucessoSuave,
+              tamanho: 164,
+              espessura: 14,
+              centro: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$percentual%',
+                    style: tema.textTheme.displaySmall?.copyWith(fontSize: 30),
+                  ),
+                  Text(
+                    '${resultado.acertos} de ${resultado.totalQuestoes}',
+                    style: tema.textTheme.bodySmall,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 16),
             Text(
               '$acertos de ${resultado.totalQuestoes}',
-              style: tema.textTheme.titleMedium?.copyWith(
-                color: cores.onPrimaryContainer,
-              ),
+              style: tema.textTheme.headlineSmall,
             ),
           ],
         ),

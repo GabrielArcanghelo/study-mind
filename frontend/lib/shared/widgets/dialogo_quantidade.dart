@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_icones.dart';
+import '../../core/theme/app_medidas.dart';
+import '../../core/theme/cores_study_mind.dart';
 import '../../core/utils/validadores.dart';
+import 'botao_principal.dart';
+import 'folha_inferior.dart';
 
-/// Pergunta quantos itens gerar com IA. Devolve `null` se o aluno cancelar.
+/// Pergunta quantos itens gerar com IA, numa folha inferior com o seletor
+/// −/+ e atalhos (5, 10, 20, máximo). Devolve `null` se o aluno cancelar.
 ///
 /// Os limites seguem o back-end: flashcards de 1 a 30, questões de 1 a 20.
 Future<int?> pedirQuantidade(
@@ -14,9 +20,9 @@ Future<int?> pedirQuantidade(
   int minimo = 1,
   int padrao = 10,
 }) {
-  return showDialog<int>(
-    context: context,
-    builder: (_) => _DialogoQuantidade(
+  return mostrarFolhaInferior<int>(
+    context,
+    builder: (_) => _FolhaQuantidade(
       titulo: titulo,
       rotulo: rotulo,
       minimo: minimo,
@@ -26,8 +32,8 @@ Future<int?> pedirQuantidade(
   );
 }
 
-class _DialogoQuantidade extends StatefulWidget {
-  const _DialogoQuantidade({
+class _FolhaQuantidade extends StatefulWidget {
+  const _FolhaQuantidade({
     required this.titulo,
     required this.rotulo,
     required this.minimo,
@@ -42,19 +48,33 @@ class _DialogoQuantidade extends StatefulWidget {
   final int padrao;
 
   @override
-  State<_DialogoQuantidade> createState() => _DialogoQuantidadeState();
+  State<_FolhaQuantidade> createState() => _FolhaQuantidadeState();
 }
 
-class _DialogoQuantidadeState extends State<_DialogoQuantidade> {
+class _FolhaQuantidadeState extends State<_FolhaQuantidade> {
   final _formulario = GlobalKey<FormState>();
   late final TextEditingController _quantidade = TextEditingController(
     text: '${widget.padrao}',
   );
 
+  int? get _valor => int.tryParse(_quantidade.text.trim());
+
+  /// 5, 10, 20 e o máximo, sem repetir nem passar do limite.
+  List<int> get _atalhos => {
+    for (final n in [5, 10, 20])
+      if (n >= widget.minimo && n < widget.maximo) n,
+    widget.maximo,
+  }.toList();
+
   @override
   void dispose() {
     _quantidade.dispose();
     super.dispose();
+  }
+
+  void _definir(int valor) {
+    final limitado = valor.clamp(widget.minimo, widget.maximo);
+    setState(() => _quantidade.text = '$limitado');
   }
 
   void _confirmar() {
@@ -64,36 +84,204 @@ class _DialogoQuantidadeState extends State<_DialogoQuantidade> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.titulo),
-      content: Form(
-        key: _formulario,
-        child: TextFormField(
-          controller: _quantidade,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => _confirmar(),
-          validator: Validadores.quantidadeEntre(widget.minimo, widget.maximo),
-          decoration: InputDecoration(
-            labelText: widget.rotulo,
-            helperText: 'De ${widget.minimo} a ${widget.maximo}',
-            prefixIcon: const Icon(Icons.auto_awesome_outlined),
+    final tema = Theme.of(context);
+    final c = context.coresSM;
+    final valor = _valor;
+
+    return Form(
+      key: _formulario,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: c.ia,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(AppIcones.ia, color: c.noIa, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(widget.titulo, style: tema.textTheme.titleLarge),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(
+            widget.rotulo,
+            style: tema.textTheme.titleSmall?.copyWith(color: c.texto2),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: c.fundo,
+              borderRadius: BorderRadius.circular(AppRaios.destaque),
+            ),
+            child: Row(
+              children: [
+                _BotaoPasso(
+                  icone: AppIcones.remover,
+                  dica: 'Diminuir',
+                  aoTocar: valor == null || valor <= widget.minimo
+                      ? null
+                      : () => _definir(valor - 1),
+                ),
+                Expanded(
+                  child: TextFormField(
+                    controller: _quantidade,
+                    autofocus: true,
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {}),
+                    onFieldSubmitted: (_) => _confirmar(),
+                    validator: Validadores.quantidadeEntre(
+                      widget.minimo,
+                      widget.maximo,
+                    ),
+                    style: TextStyle(
+                      fontFamily: AppFontes.titulos,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 34,
+                      color: c.tinta,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    decoration: const InputDecoration(
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      errorMaxLines: 2,
+                    ),
+                  ),
+                ),
+                _BotaoPasso(
+                  icone: AppIcones.adicionar,
+                  dica: 'Aumentar',
+                  aoTocar: valor == null || valor >= widget.maximo
+                      ? null
+                      : () => _definir(valor + 1),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final (i, atalho) in _atalhos.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: _Atalho(
+                    valor: atalho,
+                    selecionado: valor == atalho,
+                    aoTocar: () => _definir(atalho),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'De ${widget.minimo} a ${widget.maximo}',
+            style: tema.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancelar'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: BotaoPrincipal(
+                  ia: true,
+                  icone: AppIcones.ia,
+                  texto: 'Gerar',
+                  aoPressionar: _confirmar,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BotaoPasso extends StatelessWidget {
+  const _BotaoPasso({
+    required this.icone,
+    required this.dica,
+    required this.aoTocar,
+  });
+
+  final IconData icone;
+  final String dica;
+  final VoidCallback? aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    return Tooltip(
+      message: dica,
+      child: Material(
+        color: c.superficie,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: aoTocar,
+          child: SizedBox.square(
+            dimension: 52,
+            child: Icon(
+              icone,
+              color: aoTocar == null ? c.bordaCampo : c.tinta,
+            ),
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+    );
+  }
+}
+
+class _Atalho extends StatelessWidget {
+  const _Atalho({
+    required this.valor,
+    required this.selecionado,
+    required this.aoTocar,
+  });
+
+  final int valor;
+  final bool selecionado;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: EdgeInsets.zero,
+        backgroundColor: selecionado ? c.iaSuave : c.superficie,
+        foregroundColor: selecionado ? c.iaTexto : c.texto2,
+        side: BorderSide(
+          color: selecionado ? c.ia : c.borda,
+          width: selecionado ? 1.5 : 1,
         ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(88, 48)),
-          onPressed: _confirmar,
-          child: const Text('Gerar'),
-        ),
-      ],
+      ),
+      onPressed: aoTocar,
+      child: Text('$valor'),
     );
   }
 }

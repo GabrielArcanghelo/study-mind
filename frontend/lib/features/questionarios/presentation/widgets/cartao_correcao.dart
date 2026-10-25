@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../core/theme/nivel_dominio.dart';
+import '../../../../shared/widgets/etiqueta_status.dart';
 import '../../data/models/questionario.dart';
 import '../../data/models/resultado_questionario.dart';
+import 'cartao_questao.dart';
 
 /// Uma questão já corrigida: a alternativa certa em verde, a escolha errada
-/// do aluno em vermelho e a explicação da IA.
+/// do aluno em coral e a explicação da IA em violeta.
 class CartaoCorrecao extends StatelessWidget {
   const CartaoCorrecao({
     super.key,
@@ -25,132 +31,205 @@ class CartaoCorrecao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = _CoresCorrecao.de(tema);
+    final c = context.coresSM;
     final detalhe = this.detalhe;
     final acertou = detalhe?.correta ?? false;
 
-    final situacao = escolhida == null
-        ? 'Em branco'
-        : (acertou ? 'Você acertou' : 'Você errou');
+    // Correta = verde + ✓; errada = coral + ✕; em branco = neutra + —.
+    final (situacao, icone, cores) = escolhida == null
+        ? (
+            'Em branco',
+            AppIcones.remover,
+            CoresEtiqueta(fundo: c.trilho, texto: c.texto2),
+          )
+        : acertou
+        ? (
+            'Você acertou',
+            AppIcones.confirmar,
+            CoresEtiqueta(fundo: c.sucessoSuave, texto: c.sucessoForte),
+          )
+        : (
+            'Você errou',
+            AppIcones.fechar,
+            CoresEtiqueta(fundo: c.erroSuave, texto: c.erroTexto),
+          );
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: c.borda),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  acertou ? Icons.check_circle : Icons.cancel,
-                  color: acertou ? cores.certo : cores.errado,
+                EtiquetaStatus(
+                  texto: 'Questão $numero · $situacao',
+                  cores: cores,
+                  icone: icone,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'Questão $numero · $situacao',
-                  style: tema.textTheme.labelLarge,
-                ),
+                const SizedBox(height: 12),
+                Text(questao.enunciado, style: tema.textTheme.titleLarge),
+                const SizedBox(height: 14),
+                for (final (i, alternativa) in questao.alternativas.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _Alternativa(
+                      letra: letraDaAlternativa(i),
+                      texto: alternativa,
+                      correta: alternativa == detalhe?.alternativaCorreta,
+                      escolhida: alternativa == escolhida,
+                    ),
+                  ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(questao.enunciado, style: tema.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            for (final alternativa in questao.alternativas)
-              _Alternativa(
-                texto: alternativa,
-                correta: alternativa == detalhe?.alternativaCorreta,
-                escolhida: alternativa == escolhida,
-                cores: cores,
-              ),
-            if (detalhe?.explicacao case final explicacao?) ...[
-              const SizedBox(height: 8),
-              Text('Explicação', style: tema.textTheme.labelLarge),
-              const SizedBox(height: 4),
-              Text(explicacao),
-            ],
-          ],
+          ),
         ),
-      ),
+        if (detalhe?.explicacao case final explicacao?) ...[
+          const SizedBox(height: 10),
+          _Explicacao(texto: explicacao),
+        ],
+      ],
     );
   }
 }
 
 class _Alternativa extends StatelessWidget {
   const _Alternativa({
+    required this.letra,
     required this.texto,
     required this.correta,
     required this.escolhida,
-    required this.cores,
   });
 
+  final String letra;
   final String texto;
   final bool correta;
   final bool escolhida;
-  final _CoresCorrecao cores;
 
   @override
   Widget build(BuildContext context) {
-    final (icone, cor, rotulo) = switch ((correta, escolhida)) {
+    final c = context.coresSM;
+    final tema = Theme.of(context);
+    final (fundo, borda, frente, icone, rotulo) = switch ((correta, escolhida)) {
       (true, true) => (
-        Icons.check_circle,
-        cores.certo,
+        c.sucessoSuave,
+        c.sucesso,
+        c.sucessoForte,
+        AppIcones.confirmar,
         'Sua resposta · correta',
       ),
       (true, false) => (
-        Icons.check_circle_outline,
-        cores.certo,
+        c.sucessoSuave,
+        c.sucesso,
+        c.sucessoForte,
+        AppIcones.confirmar,
         'Resposta correta',
       ),
-      (false, true) => (Icons.cancel, cores.errado, 'Sua resposta'),
-      (false, false) => (Icons.radio_button_unchecked, null, null),
+      (false, true) => (
+        c.erroSuave,
+        c.erro,
+        c.erroTexto,
+        AppIcones.fechar,
+        'Sua resposta',
+      ),
+      (false, false) => (c.superficie, c.borda, c.textoSuave, null, null),
     };
+    final destacada = rotulo != null;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: fundo,
+        borderRadius: BorderRadius.circular(AppRaios.cartao),
+        border: Border.all(color: borda, width: destacada ? 2 : 1),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icone, size: 20, color: cor),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  texto,
-                  style: TextStyle(
-                    color: cor,
-                    fontWeight: cor == null ? null : FontWeight.w600,
-                  ),
-                ),
-                if (rotulo != null)
-                  Text(
-                    rotulo,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: cor),
-                  ),
-              ],
+          Text(
+            letra,
+            style: TextStyle(
+              fontFamily: AppFontes.titulos,
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+              color: frente,
             ),
           ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              texto,
+              style: tema.textTheme.bodyLarge?.copyWith(
+                height: 1.35,
+                color: c.tinta,
+              ),
+            ),
+          ),
+          if (rotulo != null) ...[
+            const SizedBox(width: 8),
+            Icon(icone, size: 16, color: frente),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                rotulo,
+                textAlign: TextAlign.right,
+                style: tema.textTheme.bodySmall?.copyWith(
+                  color: frente,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Verde e vermelho com contraste adequado nos temas claro e escuro.
-class _CoresCorrecao {
-  const _CoresCorrecao({required this.certo, required this.errado});
+/// Explicação gerada pela IA, no tom violeta.
+class _Explicacao extends StatelessWidget {
+  const _Explicacao({required this.texto});
 
-  factory _CoresCorrecao.de(ThemeData tema) {
-    final escuro = tema.brightness == Brightness.dark;
-    return _CoresCorrecao(
-      certo: escuro ? Colors.green.shade300 : Colors.green.shade800,
-      errado: tema.colorScheme.error,
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    final tema = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: c.iaSuave,
+        borderRadius: BorderRadius.circular(AppRaios.destaque),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(AppIcones.ia, size: 15, color: c.iaTexto),
+              const SizedBox(width: 6),
+              Text(
+                'EXPLICAÇÃO',
+                style: tema.textTheme.labelSmall?.copyWith(color: c.iaTexto),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            texto,
+            style: tema.textTheme.bodyMedium?.copyWith(
+              height: 1.6,
+              color: c.texto2,
+            ),
+          ),
+        ],
+      ),
     );
   }
-
-  final Color certo;
-  final Color errado;
 }

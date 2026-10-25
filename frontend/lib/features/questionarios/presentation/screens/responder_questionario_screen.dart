@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/router/rotas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/barra_progresso.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/dialogo_confirmacao.dart';
@@ -53,8 +57,14 @@ class ResponderQuestionarioScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(resolucao.corrigido ? 'Resultado' : 'Questionário'),
+      appBar: CabecalhoTela(
+        titulo: resolucao.corrigido ? 'Resultado' : 'Questionário',
+        subtitulo: switch (questionario.value?.questoes.length) {
+          null || 0 => null,
+          1 => '1 questão',
+          final total => '$total questões',
+        },
+        aoVoltar: () => _voltar(context),
       ),
       body: questionario.when(
         loading: () => const Carregando(mensagem: 'Carregando questões…'),
@@ -66,7 +76,7 @@ class ResponderQuestionarioScreen extends ConsumerWidget {
         data: (questionario) {
           if (questionario.questoes.isEmpty) {
             return EstadoVazio(
-              icone: Icons.quiz_outlined,
+              icone: AppIcones.questionario,
               titulo: 'A IA não gerou questões válidas',
               mensagem: 'Gere um novo questionário.',
               acao: OutlinedButton(
@@ -149,9 +159,9 @@ class _Respondendo extends StatelessWidget {
             if (estado.enviando) const LinearProgressIndicator(),
             Expanded(
               child: ListView.separated(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 itemCount: questoes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                separatorBuilder: (_, _) => const SizedBox(height: 14),
                 itemBuilder: (context, indice) {
                   final questao = questoes[indice];
                   return CartaoQuestao(
@@ -166,12 +176,15 @@ class _Respondendo extends StatelessWidget {
               ),
             ),
             // Barra fixa no rodapé: progresso e envio sempre visíveis.
-            Material(
-              elevation: 3,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.coresSM.superficie,
+                border: Border(top: BorderSide(color: context.coresSM.borda)),
+              ),
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -182,13 +195,25 @@ class _Respondendo extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              '$respondidas de ${questoes.length} respondidas',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '$respondidas de ${questoes.length} respondidas',
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 8),
+                                BarraProgresso(
+                                  valor: respondidas / questoes.length,
+                                  cor: context.coresSM.primaria,
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(width: 16),
                           FilledButton(
                             style: FilledButton.styleFrom(
-                              minimumSize: const Size(120, 48),
+                              minimumSize: const Size(120, 52),
                             ),
                             // Sem nenhuma resposta não há o que enviar
                             // (o back-end recusa a lista vazia).
