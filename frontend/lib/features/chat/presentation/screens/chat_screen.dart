@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/api/api_exception.dart';
+import '../../../../core/router/rotas.dart';
+import '../../../../shared/widgets/carregando.dart';
+import '../../../../shared/widgets/estado_vazio.dart';
+import '../../../../shared/widgets/mensagem_erro.dart';
+import '../../../perfil/presentation/widgets/botao_perfil.dart';
+import '../../data/models/mensagem_chat.dart';
+import '../../providers/chat_provider.dart';
+import '../widgets/aviso_limite_diario.dart';
+import '../widgets/bolha_mensagem.dart';
+import '../widgets/campo_mensagem.dart';
+import '../widgets/dialogo_nova_conversa.dart';
+import '../widgets/erro_envio.dart';
+import '../widgets/indicador_digitando.dart';
+
+/// Aba Chat: conversa com a IA, com o histórico vindo do back-end.
+class ChatScreen extends ConsumerStatefulWidget {
+  const ChatScreen({super.key});
+
+  @override
+  ConsumerState<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends ConsumerState<ChatScreen> {
+  final _campo = TextEditingController();
+
+  @override
+  void dispose() {
+    _campo.dispose();
+    super.dispose();
+  }
+
+  /// Limpa o campo e envia. Se falhar (429, 502...), o texto volta ao campo:
+  /// o que o aluno digitou nunca se perde.
+  Future<void> _enviar(String texto) async {
+    _campo.clear();
+    final enviou = await ref.read(chatProvider.notifier).enviar(texto);
+    if (!enviou && mounted && _campo.text.isEmpty) {
+      _campo.text = texto;
+      _campo.selection = TextSelection.collapsed(offset: texto.length);
+    }
+  }
+
+  Future<void> _novaConversa() async {
+    final escolha = await escolherNovaConversa(context);
+    if (escolha == null || !mounted) return;
+
+    final erro = await ref
+        .read(chatProvider.notifier)
+        .novaConversa(idAssunto: escolha.idAssunto);
+    if (erro != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(ApiException.mensagemDe(erro))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final estado = ref.watch(chatProvider);
+    final enviando = estado.value?.enviando ?? false;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Chat'),
+        actions: [
+          IconButton(
+            tooltip: 'Nova conversa',
+            onPressed: estado.hasValue && !enviando ? _novaConversa : null,
+            icon: const Icon(Icons.add_comment_outlined),
+          ),
+          const BotaoPerfil(),
+        ],
+      ),
+      body: estado.when(
+        loading: () => const Carregando(mensagem: 'Carregando conversa…'),
+        error: (erro, _) => MensagemErro(
+          mensagem: ApiException.mensagemDe(erro),
+          aoTentarNovamente: () => ref.invalidate(chatProvider),
+        ),
+        data: (chat) => _Conversa(
+          chat: chat,
+          campo: _campo,
+          aoEnviar: () => _enviar(_campo.text),
+          aoTentarNovamente: () {
+            final texto = chat.ultimoTexto;
+            if (texto != null) _enviar(texto);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Conversa extends ConsumerWidget {
+  const _Conversa({
+    required this.chat,
+    required this.campo,
+    required this.aoEnviar,
+    required this.aoTentarNovamente,
+  });
+
+  final EstadoChat chat;
+  final TextEditingController campo;
+  final VoidCallback aoEnviar;
+  final VoidCallback aoTentarNovamente;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final agora = ref.read(relogioChatProvider)();
+    final bloqueado = chat.limiteAtingido(agora);
+    final vazio =
+        chat.mensagens.isEmpty && !chat.enviando && chat.erroEnvio == null;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: Column(
+          children: [
+            Expanded(
+              child: vazio
+                  ? _Vazio(
+                      ligadaAAssunto: chat.conversa?.ligadaAAssunto ?? false,
+                    )
+                  : _Mensagens(
+                      chat: chat,
+                      aoTentarNovamente: aoTentarNovamente,
+                    ),
+            ),
+            if (bloqueado && chat.avisoLimite != null)
+              AvisoLimiteDiario(mensagem: chat.avisoLimite!),
+            CampoMensagem(
+              controller: campo,
+              habilitado: !chat.enviando && !bloqueado,
+              aoEnviar: aoEnviar,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Vazio extends StatelessWidget {
+  const _Vazio({required this.ligadaAAssunto});
+
+  final bool ligadaAAssunto;
+
+  @override
+  Widget build(BuildContext context) {
+    return EstadoVazio(
+      icone: Icons.chat_bubble_outline,
+      titulo: 'Tire dúvidas com a IA',
+      mensagem: ligadaAAssunto
+          ? 'Os questionários gerados nesta conversa ficam salvos no '
+                'assunto escolhido.'
+          : 'Peça resumos, questões e flashcards. Para salvar os '
+                'questionários, inicie uma nova conversa ligada a um assunto.',
+    );
+  }
+}
+
+class _Mensagens extends StatelessWidget {
+  const _Mensagens({required this.chat, required this.aoTentarNovamente});
+
+  final EstadoChat chat;
+  final VoidCallback aoTentarNovamente;
+
+  @override
+  Widget build(BuildContext context) {
+    final itens = <Widget>[
+      for (final mensagem in chat.mensagens)
+        _bolha(context, mensagem, chat.flashcardsPorMensagem[mensagem.id] ?? 0),
+      if (chat.textoEnviando != null) ...[
+        // Bolha otimista: aparece na hora, antes da resposta da IA.
+        BolhaMensagem(
+          mensagem: MensagemChat(
+            id: 0,
+            papel: PapelMensagem.usuario,
+            conteudo: chat.textoEnviando!,
+            criadoEm: DateTime.now().toUtc(),
+          ),
+        ),
+        const IndicadorDigitando(),
+      ],
+      if (chat.erroEnvio != null)
+        ErroEnvio(erro: chat.erroEnvio!, aoTentarNovamente: aoTentarNovamente),
+    ];
+
+    // Lista invertida: o fim da conversa fica ancorado embaixo, e novas
+    // mensagens aparecem sem precisar rolar.
+    return ListView.builder(
+      reverse: true,
+      padding: const EdgeInsets.all(16),
+      itemCount: itens.length,
+      itemBuilder: (context, indice) => itens[itens.length - 1 - indice],
+    );
+  }
+
+  Widget _bolha(BuildContext context, MensagemChat mensagem, int flashcards) {
+    return BolhaMensagem(
+      mensagem: mensagem,
+      flashcardsCriados: flashcards,
+      // Rota dentro da aba Chat: o botão "voltar" retorna à conversa.
+      aoAbrirQuestionario: (id) => context.push(Rotas.questionarioDoChat(id)),
+      aoRevisarFlashcards: () => context.go(Rotas.revisao()),
+    );
+  }
+}

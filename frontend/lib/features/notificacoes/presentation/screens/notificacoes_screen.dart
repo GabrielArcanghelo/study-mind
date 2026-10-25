@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/api/api_exception.dart';
+import '../../../../core/router/rotas.dart';
+import '../../../../shared/widgets/carregando.dart';
+import '../../../../shared/widgets/estado_vazio.dart';
+import '../../../../shared/widgets/mensagem_erro.dart';
+import '../../../../shared/widgets/pagina_atualizavel.dart';
+import '../../data/models/notificacao.dart';
+import '../../providers/notificacoes_provider.dart';
+import '../widgets/cartao_notificacao.dart';
+
+/// Lista de notificações do aluno. Ao exibi-las, marca como lidas (no
+/// servidor, só os ids exibidos) e destaca as que eram novas nesta visita.
+class NotificacoesScreen extends ConsumerStatefulWidget {
+  const NotificacoesScreen({super.key});
+
+  @override
+  ConsumerState<NotificacoesScreen> createState() => _NotificacoesScreenState();
+}
+
+class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
+  /// Ids que chegaram não lidos nesta visita. Fica guardado porque, logo
+  /// depois de marcar, o servidor passa a devolvê-los como lidos e o
+  /// destaque sumiria antes de o aluno vê-lo.
+  final _novas = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(listaNotificacoesProvider, (_, atual) {
+      final lista = atual.value;
+      if (lista != null) _aoExibir(lista);
+    }, fireImmediately: true);
+  }
+
+  void _aoExibir(List<Notificacao> lista) {
+    final naoLidas = lista.where((n) => !n.lida).toList();
+    if (naoLidas.isEmpty) return;
+    // Sem setState: a própria mudança da lista já provoca a reconstrução, e
+    // este método também roda no initState, antes do primeiro build.
+    _novas.addAll(naoLidas.map((n) => n.id));
+    // Só o que foi exibido: uma notificação criada depois não entra aqui.
+    ref.read(marcarLidasControllerProvider.notifier).marcarExibidas(naoLidas);
+  }
+
+  Future<void> _atualizar() async {
+    ref.invalidate(listaNotificacoesProvider);
+    try {
+      await ref.read(listaNotificacoesProvider.future);
+    } on Object {
+      // O erro já aparece na tela pelo estado do provider.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lista = ref.watch(listaNotificacoesProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Notificações')),
+      body: lista.when(
+        // Mantém a lista na tela enquanto recarrega sozinha.
+        skipLoadingOnReload: true,
+        loading: () => PaginaAtualizavel.centralizada(
+          aoAtualizar: _atualizar,
+          centralizado: const Carregando(),
+        ),
+        error: (erro, _) => PaginaAtualizavel.centralizada(
+          aoAtualizar: _atualizar,
+          centralizado: MensagemErro(
+            mensagem: ApiException.mensagemDe(erro),
+            aoTentarNovamente: _atualizar,
+          ),
+        ),
+        data: (notificacoes) {
+          if (notificacoes.isEmpty) {
+            return PaginaAtualizavel.centralizada(
+              aoAtualizar: _atualizar,
+              centralizado: const EstadoVazio(
+                icone: Icons.notifications_none,
+                titulo: 'Nenhuma notificação ainda',
+                mensagem:
+                    'Lembretes de sessões e avisos da sua sequência '
+                    'de estudos aparecem aqui.',
+              ),
+            );
+          }
+          return PaginaAtualizavel(
+            aoAtualizar: _atualizar,
+            filhos: [
+              for (final notificacao in notificacoes) ...[
+                CartaoNotificacao(
+                  notificacao: notificacao,
+                  nova: _novas.contains(notificacao.id),
+                  aoTocar: notificacao.idSessaoEstudo == null
+                      ? null
+                      : () => context.go(
+                          Rotas.sessao(notificacao.idSessaoEstudo!),
+                        ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

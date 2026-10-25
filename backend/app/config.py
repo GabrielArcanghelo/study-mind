@@ -1,0 +1,83 @@
+import os
+from datetime import timedelta
+from dotenv import load_dotenv
+
+load_dotenv()  # carrega o arquivo .env para as variáveis de ambiente do processo
+
+# Valores padrão usados tanto pela Config real (quando a variável falta no .env)
+# quanto pela TestConfig.
+LIMITE_DIARIO_IA_PADRAO = 30
+# O `flutter run -d chrome` sobe em uma porta aleatória, por isso a expressão
+# aceita qualquer porta em localhost.
+CORS_ORIGENS_PADRAO = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
+
+
+class ConfigBase:
+    """Só constantes. NUNCA leia variáveis de ambiente aqui: a TestConfig herda desta classe."""
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False  # desliga um recurso do SQLAlchemy que não usaremos e só consome memória
+
+    # Access curto (vai em toda requisição) e refresh longo (só serve para pedir
+    # um novo access em /auth/refresh). Assim o aluno não é deslogado no meio do estudo.
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
+    JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
+    # Rede de segurança: qualquer erro de JWT que não tenha tratador próprio em
+    # erros.py também sai com a chave "erro" (o padrão da biblioteca é "msg").
+    JWT_ERROR_MESSAGE_KEY = "erro"
+
+
+class Config(ConfigBase):
+    """Configuração real: tudo que muda por ambiente vem do .env."""
+
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+    # Separado em variável própria (em vez de fixo no código) porque nomes de
+    # modelo do Gemini mudam com frequência — trocar aqui não exige redeploy de código.
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL")
+
+    # Liga/desliga o agendador de notificações (ATIVAR_AGENDADOR=0 no .env desliga).
+    ATIVAR_AGENDADOR = os.getenv("ATIVAR_AGENDADOR", "1") == "1"
+
+    # Máximo de mensagens do chat com a IA por aluno por dia (protege a cota gratuita do Gemini).
+    LIMITE_DIARIO_IA = int(os.getenv("LIMITE_DIARIO_IA", str(LIMITE_DIARIO_IA_PADRAO)))
+
+    # Origens liberadas para o Flutter Web (CORS).
+    CORS_ORIGENS = os.getenv("CORS_ORIGENS", CORS_ORIGENS_PADRAO)
+
+    # E-mail da recuperação de senha: "simulado" imprime no terminal; "smtp" envia de verdade.
+    EMAIL_MODO = os.getenv("EMAIL_MODO", "simulado")
+    SMTP_SERVIDOR = os.getenv("SMTP_SERVIDOR", "smtp.gmail.com")
+    SMTP_PORTA = int(os.getenv("SMTP_PORTA", "587"))
+    SMTP_USUARIO = os.getenv("SMTP_USUARIO")
+    SMTP_SENHA = os.getenv("SMTP_SENHA")  # no Gmail, uma "senha de app", não a senha da conta
+    EMAIL_REMETENTE = os.getenv("EMAIL_REMETENTE")  # vazio = usa o SMTP_USUARIO
+
+    # O pedido de código roda numa thread, para o tempo de resposta não revelar se a conta existe.
+    PROCESSAR_EM_SEGUNDO_PLANO = True
+
+
+class TestConfig(ConfigBase):
+    """
+    Configuração dos testes automatizados. Todos os valores são fixos (sem os.getenv),
+    então o .env nunca a sobrescreve: nada de MySQL real, chave do Gemini ou agendador.
+    Não herda de Config de propósito — uma chave esquecida aqui viria do .env sem aviso.
+    """
+
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    JWT_SECRET_KEY = "chave-apenas-para-testes-com-32-bytes!"
+    GEMINI_API_KEY = None  # nenhum teste pode chamar o Gemini de verdade
+    GEMINI_MODEL = None
+    ATIVAR_AGENDADOR = False
+    LIMITE_DIARIO_IA = LIMITE_DIARIO_IA_PADRAO
+    CORS_ORIGENS = CORS_ORIGENS_PADRAO
+    EMAIL_MODO = "simulado"
+    SMTP_SERVIDOR = "smtp.gmail.com"
+    SMTP_PORTA = 587
+    SMTP_USUARIO = None
+    SMTP_SENHA = None
+    EMAIL_REMETENTE = None
+    # Síncrono: o teste confere o resultado logo após a requisição, sem esperar thread.
+    PROCESSAR_EM_SEGUNDO_PLANO = False

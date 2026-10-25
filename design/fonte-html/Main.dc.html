@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Study Mind — Sistema visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3346D3}a:hover{color:#2536A8}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1600px; box-sizing: border-box; padding: 64px; background: #F5F6FA; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px;">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 32px;">
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <div style="width: 72px; height: 72px; border-radius: 20px; background: #3346D3; display: flex; align-items: center; justify-content: center;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8.8c-.9-1.5-2.4-2.3-4.2-2.3-2.5 0-4 1.4-4 3.2 0 4 8.6 2.6 8.6 6.6 0 1.9-1.7 3.2-4.2 3.2-2 0-3.6-.9-4.6-2.5"></path><path d="M19 3.5v3M17.5 5h3"></path></svg>
+      </div>
+      <div>
+        <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.02em;">Study Mind</div>
+        <div style="font-size: 16px; color: #586174; margin-top: 4px;">Sistema visual v2 · foco calmo, progresso visível</div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
+      <span style="padding: 8px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E4E7EF; font-size: 13px; font-weight: 600; color: #586174;">Material 3 · Flutter</span>
+      <span style="padding: 8px 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E4E7EF; font-size: 13px; font-weight: 600; color: #586174;">Claro + escuro</span>
+    </div>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 20px;">
+    <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;">Paleta com função</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;">
+
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; overflow: hidden;">
+        <div style="height: 96px; background: #3346D3; padding: 16px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; color: #FFFFFF;">
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px;">Azul Foco</span>
+          <span style="font-size: 13px; font-weight: 600;">#3346D3</span>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3346D3;">Primária · marca e ações</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">Azul reduz a ansiedade e favorece a concentração. Botões principais, navegação ativa, timer.</span>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; overflow: hidden;">
+        <div style="height: 96px; background: #0E9F6E; padding: 16px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; color: #FFFFFF;">
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px;">Verde Domínio</span>
+          <span style="font-size: 13px; font-weight: 600;">#0E9F6E</span>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #047857;">Sucesso · progresso</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">Verde comunica crescimento e conquista. Domínio alto, meta cumprida, acerto, "Fácil".</span>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; overflow: hidden;">
+        <div style="height: 96px; background: #F2711C; padding: 16px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; color: #1A1206;">
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px;">Laranja Chama</span>
+          <span style="font-size: 13px; font-weight: 600;">#F2711C</span>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #B4500D;">Motivação · urgência leve</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">Laranja gera energia sem o alarme do vermelho. Sequência de dias, "Estude hoje", lembretes.</span>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; overflow: hidden;">
+        <div style="height: 96px; background: #7A5AF8; padding: 16px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; color: #FFFFFF;">
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px;">Violeta IA</span>
+          <span style="font-size: 13px; font-weight: 600;">#7A5AF8</span>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5B3FD6;">Tudo que é gerado por IA</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">Violeta remete a criatividade e inteligência. Marca chat, flashcards e quizzes gerados pelo Gemini.</span>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; overflow: hidden;">
+        <div style="height: 96px; background: #DC3D43; padding: 16px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; color: #FFFFFF;">
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px;">Coral Alerta</span>
+          <span style="font-size: 13px; font-weight: 600;">#DC3D43</span>
+        </div>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #B42318;">Erro · uso raro</span>
+          <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">Reservado para erro real e "Não lembrei". Pouco uso mantém o peso da mensagem.</span>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #586174;">Neutros</span>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;"><div style="height: 48px; border-radius: 10px; background: #121826;"></div><span style="font-size: 11px; color: #3A4254;">Tinta<br>#121826</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><div style="height: 48px; border-radius: 10px; background: #586174;"></div><span style="font-size: 11px; color: #3A4254;">Texto 2<br>#586174</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><div style="height: 48px; border-radius: 10px; background: #E4E7EF;"></div><span style="font-size: 11px; color: #3A4254;">Borda<br>#E4E7EF</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><div style="height: 48px; border-radius: 10px; background: #F5F6FA; border: 1px solid #E4E7EF; box-sizing: border-box;"></div><span style="font-size: 11px; color: #3A4254;">Fundo<br>#F5F6FA</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px;"><div style="height: 48px; border-radius: 10px; background: #0E1220;"></div><span style="font-size: 11px; color: #3A4254;">Escuro<br>#0E1220</span></div>
+        </div>
+        <span style="font-size: 13px; line-height: 1.5; color: #3A4254;">Fundo levemente azulado em vez de branco puro: cansa menos a vista em sessões longas.</span>
+      </div>
+
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;">
+    <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0 0 6px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;">Tipografia</h2>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid #E4E7EF; padding-bottom: 12px;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.02em;">Olá, Gabriel!</span>
+        <span style="font-size: 12px; color: #586174;">Plus Jakarta Sans 800 · 34</span>
+      </div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid #E4E7EF; padding-bottom: 12px;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 20px;">Domínio por matéria</span>
+        <span style="font-size: 12px; color: #586174;">Plus Jakarta Sans 700 · 20</span>
+      </div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid #E4E7EF; padding-bottom: 12px;">
+        <span style="font-size: 15px; line-height: 1.5;">Revise 12 flashcards de Banco de Dados hoje.</span>
+        <span style="font-size: 12px; color: #586174;">Inter 400 · 15</span>
+      </div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 34px; font-variant-numeric: tabular-nums;">24:59</span>
+        <span style="font-size: 12px; color: #586174;">Números tabulares no timer</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 18px;">
+      <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;">Logo</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+        <div style="height: 150px; border-radius: 16px; background: #F5F6FA; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <div style="width: 48px; height: 48px; border-radius: 14px; background: #3346D3; display: flex; align-items: center; justify-content: center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8.8c-.9-1.5-2.4-2.3-4.2-2.3-2.5 0-4 1.4-4 3.2 0 4 8.6 2.6 8.6 6.6 0 1.9-1.7 3.2-4.2 3.2-2 0-3.6-.9-4.6-2.5"></path><path d="M19 3.5v3M17.5 5h3"></path></svg>
+          </div>
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.02em;">Study Mind</span>
+        </div>
+        <div style="height: 150px; border-radius: 16px; background: #3346D3; display: flex; align-items: center; justify-content: center; gap: 12px;">
+          <div style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3346D3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8.8c-.9-1.5-2.4-2.3-4.2-2.3-2.5 0-4 1.4-4 3.2 0 4 8.6 2.6 8.6 6.6 0 1.9-1.7 3.2-4.2 3.2-2 0-3.6-.9-4.6-2.5"></path><path d="M19 3.5v3M17.5 5h3"></path></svg>
+          </div>
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; color: #FFFFFF;">Study Mind</span>
+        </div>
+      </div>
+      <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">Um "S" de traço contínuo com uma faísca: estudo + ideia. Substitui o ícone genérico de cérebro do Material e funciona como ícone do app.</span>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px;">
+      <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;">Ícones · um só estilo (traço 1,75, cantos arredondados)</h2>
+      <span style="font-size: 13px; color: #586174;">Flutter: pacote lucide_icons_flutter ou phosphor_flutter</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px;">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #EEF0FD; color: #3346D3;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Início</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #EEF0FD; color: #3346D3;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Estudar</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #EEF0FD; color: #3346D3;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Agenda</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F2EEFF; color: #5B3FD6;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path><path d="M19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Assistente IA</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F2EEFF; color: #5B3FD6;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="14" rx="2"></rect><path d="M8 3h10a2 2 0 0 1 2 2v12"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Flashcards</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F2EEFF; color: #5B3FD6;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Questionário</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #FFF1E6; color: #B4500D;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c3.9 0 7-2.9 7-7 0-3.4-2.3-5.9-3.8-7.8-.4 1.9-1.4 3-2.9 3 .2-3.2-1-6.2-3.8-8.2.2 3.9-4.5 6.6-4.5 13 0 4.1 3.1 7 8 7z"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Sequência</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #E7F7F0; color: #047857;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Metas</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2M9 2h6"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Timer</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Anotações</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 6-6"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Domínio</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Notificações</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Perfil</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 8.5v7l6-3.5z"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Estudar agora</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Enviar</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; background: #F5F6FA; color: #3A4254;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg><span style="font-size: 12px; font-weight: 600; color: #121826;">Revisar</span></div>
+    </div>
+    <span style="font-size: 14px; line-height: 1.5; color: #3A4254;">A cor do fundo do ícone indica a família: azul = navegação, violeta = recursos de IA, laranja = motivação, verde = progresso, cinza = utilidades.</span>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 20px;">
+    <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 700;">Componentes-base</h2>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+      <button type="button" style="height: 52px; padding: 0 24px; border: 0; border-radius: 14px; background: #3346D3; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px;">Botão principal</button>
+      <button type="button" style="height: 52px; padding: 0 24px; border: 1.5px solid #CBD1E1; border-radius: 14px; background: #FFFFFF; color: #121826; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px;">Secundário</button>
+      <button type="button" style="height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: #F2EEFF; color: #5B3FD6; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path></svg>Gerar com IA</button>
+      <span style="width: 1px; height: 40px; background: #E4E7EF;"></span>
+      <span style="padding: 6px 12px; border-radius: 999px; background: #FDECEC; color: #B42318; font-size: 13px; font-weight: 600;">Iniciante · 0–39%</span>
+      <span style="padding: 6px 12px; border-radius: 999px; background: #FFF1E6; color: #9A4309; font-size: 13px; font-weight: 600;">Em progresso · 40–74%</span>
+      <span style="padding: 6px 12px; border-radius: 999px; background: #E7F7F0; color: #046C4E; font-size: 13px; font-weight: 600;">Dominado · 75%+</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; font-size: 13px; color: #3A4254;">
+      <div style="display: flex; flex-direction: column; gap: 6px;"><span>Raio: 14 (botões), 20 (cartões), 999 (chips)</span><span>Espaçamento em múltiplos de 4</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px;"><span>Cartões sem sombra: borda #E4E7EF</span><span>Altura mínima de toque: 48</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px;"><span>Contraste de texto ≥ 4,5:1</span><span>Cor nunca sozinha: sempre com rótulo ou ícone</span></div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1600}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

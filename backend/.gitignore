@@ -1,0 +1,32 @@
+# Segredos (NUNCA versionar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+firebase-adminsdk*.json
+serviceAccount*.json
+
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Flask
+instance/
+*.log
+
+# Editor e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

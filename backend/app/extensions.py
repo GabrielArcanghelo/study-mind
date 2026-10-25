@@ -1,0 +1,14 @@
+"""
+Instância única do SQLAlchemy, criada sem estar ligada a nenhuma aplicação
+ainda. Ela é "conectada" de fato dentro de create_app() (padrão application
+factory). Fica num arquivo separado para que models.py e routes/ possam
+importar `db` sem gerar importação circular com app/__init__.py.
+"""
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_jwt_extended import JWTManager
+from flask_cors import CORS
+
+db = SQLAlchemy()
+jwt = JWTManager()
+cors = CORS()

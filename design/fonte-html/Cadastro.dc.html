@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Study Mind — Cadastro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#3346D3}a:hover{color:#2536A8}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FA; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; padding: 40px 24px 32px; gap: 24px;">
+
+  <header style="display: flex; flex-direction: column; gap: 16px;">
+    <div style="width: 48px; height: 48px; border-radius: 14px; background: #3346D3; display: flex; align-items: center; justify-content: center;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8.8c-.9-1.5-2.4-2.3-4.2-2.3-2.5 0-4 1.4-4 3.2 0 4 8.6 2.6 8.6 6.6 0 1.9-1.7 3.2-4.2 3.2-2 0-3.6-.9-4.6-2.5"></path><path d="M19 3.5v3M17.5 5h3"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em;">Crie sua conta</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #586174;">Organize matérias, revise com IA e acompanhe seu domínio.</p>
+    </div>
+  </header>
+
+  <form style="background: #FFFFFF; border: 1px solid #E4E7EF; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <label for="nome" style="font-size: 13px; font-weight: 600; color: #3A4254;">Nome</label>
+      <input id="nome" type="text" value="Gabriel" style="height: 50px; box-sizing: border-box; border: 1.5px solid #CBD1E1; border-radius: 14px; padding: 0 16px; font-family: Inter, sans-serif; font-size: 15px; color: #121826;">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <label for="email" style="font-size: 13px; font-weight: 600; color: #3A4254;">E-mail</label>
+      <input id="email" type="email" value="gabriel@email.com" style="height: 50px; box-sizing: border-box; border: 1.5px solid #CBD1E1; border-radius: 14px; padding: 0 16px; font-family: Inter, sans-serif; font-size: 15px; color: #121826;">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <label for="senha" style="font-size: 13px; font-weight: 600; color: #3A4254;">Senha</label>
+      <input id="senha" type="password" value="senha1234" style="height: 50px; box-sizing: border-box; border: 2px solid #3346D3; border-radius: 14px; padding: 0 16px; font-family: Inter, sans-serif; font-size: 15px; color: #121826;">
+      <div style="display: flex; gap: 4px; margin-top: 4px;" aria-hidden="true">
+        <span style="flex: 1; height: 4px; border-radius: 2px; background: #0E9F6E;"></span>
+        <span style="flex: 1; height: 4px; border-radius: 2px; background: #0E9F6E;"></span>
+        <span style="flex: 1; height: 4px; border-radius: 2px; background: #0E9F6E;"></span>
+        <span style="flex: 1; height: 4px; border-radius: 2px; background: #E4E7EF;"></span>
+      </div>
+      <span style="font-size: 12px; color: #047857; font-weight: 600;">Senha boa · use 8 caracteres ou mais</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <label for="conf" style="font-size: 13px; font-weight: 600; color: #3A4254;">Confirmar senha</label>
+      <input id="conf" type="password" value="senha1234" style="height: 50px; box-sizing: border-box; border: 1.5px solid #CBD1E1; border-radius: 14px; padding: 0 16px; font-family: Inter, sans-serif; font-size: 15px; color: #121826;">
+    </div>
+    <button type="submit" style="margin-top: 6px; height: 54px; border: 0; border-radius: 14px; background: #3346D3; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px;">Criar conta</button>
+  </form>
+
+  <p style="margin: auto 0 0; text-align: center; font-size: 14px; color: #3A4254;">Já tem conta? <a href="#" style="font-weight: 700; text-decoration: none;">Entrar</a></p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

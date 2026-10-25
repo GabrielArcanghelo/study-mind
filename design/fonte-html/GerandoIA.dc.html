@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Study Mind — Gerando com IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#5B3FD6}a:hover{color:#4328B8}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #5A5F6E; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px;">
+
+  <div role="alertdialog" aria-labelledby="titulo" aria-describedby="desc" style="width: 100%; background: #FFFFFF; border-radius: 28px; padding: 28px 24px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
+    <div style="width: 88px; height: 88px; border-radius: 28px; background: #F2EEFF; display: flex; align-items: center; justify-content: center;">
+      <div style="width: 60px; height: 60px; border-radius: 20px; background: #7A5AF8; color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path><path d="M19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"></path></svg></div>
+    </div>
+    <span id="titulo" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 21px;">Gerando com IA…</span>
+    <span id="desc" style="font-size: 14px; line-height: 1.55; color: #3A4254;">Isso pode levar até um minuto. Não feche esta tela.</span>
+
+    <div style="width: 100%; height: 6px; border-radius: 3px; background: #EEE9FE; overflow: hidden;" role="progressbar" aria-label="Gerando">
+      <div style="width: 40%; height: 100%; margin-left: 30%; border-radius: 3px; background: #7A5AF8;"></div>
+    </div>
+
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px;" aria-hidden="true">
+      <div style="background: #F5F6FA; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px;"><span style="height: 10px; width: 80%; border-radius: 5px; background: #E1E4EC; display: block;"></span><span style="height: 10px; width: 55%; border-radius: 5px; background: #E9EBF1; display: block;"></span></div>
+      <div style="background: #F5F6FA; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; opacity: 0.7;"><span style="height: 10px; width: 70%; border-radius: 5px; background: #E1E4EC; display: block;"></span><span style="height: 10px; width: 45%; border-radius: 5px; background: #E9EBF1; display: block;"></span></div>
+      <div style="background: #F5F6FA; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; opacity: 0.4;"><span style="height: 10px; width: 75%; border-radius: 5px; background: #E1E4EC; display: block;"></span><span style="height: 10px; width: 50%; border-radius: 5px; background: #E9EBF1; display: block;"></span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_providers.dart';
+import '../../../shared/providers/acao_controller.dart';
+import '../../materias/data/models/assunto.dart';
+import '../data/models/questionario.dart';
+import '../data/models/questionario_resumo.dart';
+import '../data/models/resultado_questionario.dart';
+import '../data/questionarios_repository.dart';
+
+final questionariosRepositoryProvider = Provider<QuestionariosRepository>(
+  (ref) => QuestionariosRepository(ref.watch(apiClientProvider)),
+);
+
+// Sem retry automático (ver `materias_provider.dart`).
+Duration? _semRetry(int tentativa, Object erro) => null;
+
+/// Questionários (só resumos) de um assunto.
+final listaQuestionariosProvider = FutureProvider.autoDispose
+    .family<List<QuestionarioResumo>, AssuntoRef>(
+      (ref, assunto) => ref
+          .watch(questionariosRepositoryProvider)
+          .listar(materiaId: assunto.materiaId, assuntoId: assunto.assuntoId),
+      retry: _semRetry,
+    );
+
+/// Questionário com as questões (sem gabarito), para responder.
+final questionarioProvider = FutureProvider.autoDispose
+    .family<Questionario, int>(
+      (ref, id) => ref.watch(questionariosRepositoryProvider).buscar(id),
+      retry: _semRetry,
+    );
+
+/// Gerar questionário com IA.
+final gerarQuestionarioControllerProvider =
+    NotifierProvider.autoDispose<GerarQuestionarioController, AsyncValue<void>>(
+      GerarQuestionarioController.new,
+    );
+
+class GerarQuestionarioController extends AcaoController {
+  /// Devolve o questionário criado, ou `null` se deu erro
+  /// (o erro fica no estado do provider).
+  Future<Questionario?> gerar({
+    required AssuntoRef assunto,
+    required int quantidade,
+  }) async {
+    Questionario? criado;
+    await executar(() async {
+      try {
+        criado = await ref
+            .read(questionariosRepositoryProvider)
+            .gerar(
+              materiaId: assunto.materiaId,
+              assuntoId: assunto.assuntoId,
+              quantidade: quantidade,
+            );
+      } finally {
+        // Também no erro: no tempo esgotado o back-end pode ter salvo mesmo assim.
+        if (ref.mounted) ref.invalidate(listaQuestionariosProvider(assunto));
+      }
+    });
+    return criado;
+  }
+}
+
+/// Estado da resolução de um questionário: as escolhas do aluno e, depois
+/// de enviar, a correção.
+class EstadoResolucao {
+  const EstadoResolucao({
+    this.escolhas = const {},
+    this.resultado,
+    this.enviando = false,
+    this.erroEnvio,
+  });
+
+  /// id da questão → texto da alternativa escolhida.
+  final Map<int, String> escolhas;
+
+  /// `null` enquanto o aluno ainda está respondendo.
+  final ResultadoQuestionario? resultado;
+  final bool enviando;
+  final Object? erroEnvio;
+
+  bool get corrigido => resultado != null;
+}
+
+/// Resolução de um questionário (argumento: id do questionário).
+///
+/// Nada aqui é salvo: ao sair da tela ou recarregar a página o resultado
+/// some, pois não há histórico de tentativas no MVP.
+final resolucaoQuestionarioProvider = NotifierProvider.autoDispose
+    .family<ResolucaoQuestionarioController, EstadoResolucao, int>(
+      ResolucaoQuestionarioController.new,
+    );
+
+class ResolucaoQuestionarioController extends Notifier<EstadoResolucao> {
+  ResolucaoQuestionarioController(this.idQuestionario);
+
+  final int idQuestionario;
+
+  @override
+  EstadoResolucao build() => const EstadoResolucao();
+
+  void escolher(int idQuestao, String alternativa) {
+    if (state.corrigido || state.enviando) return;
+    state = EstadoResolucao(
+      escolhas: {...state.escolhas, idQuestao: alternativa},
+    );
+  }
+
+  Future<void> enviar(Questionario questionario) async {
+    if (state.corrigido || state.enviando || state.escolhas.isEmpty) return;
+    final escolhas = state.escolhas;
+
+    state = EstadoResolucao(escolhas: escolhas, enviando: true);
+    try {
+      final resultado = await ref
+          .read(questionariosRepositoryProvider)
+          .responder(questionario: questionario, escolhas: escolhas);
+      if (ref.mounted) {
+        state = EstadoResolucao(escolhas: escolhas, resultado: resultado);
+      }
+    } on Object catch (erro) {
+      if (ref.mounted) {
+        state = EstadoResolucao(escolhas: escolhas, erroEnvio: erro);
+      }
+    }
+  }
+
+  /// Limpa escolhas e resultado: o mesmo questionário pode ser feito de novo
+  /// (cada envio vira uma nova tentativa no back-end).
+  void refazer() => state = const EstadoResolucao();
+}

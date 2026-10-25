@@ -1,0 +1,145 @@
+# Study Mind — Back-end
+
+API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repetição espaçada (SM-2), questionários com correção, anotações, dashboard de domínio por assunto, cronograma de estudos, sequência (streak), notificações e chat com IA.
+
+## Tecnologias
+
+- Python 3.11+ · Flask 3 · Flask-SQLAlchemy · Flask-JWT-Extended
+- MySQL 8 (PyMySQL)
+- Google Gemini API (geração de conteúdo e chat com *function calling*)
+- APScheduler (lembretes e cobranças em segundo plano)
+- Firebase Cloud Messaging (push — atualmente simulado no terminal)
+
+## Como rodar
+
+1. **Banco de dados:** crie o schema `estudos_ia` no MySQL e execute `criar_tabelas_sistema_estudos.sql` no Workbench.
+2. **Ambiente virtual e dependências:**
+```
+   python -m venv venv
+   venv\Scripts\activate          # Windows
+   python -m pip install -r requirements.txt
+```
+3. **Arquivo `.env`** na raiz (nunca versione este arquivo; use o `.env.example` como modelo):
+```
+   DATABASE_URL=mysql+pymysql://USUARIO:SENHA@localhost:3306/estudos_ia
+   JWT_SECRET_KEY=<gere com: python -c "import secrets; print(secrets.token_hex(32))">
+   GEMINI_API_KEY=<sua chave>
+   GEMINI_MODEL=gemini-3.1-flash-lite
+   LIMITE_DIARIO_IA=30
+   ATIVAR_AGENDADOR=1
+   EMAIL_MODO=simulado   # ou smtp (veja o .env.example)
+```
+4. **Subir a API:**
+```
+   flask --app run run --debug
+```
+   A API fica em `http://127.0.0.1:5000`.
+
+## Convenções
+
+- Autenticação: header `Authorization: Bearer <token>` (obtido em `/auth/login`).
+- Erros sempre em JSON: `{"erro": "mensagem"}`.
+- Datas em UTC, no formato ISO 8601 com `Z`. O "dia do aluno" usa UTC-3.
+- Cada aluno só enxerga seus próprios dados (recurso de outro aluno devolve 404).
+
+## Endpoints
+
+### Autenticação
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/auth/registrar` | Cria a conta |
+| POST | `/auth/login` | Devolve o token JWT |
+| POST | `/auth/refresh` | Novo token de acesso a partir do token de atualização |
+| POST | `/auth/esqueci-senha` | `{email}` → envia um código de 6 dígitos (resposta sempre igual; 1 código por minuto) |
+| POST | `/auth/redefinir-senha` | `{email, codigo, nova_senha}` → troca a senha (código vale 15 min, uso único, 5 tentativas) e derruba as sessões antigas |
+
+### Matérias e assuntos
+| Método | Rota | Descrição |
+|---|---|---|
+| POST / GET | `/materias` | Cria / lista matérias |
+| GET / PUT / DELETE | `/materias/<id>` | Detalha / edita / remove |
+| POST / GET | `/materias/<id>/assuntos` | Cria / lista assuntos |
+| PUT / DELETE | `/materias/<id>/assuntos/<id_assunto>` | Edita / remove |
+
+### Flashcards (SM-2)
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/materias/<id>/assuntos/<id_assunto>/flashcards/gerar` | Gera flashcards com IA |
+| GET | `/materias/<id>/assuntos/<id_assunto>/flashcards` | Lista os flashcards do assunto |
+| GET | `/flashcards/revisao` | Cartões que vencem hoje |
+| POST | `/flashcards/<id>/revisar` | Registra a qualidade da revisão |
+
+### Questionários
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/materias/<id>/assuntos/<id_assunto>/questionarios/gerar` | Gera questionário com IA |
+| GET | `/materias/<id>/assuntos/<id_assunto>/questionarios` | Lista os questionários do assunto |
+| GET | `/questionarios/<id>` | Detalha um questionário |
+| POST | `/questionarios/<id>/responder` | Envia respostas e recebe a correção (cada questão no máximo uma vez; questão repetida ou de outro questionário → 400) |
+
+### Anotações
+| Método | Rota | Descrição |
+|---|---|---|
+| POST / GET | `/materias/<id>/assuntos/<id_assunto>/anotacoes` | Cria / lista |
+| GET / PUT / DELETE | `/anotacoes/<id>` | Detalha / edita / remove |
+
+### Dashboard e sequência
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/dashboard` | Domínio por matéria e assunto + sequência + progresso das metas |
+| GET | `/sequencia` | Sequência atual, maior sequência e risco |
+
+### Metas de estudo
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/metas` | Metas atuais e progresso de hoje e da semana |
+| PUT | `/metas` | Define/edita (`meta_diaria_minutos` 1–720, `meta_semanal_minutos` 1–5040); `null` remove; campo ausente não muda |
+
+Contam só os minutos de sessões **concluídas**, no dia do aluno (UTC-3) do
+`concluida_em`; a semana começa na segunda. `percentual` não tem teto (ex.: 120.0)
+e é `null` quando não há meta no período.
+
+### Sessões de estudo (cronograma)
+| Método | Rota | Descrição |
+|---|---|---|
+| POST / GET | `/sessoes` | Agenda / lista sessões |
+| GET / PUT / DELETE | `/sessoes/<id>` | Detalha / edita / remove |
+| POST | `/sessoes/<id>/iniciar` | Inicia (uma por vez) |
+| POST | `/sessoes/<id>/concluir` | Conclui e registra atividade |
+| POST | `/sessoes/<id>/cancelar` | Cancela |
+
+### Notificações
+| Método | Rota | Descrição |
+|---|---|---|
+| POST / DELETE | `/dispositivos` | Registra / remove o token FCM do aparelho |
+| GET | `/notificacoes` | Histórico de notificações (com `lida`, `id_sessao_estudo` e `agendado_para`) |
+| POST | `/notificacoes/lidas` | Marca como lidas as notificações de `ids` (obrigatório; não há "todas") |
+| POST | `/notificacoes/teste` | Dispara uma notificação de teste |
+
+### Chat com IA
+| Método | Rota | Descrição |
+|---|---|---|
+| POST / GET | `/chat/conversas` | Cria (opcional: `titulo`, `id_assunto`) / lista |
+| GET / DELETE | `/chat/conversas/<id>` | Histórico / apaga |
+| POST | `/chat/conversas/<id>/mensagens` | Envia `{"conteudo": "..."}` e recebe a resposta |
+
+Na conversa ligada a um assunto, questionários e flashcards gerados pela IA são salvos. Sem assunto, aparecem só no texto.
+
+## Estrutura
+
+```
+app/
+  __init__.py        # fábrica da aplicação e registro dos blueprints
+  config.py          # variáveis de ambiente
+  errors.py          # tratamento global de erros
+  models.py          # tabelas (SQLAlchemy)
+  scheduler.py       # jobs em segundo plano
+  routes/            # endpoints
+  services/          # regras de negócio (SM-2, domínio, streak, Gemini, chat, notificações)
+```
+
+## Limitações conhecidas
+
+- O envio de push é simulado (`[PUSH SIMULADO]` no terminal) até a integração com o FCM.
+- Com `EMAIL_MODO=simulado` (padrão), o código de redefinição de senha aparece no terminal (`[E-MAIL SIMULADO]`).
+- O limite de mensagens do chat (`LIMITE_DIARIO_IA`) protege a cota gratuita do Gemini.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Study Mind — Assistente IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5B3FD6}a:hover{color:#4328B8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FA; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column;">
+
+  <header style="background: #FFFFFF; border-bottom: 1px solid #E4E7EF; padding: 16px 20px; display: flex; align-items: center; gap: 12px;">
+    <span style="width: 44px; height: 44px; border-radius: 14px; background: #7A5AF8; color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path><path d="M19 14l.8 2.2 2.2.8-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"></path></svg></span>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 17px;">Assistente de estudos</span>
+      <span style="font-size: 12px; color: #586174;">12 de 20 mensagens restantes hoje</span>
+    </div>
+    <button type="button" aria-label="Nova conversa" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #E4E7EF; background: #FFFFFF; color: #3A4254; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+  </header>
+
+  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+
+    <span style="align-self: center; font-size: 12px; color: #586174; padding: 4px 10px; border-radius: 999px; background: #EBEDF3;">Hoje, 09:41</span>
+
+    <div style="align-self: flex-end; max-width: 80%; background: #3346D3; color: #FFFFFF; padding: 12px 16px; border-radius: 20px 20px 6px 20px; font-size: 15px; line-height: 1.5;">Me explica a diferença entre 2FN e 3FN com um exemplo curto?</div>
+
+    <div style="align-self: flex-start; display: flex; gap: 10px; max-width: 92%;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: #F2EEFF; color: #5B3FD6; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="background: #FFFFFF; border: 1px solid #E4E7EF; padding: 14px 16px; border-radius: 6px 20px 20px 20px; font-size: 15px; line-height: 1.55; color: #2A3142; display: flex; flex-direction: column; gap: 8px;">
+          <span><strong style="color: #121826;">2FN</strong> elimina dependências parciais: todo atributo depende da chave inteira.</span>
+          <span><strong style="color: #121826;">3FN</strong> vai além e elimina dependências transitivas.</span>
+          <span style="background: #F5F6FA; border-radius: 12px; padding: 10px 12px; font-size: 14px;">Ex.: em <em>Aluno(id, cidade, estado)</em>, estado depende de cidade, não do id. Na 3FN, cidade e estado vão para outra tabela.</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" style="height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #F2EEFF; color: #5B3FD6; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"></path></svg>Gerar questionário</button>
+          <button type="button" style="height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: #F2EEFF; color: #5B3FD6; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="13" height="14" rx="2"></rect><path d="M8 3h10a2 2 0 0 1 2 2v12"></path></svg>Gerar flashcards</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="align-self: flex-start; display: flex; gap: 10px; align-items: center;">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: #F2EEFF; color: #5B3FD6; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"></path></svg></span>
+      <span aria-label="Assistente digitando" style="display: flex; gap: 5px; background: #FFFFFF; border: 1px solid #E4E7EF; padding: 12px 14px; border-radius: 6px 16px 16px 16px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: #7A5AF8;"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: #A794FA;"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: #D3C9FD;"></span></span>
+    </div>
+  </div>
+
+  <div style="padding: 0 20px 10px; display: flex; gap: 8px; overflow: hidden;">
+    <button type="button" style="flex-shrink: 0; height: 36px; padding: 0 12px; border: 1px solid #DCD3FD; border-radius: 999px; background: #FFFFFF; color: #5B3FD6; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600;">Como estou em Banco de Dados?</button>
+    <button type="button" style="flex-shrink: 0; height: 36px; padding: 0 12px; border: 1px solid #DCD3FD; border-radius: 999px; background: #FFFFFF; color: #5B3FD6; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600;">Minha agenda</button>
+  </div>
+
+  <form style="background: #FFFFFF; border-top: 1px solid #E4E7EF; padding: 12px 16px 24px; display: flex; gap: 10px; align-items: center;">
+    <label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Mensagem</label>
+    <input id="msg" type="text" placeholder="Pergunte qualquer coisa sobre seus estudos" style="flex: 1; min-width: 0; height: 50px; box-sizing: border-box; border: 1.5px solid #CBD1E1; border-radius: 16px; padding: 0 16px; font-family: Inter, sans-serif; font-size: 14px; color: #121826; background: #F5F6FA;">
+    <button type="submit" aria-label="Enviar" style="width: 50px; height: 50px; border: 0; border-radius: 16px; background: #7A5AF8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"></path></svg></button>
+  </form>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

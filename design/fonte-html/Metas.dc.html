@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Study Mind — Definir metas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#3346D3}a:hover{color:#2536A8}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #5A5F6E; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 20px;">
+
+  <div role="dialog" aria-labelledby="titulo" style="width: 100%; background: #FFFFFF; border-radius: 28px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="width: 48px; height: 48px; border-radius: 14px; background: #E7F7F0; color: #047857; display: flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
+      <span style="display: flex; flex-direction: column;"><span id="titulo" style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 21px;">Definir metas</span><span style="font-size: 13px; color: #586174;">Contam só as sessões concluídas</span></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <label for="diaria" style="font-size: 13px; font-weight: 600; color: #3A4254;">Meta diária (minutos)</label>
+      <input id="diaria" type="number" value="60" style="height: 52px; box-sizing: border-box; border: 2px solid #3346D3; border-radius: 14px; padding: 0 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px; color: #121826;">
+      <div style="display: flex; gap: 8px;">
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #E4E7EF; background: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #3A4254;">30 min</button>
+        <button type="button" aria-pressed="true" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #3346D3; background: #EEF0FD; font-family: Inter, sans-serif; font-weight: 700; font-size: 13px; color: #24317F;">1 h</button>
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #E4E7EF; background: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #3A4254;">1 h 30</button>
+        <button type="button" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #E4E7EF; background: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #3A4254;">2 h</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <label for="semanal" style="font-size: 13px; font-weight: 600; color: #3A4254;">Meta semanal (minutos)</label>
+      <input id="semanal" type="number" value="300" style="height: 52px; box-sizing: border-box; border: 1.5px solid #CBD1E1; border-radius: 14px; padding: 0 16px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 18px; color: #121826;">
+      <span style="font-size: 12px; color: #586174;">= 5 h por semana, de segunda a domingo.</span>
+    </div>
+
+    <span style="font-size: 13px; line-height: 1.5; color: #3A4254; background: #F5F6FA; border-radius: 12px; padding: 10px 12px;">Deixe em branco para não ter meta.</span>
+
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button type="button" style="height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: transparent; color: #3346D3; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 15px;">Cancelar</button>
+      <button type="button" style="height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: #3346D3; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 15px;">Salvar</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

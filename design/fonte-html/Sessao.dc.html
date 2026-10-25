@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Study Mind — Sessão de estudo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#AEB8FF}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1220; color: #F2F4FA; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px 24px 32px;">
+
+  <header style="align-self: stretch; display: flex; align-items: center; justify-content: space-between;">
+    <button type="button" aria-label="Voltar" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #262C40; background: #161B2C; color: #C7CCDA; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+    <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9AA3BA;">Modo foco</span>
+    <span style="width: 44px;"></span>
+  </header>
+
+  <div style="margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+    <span style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #1A2033; font-size: 13px; font-weight: 600; color: #DDE1EC;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #1E88E5;"></span>Banco de Dados</span>
+    <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 20px;">Normalização</span>
+  </div>
+
+  <div style="position: relative; width: 272px; height: 272px; margin-top: 36px;">
+    <svg width="272" height="272" viewBox="0 0 272 272" role="img" aria-label="Faltam 14 minutos e 52 segundos de 25 minutos"><circle cx="136" cy="136" r="120" fill="none" stroke="#1F2539" stroke-width="14"></circle><circle cx="136" cy="136" r="120" fill="none" stroke="#7C8BFF" stroke-width="14" stroke-linecap="round" stroke-dasharray="302 754" transform="rotate(-90 136 136)"></circle></svg>
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;">
+      <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 60px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;">14:52</span>
+      <span style="font-size: 14px; color: #9AA3BA;">restantes de 25 min</span>
+    </div>
+  </div>
+
+  <div style="margin-top: 36px; align-self: stretch; background: #161B2C; border: 1px solid #262C40; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
+    <span style="width: 40px; height: 40px; border-radius: 12px; background: #2A1C10; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="#F2711C" stroke="#F79A5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c3.9 0 7-2.9 7-7 0-3.4-2.3-5.9-3.8-7.8-.4 1.9-1.4 3-2.9 3 .2-3.2-1-6.2-3.8-8.2.2 3.9-4.5 6.6-4.5 13 0 4.1 3.1 7 8 7z"></path></svg></span>
+    <span style="font-size: 14px; line-height: 1.45; color: #DDE1EC;">Concluindo esta sessão você mantém <strong style="color: #FFFFFF;">8 dias seguidos</strong> e bate a meta de hoje.</span>
+  </div>
+
+  <div style="margin-top: auto; align-self: stretch; display: flex; flex-direction: column; gap: 10px;">
+    <button type="button" style="height: 56px; border: 0; border-radius: 16px; background: #7C8BFF; color: #0E1220; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Concluir sessão</button>
+    <button type="button" style="height: 52px; border: 1px solid #2E3550; border-radius: 16px; background: transparent; color: #C7CCDA; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 15px;">Abrir flashcards deste assunto</button>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
