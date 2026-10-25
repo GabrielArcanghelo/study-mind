@@ -54,10 +54,7 @@ class AvisoDaSituacao extends StatelessWidget {
         'Tempo concluído! Toque em “Concluir sessão” para registrar seu '
             'estudo.',
       ),
-      SituacaoSessao.concluida => (
-        AppIcones.sucesso,
-        _textoConcluida(),
-      ),
+      SituacaoSessao.concluida => (AppIcones.sucesso, _textoConcluida()),
       SituacaoSessao.perdida => (
         AppIcones.sessaoPerdida,
         'O horário desta sessão terminou sem que ela fosse iniciada.',
@@ -69,8 +66,8 @@ class AvisoDaSituacao extends StatelessWidget {
     };
 
     final tipo = switch (situacao) {
-      SituacaoSessao.concluida || SituacaoSessao.tempoEsgotado =>
-        TipoAviso.sucesso,
+      SituacaoSessao.concluida ||
+      SituacaoSessao.tempoEsgotado => TipoAviso.sucesso,
       SituacaoSessao.atrasada => TipoAviso.atencao,
       SituacaoSessao.perdida => TipoAviso.erro,
       _ => TipoAviso.info,

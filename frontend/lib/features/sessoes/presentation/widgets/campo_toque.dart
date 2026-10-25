@@ -44,9 +44,8 @@ class CampoToque extends StatelessWidget {
             ),
             child: Text(
               valor,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                height: 1.2,
-              ),
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(height: 1.2),
             ),
           ),
         ),

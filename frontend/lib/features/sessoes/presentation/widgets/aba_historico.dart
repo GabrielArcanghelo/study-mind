@@ -15,6 +15,7 @@ import '../../providers/historico_provider.dart';
 import '../../providers/sessoes_provider.dart';
 import 'barra_filtros_historico.dart';
 import 'cartao_historico.dart';
+import 'folha_filtros_historico.dart';
 import 'resumo_historico.dart';
 import '../../../../core/theme/app_icones.dart';
 import '../../../../shared/widgets/icone_em_quadrado.dart';
@@ -49,6 +50,61 @@ class AbaHistorico extends ConsumerWidget {
     final agora = DateTime.now();
     final hoje = DataCalendario.hojeDoAluno(agora);
 
+    final resultado = historico.when(
+      skipLoadingOnReload: true,
+      loading: () => const [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 48),
+          child: Carregando(),
+        ),
+      ],
+      error: (erro, _) => [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32),
+          child: MensagemErro(
+            mensagem: ApiException.mensagemDe(erro),
+            aoTentarNovamente: () => _atualizar(ref),
+          ),
+        ),
+      ],
+      data: (estado) => estado.itens.isEmpty
+          ? [_vazio(context)]
+          : _lista(context, ref, estado, catalogo, agora, hoje),
+    );
+
+    // Navegador: filtros numa coluna fixa à esquerda, lista à direita.
+    if (MediaQuery.sizeOf(context).width >= larguraComPainel) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 340,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 0, 28),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: FolhaFiltrosHistorico(
+                    emPainel: true,
+                    filtro: filtro,
+                    catalogo: catalogo,
+                    hoje: hoje,
+                    aoMudar: (novo) => _mudar(context, novo),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: PaginaAtualizavel(
+              aoAtualizar: () => _atualizar(ref),
+              filhos: resultado,
+            ),
+          ),
+        ],
+      );
+    }
+
     return PaginaAtualizavel(
       aoAtualizar: () => _atualizar(ref),
       filhos: [
@@ -59,30 +115,13 @@ class AbaHistorico extends ConsumerWidget {
           aoMudar: (novo) => _mudar(context, novo),
         ),
         const SizedBox(height: 14),
-        ...historico.when(
-          skipLoadingOnReload: true,
-          loading: () => const [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Carregando(),
-            ),
-          ],
-          error: (erro, _) => [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: MensagemErro(
-                mensagem: ApiException.mensagemDe(erro),
-                aoTentarNovamente: () => _atualizar(ref),
-              ),
-            ),
-          ],
-          data: (estado) => estado.itens.isEmpty
-              ? [_vazio(context)]
-              : _lista(context, ref, estado, catalogo, agora, hoje),
-        ),
+        ...resultado,
       ],
     );
   }
+
+  /// A partir desta largura de janela, os filtros ficam numa coluna fixa.
+  static const larguraComPainel = 1100.0;
 
   Widget _vazio(BuildContext context) {
     if (!filtro.temFiltrosAtivos) {

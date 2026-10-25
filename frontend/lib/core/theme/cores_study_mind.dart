@@ -156,7 +156,7 @@ class CoresStudyMind extends ThemeExtension<CoresStudyMind> {
     bordaCampo: AppCores.bordaCampoEscura,
     trilho: AppCores.trilhoEscuro,
     abasFundo: AppCores.chipEscuro,
-    abaAtiva: AppCores.trilhoEscuro,
+    abaAtiva: AppCores.bordaEscura,
     fundo: AppCores.fundoEscuro,
     superficie: AppCores.superficieEscura,
     alca: AppCores.alcaEscura,

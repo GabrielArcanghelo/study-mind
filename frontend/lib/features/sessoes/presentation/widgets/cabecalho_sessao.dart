@@ -63,10 +63,7 @@ class CabecalhoSessao extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Text(
-              sessao.titulo,
-              style: tema.textTheme.headlineSmall,
-            ),
+            Text(sessao.titulo, style: tema.textTheme.headlineSmall),
             if (assunto != null) ...[
               const SizedBox(height: 4),
               Text(
@@ -211,7 +208,11 @@ class ChipMateria extends StatelessWidget {
 }
 
 class _Bloco extends StatelessWidget {
-  const _Bloco({required this.icone, required this.rotulo, required this.valor});
+  const _Bloco({
+    required this.icone,
+    required this.rotulo,
+    required this.valor,
+  });
 
   final IconData icone;
   final String rotulo;

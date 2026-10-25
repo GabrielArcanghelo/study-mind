@@ -76,6 +76,7 @@ class FolhaFiltrosHistorico extends StatefulWidget {
     required this.catalogo,
     required this.hoje,
     required this.aoMudar,
+    this.emPainel = false,
   });
 
   final FiltroHistorico filtro;
@@ -83,12 +84,26 @@ class FolhaFiltrosHistorico extends StatefulWidget {
   final DataCalendario hoje;
   final ValueChanged<FiltroHistorico> aoMudar;
 
+  /// Coluna fixa ao lado da lista (navegador): sem o botão de fechar, e o
+  /// filtro acompanha a URL.
+  final bool emPainel;
+
   @override
   State<FolhaFiltrosHistorico> createState() => _FolhaFiltrosHistoricoState();
 }
 
 class _FolhaFiltrosHistoricoState extends State<FolhaFiltrosHistorico> {
   late FiltroHistorico _filtro = widget.filtro;
+
+  @override
+  void didUpdateWidget(FolhaFiltrosHistorico antiga) {
+    super.didUpdateWidget(antiga);
+    // No painel o filtro chega sempre atualizado (da URL). Na folha, não:
+    // ela recebeu uma cópia ao abrir, e a seleção local é a que vale.
+    if (widget.emPainel && widget.filtro != antiga.filtro) {
+      _filtro = widget.filtro;
+    }
+  }
 
   void _aplicar(FiltroHistorico novo) {
     setState(() => _filtro = novo);
@@ -129,7 +144,12 @@ class _FolhaFiltrosHistoricoState extends State<FolhaFiltrosHistorico> {
           Row(
             children: [
               Expanded(
-                child: Text('Filtros', style: tema.textTheme.headlineSmall),
+                child: Text(
+                  'Filtros',
+                  style: widget.emPainel
+                      ? tema.textTheme.titleLarge
+                      : tema.textTheme.headlineSmall,
+                ),
               ),
               if (_filtro.temFiltrosAtivos)
                 TextButton(
@@ -188,13 +208,15 @@ class _FolhaFiltrosHistoricoState extends State<FolhaFiltrosHistorico> {
                 aoTocar: () => _aplicar(_filtro.copiarCom(status: status)),
               ),
           ]),
-          const SizedBox(height: 24),
-          // Os filtros já foram aplicados; o botão só fecha a folha. O
-          // design pede "Mostrar N sessões", mas o total só chega depois.
-          BotaoPrincipal(
-            texto: 'Ver resultados',
-            aoPressionar: () => Navigator.pop(context),
-          ),
+          if (!widget.emPainel) ...[
+            const SizedBox(height: 24),
+            // Os filtros já foram aplicados; o botão só fecha a folha. O
+            // design pede "Mostrar N sessões", mas o total só chega depois.
+            BotaoPrincipal(
+              texto: 'Ver resultados',
+              aoPressionar: () => Navigator.pop(context),
+            ),
+          ],
         ],
       ),
     );

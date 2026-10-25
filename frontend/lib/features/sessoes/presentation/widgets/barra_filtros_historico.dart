@@ -122,10 +122,8 @@ class _BotaoFiltros extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   'Filtros',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: c.fundo,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: c.fundo, fontWeight: FontWeight.w700),
                 ),
                 if (ativos > 0) ...[
                   const SizedBox(width: 8),
@@ -182,10 +180,7 @@ class _ChipAtalho extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                rotulo,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
+              Text(rotulo, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(width: 6),
               Icon(AppIcones.expandir, size: 16, color: c.texto2),
             ],
@@ -227,9 +222,8 @@ class _ChipRemovivel extends StatelessWidget {
               children: [
                 Text(
                   rotulo,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: c.primariaTextoSuave,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: c.primariaTextoSuave),
                 ),
                 const SizedBox(width: 6),
                 Icon(AppIcones.fechar, size: 16, color: c.primariaTextoSuave),

@@ -26,8 +26,11 @@ class CartaoHistorico extends StatelessWidget {
   final VoidCallback aoTocar;
 
   String get _horario {
-    final inicio = Datas.formatarHora(sessao.iniciadaEm ?? sessao.inicioPrevisto);
-    final fim = sessao.concluidaEm ?? (sessao.imediata ? null : sessao.fimPrevisto);
+    final inicio = Datas.formatarHora(
+      sessao.iniciadaEm ?? sessao.inicioPrevisto,
+    );
+    final fim =
+        sessao.concluidaEm ?? (sessao.imediata ? null : sessao.fimPrevisto);
     return fim == null ? inicio : '$inicio–${Datas.formatarHora(fim)}';
   }
 

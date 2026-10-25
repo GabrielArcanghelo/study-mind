@@ -33,8 +33,12 @@ class CartaoSessao extends StatelessWidget {
     final situacao = situacaoDe(sessao, agora);
     final destaque = situacao == SituacaoSessao.horaDeComecar;
     final corTexto = destaque ? c.noPrimaria : c.tinta;
-    final corSuave = destaque ? c.noPrimaria.withValues(alpha: 0.85) : c.textoSuave;
-    final raio = BorderRadius.circular(destaque ? AppRaios.destaque : AppRaios.cartao);
+    final corSuave = destaque
+        ? c.noPrimaria.withValues(alpha: 0.85)
+        : c.textoSuave;
+    final raio = BorderRadius.circular(
+      destaque ? AppRaios.destaque : AppRaios.cartao,
+    );
 
     return Material(
       color: destaque ? c.primaria : c.superficie,
@@ -65,7 +69,9 @@ class CartaoSessao extends StatelessWidget {
                     ),
                     Text(
                       _fimExibido(sessao),
-                      style: tema.textTheme.bodySmall?.copyWith(color: corSuave),
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: corSuave,
+                      ),
                     ),
                   ],
                 ),

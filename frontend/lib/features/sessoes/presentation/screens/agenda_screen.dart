@@ -99,16 +99,25 @@ class _AgendaScreenState extends State<AgendaScreen>
           children: [
             Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
+                // No navegador o histórico usa a largura toda (filtros + lista).
+                constraints: BoxConstraints(maxWidth: celular ? 760 : 1180),
                 child: Column(
                   children: [
                     TituloAba(
                       titulo: 'Agenda',
                       acoes: [if (celular) const BotaoPerfil()],
                     ),
-                    SeletorAbas(
-                      controller: _abas,
-                      abas: const ['Próximas', 'Histórico'],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: celular ? double.infinity : 440,
+                        ),
+                        child: SeletorAbas(
+                          controller: _abas,
+                          abas: const ['Próximas', 'Histórico'],
+                        ),
+                      ),
                     ),
                   ],
                 ),

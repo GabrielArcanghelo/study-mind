@@ -94,9 +94,8 @@ class _Cartao extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             legenda,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: corLegenda,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: corLegenda),
           ),
         ],
       ),
