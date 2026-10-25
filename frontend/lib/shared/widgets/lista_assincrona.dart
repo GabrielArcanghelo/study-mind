@@ -19,6 +19,7 @@ class ListaAssincrona<T> extends StatelessWidget {
     required this.vazio,
     required this.itemBuilder,
     this.larguraMaxima = 720,
+    this.cabecalho = const [],
   });
 
   final AsyncValue<List<T>> valor;
@@ -26,6 +27,10 @@ class ListaAssincrona<T> extends StatelessWidget {
   final Widget vazio;
   final Widget Function(BuildContext context, T item) itemBuilder;
   final double larguraMaxima;
+
+  /// Widgets acima dos itens (ex.: um cartão de destaque e o título da
+  /// seção). Só aparecem quando há itens.
+  final List<Widget> cabecalho;
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +52,14 @@ class ListaAssincrona<T> extends StatelessWidget {
               child: ListView.separated(
                 // Permite puxar para atualizar mesmo com poucos itens.
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                itemCount: itens.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, indice) =>
-                    itemBuilder(context, itens[indice]),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
+                itemCount: cabecalho.length + itens.length,
+                separatorBuilder: (_, indice) => SizedBox(
+                  height: indice < cabecalho.length - 1 ? 0 : 10,
+                ),
+                itemBuilder: (context, indice) => indice < cabecalho.length
+                    ? cabecalho[indice]
+                    : itemBuilder(context, itens[indice - cabecalho.length]),
               ),
             ),
           ),

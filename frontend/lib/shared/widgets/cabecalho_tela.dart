@@ -74,10 +74,12 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 if (sobrelinha != null)
                   Text(
-                    sobrelinha.toUpperCase(),
+                    sobrelinha,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tema.textTheme.labelSmall?.copyWith(
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                       color: corSobrelinha ?? c.textoSuave,
                     ),
                   ),

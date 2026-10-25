@@ -10,6 +10,12 @@ import '../../../../shared/widgets/dialogo_confirmacao.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
 import '../../data/models/anotacao.dart';
 import '../../providers/anotacoes_provider.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/botao_icone.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/selo_ia.dart';
+import '../widgets/caminho_assunto.dart';
 
 /// Conteúdo de uma anotação, com ações de editar e excluir.
 class AnotacaoDetalheScreen extends ConsumerWidget {
@@ -70,22 +76,22 @@ class AnotacaoDetalheScreen extends ConsumerWidget {
     final dados = anotacao.value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Anotação'),
-        actions: [
-          IconButton(
-            tooltip: 'Editar',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: dados == null || excluindo
+      appBar: CabecalhoTela(
+        acoes: [
+          BotaoIcone(
+            icone: AppIcones.editar,
+            dica: 'Editar',
+            aoPressionar: dados == null || excluindo
                 ? null
                 : () => context.go(
                     Rotas.editarAnotacao(materiaId, assuntoId, anotacaoId),
                   ),
           ),
-          IconButton(
-            tooltip: 'Excluir',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: dados == null || excluindo
+          BotaoIcone(
+            icone: AppIcones.excluir,
+            dica: 'Excluir',
+            cor: context.coresSM.erroTexto,
+            aoPressionar: dados == null || excluindo
                 ? null
                 : () => _excluir(context, ref, dados),
           ),
@@ -98,16 +104,22 @@ class AnotacaoDetalheScreen extends ConsumerWidget {
           mensagem: ApiException.mensagemDe(erro),
           aoTentarNovamente: () => ref.invalidate(anotacaoProvider(anotacaoId)),
         ),
-        data: (anotacao) => _Conteudo(anotacao: anotacao),
+        data: (anotacao) => _Conteudo(
+          anotacao: anotacao,
+          caminho: caminhoDoAssunto(ref, materiaId, assuntoId),
+        ),
       ),
     );
   }
 }
 
 class _Conteudo extends StatelessWidget {
-  const _Conteudo({required this.anotacao});
+  const _Conteudo({required this.anotacao, this.caminho});
 
   final Anotacao anotacao;
+
+  /// "Matéria › Assunto".
+  final String? caminho;
 
   @override
   Widget build(BuildContext context) {
@@ -115,39 +127,43 @@ class _Conteudo extends StatelessWidget {
     final atualizadoEm = anotacao.atualizadoEm;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SelectableText(
-                anotacao.titulo,
-                style: tema.textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: 10,
+                runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (anotacao.geradaPorIa)
-                    const Chip(
-                      avatar: Icon(Icons.auto_awesome_outlined, size: 18),
-                      label: Text('Gerada por IA'),
-                    ),
-                  if (atualizadoEm != null)
-                    Text(
-                      'Atualizada em ${Datas.formatarDataHora(atualizadoEm)}',
-                      style: tema.textTheme.bodySmall,
-                    ),
+                  if (anotacao.geradaPorIa) const SeloIa(texto: 'Gerada por IA'),
+                  if (caminho != null)
+                    Text(caminho!, style: tema.textTheme.bodySmall),
                 ],
               ),
-              const Divider(height: 32),
+              const SizedBox(height: 14),
+              SelectableText(
+                anotacao.titulo,
+                style: tema.textTheme.headlineSmall?.copyWith(fontSize: 26),
+              ),
+              if (atualizadoEm != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Atualizada em ${Datas.formatarDataHora(atualizadoEm)}',
+                  style: tema.textTheme.bodySmall,
+                ),
+              ],
+              const Divider(height: 36),
+              // Leitura confortável: 16 px com altura de linha 1,7.
               SelectableText(
                 anotacao.conteudo,
-                style: tema.textTheme.bodyLarge,
+                style: tema.textTheme.bodyLarge?.copyWith(
+                  height: 1.7,
+                  color: context.coresSM.texto2,
+                ),
               ),
             ],
           ),

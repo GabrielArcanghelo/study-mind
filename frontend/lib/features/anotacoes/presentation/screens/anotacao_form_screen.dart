@@ -6,15 +6,18 @@ import '../../../../core/api/api_exception.dart';
 import '../../../../core/router/rotas.dart';
 import '../../../../core/utils/validadores.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
-import '../../../../shared/widgets/botao_principal.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
 import '../../data/models/anotacao.dart';
 import '../../providers/anotacoes_provider.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
+import '../widgets/caminho_assunto.dart';
 
 /// Formulário em tela cheia para criar uma anotação no assunto, ou editar
 /// quando [anotacaoId] é informado (o conteúdo pode ser longo).
-class AnotacaoFormScreen extends ConsumerWidget {
+class AnotacaoFormScreen extends ConsumerStatefulWidget {
   const AnotacaoFormScreen({
     super.key,
     required this.materiaId,
@@ -27,13 +30,29 @@ class AnotacaoFormScreen extends ConsumerWidget {
   final int? anotacaoId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final id = anotacaoId;
+  ConsumerState<AnotacaoFormScreen> createState() =>
+      _AnotacaoFormScreenState();
+}
+
+class _AnotacaoFormScreenState extends ConsumerState<AnotacaoFormScreen> {
+  /// O botão "Salvar" fica no topo (design), fora do formulário: a chave
+  /// permite chamar o salvar do formulário a partir do cabeçalho.
+  final _chaveFormulario = GlobalKey<_FormularioState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final materiaId = widget.materiaId;
+    final assuntoId = widget.assuntoId;
+    final id = widget.anotacaoId;
     final editando = id != null;
 
     Widget corpo;
     if (!editando) {
-      corpo = _Formulario(materiaId: materiaId, assuntoId: assuntoId);
+      corpo = _Formulario(
+        key: _chaveFormulario,
+        materiaId: materiaId,
+        assuntoId: assuntoId,
+      );
     } else {
       // Na edição precisamos do conteúdo atual: a lista só traz resumos.
       corpo = ref
@@ -45,6 +64,7 @@ class AnotacaoFormScreen extends ConsumerWidget {
               aoTentarNovamente: () => ref.invalidate(anotacaoProvider(id)),
             ),
             data: (anotacao) => _Formulario(
+              key: _chaveFormulario,
               materiaId: materiaId,
               assuntoId: assuntoId,
               anotacao: anotacao,
@@ -52,9 +72,27 @@ class AnotacaoFormScreen extends ConsumerWidget {
           );
     }
 
+    final salvando = ref.watch(anotacaoFormControllerProvider).isLoading;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(editando ? 'Editar anotação' : 'Nova anotação'),
+      appBar: CabecalhoTela(
+        titulo: editando ? 'Editar anotação' : 'Nova anotação',
+        sobrelinha: caminhoDoAssunto(ref, materiaId, assuntoId),
+        iconeVoltar: AppIcones.fechar,
+        acoes: [
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(88, 48)),
+            onPressed: salvando
+                ? null
+                : () => _chaveFormulario.currentState?._salvar(),
+            child: salvando
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Salvar'),
+          ),
+        ],
       ),
       body: corpo,
     );
@@ -63,6 +101,7 @@ class AnotacaoFormScreen extends ConsumerWidget {
 
 class _Formulario extends ConsumerStatefulWidget {
   const _Formulario({
+    super.key,
     required this.materiaId,
     required this.assuntoId,
     this.anotacao,
@@ -127,7 +166,7 @@ class _FormularioState extends ConsumerState<_Formulario> {
     final envio = ref.watch(anotacaoFormControllerProvider);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
@@ -140,33 +179,30 @@ class _FormularioState extends ConsumerState<_Formulario> {
                   AvisoErro(mensagem: ApiException.mensagemDe(envio.error!)),
                   const SizedBox(height: 16),
                 ],
-                TextFormField(
-                  controller: _titulo,
-                  enabled: !envio.isLoading,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.next,
-                  validator: Validadores.tituloAnotacao,
-                  decoration: const InputDecoration(labelText: 'Título'),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _conteudo,
-                  enabled: !envio.isLoading,
-                  minLines: 10,
-                  maxLines: null,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  validator: Validadores.conteudoAnotacao,
-                  decoration: const InputDecoration(
-                    labelText: 'Conteúdo',
-                    alignLabelWithHint: true,
+                CampoComRotulo(
+                  rotulo: 'Título',
+                  child: TextFormField(
+                    controller: _titulo,
+                    enabled: !envio.isLoading,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    validator: Validadores.tituloAnotacao,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                const SizedBox(height: 24),
-                BotaoPrincipal(
-                  texto: 'Salvar',
-                  carregando: envio.isLoading,
-                  aoPressionar: _salvar,
+                const SizedBox(height: 18),
+                CampoComRotulo(
+                  rotulo: 'Conteúdo',
+                  child: TextFormField(
+                    controller: _conteudo,
+                    enabled: !envio.isLoading,
+                    minLines: 14,
+                    maxLines: null,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: Validadores.conteudoAnotacao,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ),
               ],
             ),

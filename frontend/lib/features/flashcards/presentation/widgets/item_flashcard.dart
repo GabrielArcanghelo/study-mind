@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/datas.dart';
 import '../../data/models/flashcard.dart';
 
-/// Flashcard na lista do assunto: mostra a pergunta e, ao expandir, a resposta.
+/// Flashcard na lista do assunto: mostra a pergunta e a situação da revisão
+/// (atrasada em coral, hoje em azul, futura em cinza); ao expandir, a
+/// resposta.
 class ItemFlashcard extends StatelessWidget {
   const ItemFlashcard({super.key, required this.flashcard, required this.hoje});
 
@@ -15,34 +19,60 @@ class ItemFlashcard extends StatelessWidget {
   String get _situacao {
     final data = flashcard.proximaRevisao;
     if (data == hoje) return 'Revisar hoje';
-    if (flashcard.pendenteEm(hoje))
+    if (flashcard.pendenteEm(hoje)) {
       return 'Revisão atrasada (desde ${data.formatar()})';
+    }
     return 'Próxima revisão: ${data.formatar()}';
   }
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final pendente = flashcard.pendenteEm(hoje);
+    final c = context.coresSM;
+    final hojeMesmo = flashcard.proximaRevisao == hoje;
+    final atrasada = flashcard.pendenteEm(hoje) && !hojeMesmo;
+    final (icone, cor) = atrasada
+        ? (AppIcones.relogio, c.erroTexto)
+        : hojeMesmo
+        ? (AppIcones.notificacoes, c.primaria)
+        : (AppIcones.data, c.textoSuave);
+
     return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         // Sem as linhas que o ExpansionTile desenha ao abrir.
         shape: const Border(),
         collapsedShape: const Border(),
-        leading: Icon(
-          pendente ? Icons.notifications_active_outlined : Icons.style_outlined,
-          color: pendente ? tema.colorScheme.primary : null,
+        tilePadding: const EdgeInsets.fromLTRB(18, 8, 14, 8),
+        iconColor: c.textoSuave,
+        collapsedIconColor: c.textoSuave,
+        title: Text(flashcard.pergunta, style: tema.textTheme.titleMedium),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(
+            children: [
+              Icon(icone, size: 16, color: cor),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _situacao,
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: cor,
+                    fontWeight: atrasada || hojeMesmo ? FontWeight.w600 : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        title: Text(flashcard.pergunta),
-        subtitle: Text(_situacao),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         children: [
-          Text('Resposta', style: tema.textTheme.labelLarge),
+          Text(
+            'RESPOSTA',
+            style: tema.textTheme.labelSmall,
+          ),
           const SizedBox(height: 4),
-          SelectableText(flashcard.resposta),
+          SelectableText(flashcard.resposta, style: tema.textTheme.bodyLarge),
         ],
       ),
     );

@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/router/rotas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/fab_estendido.dart';
 import '../../../../shared/widgets/dialogo_confirmacao.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/lista_assincrona.dart';
@@ -74,52 +78,137 @@ class EstudarScreen extends ConsumerWidget {
     final materias = ref.watch(listaMateriasProvider);
     final excluindo = ref.watch(excluirMateriaControllerProvider).isLoading;
 
+    final total = materias.value?.length;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Estudar'),
-        actions: [
-          IconButton(
-            tooltip: 'Revisão do dia',
-            onPressed: () => context.push(Rotas.revisao()),
-            icon: const Icon(Icons.style_outlined),
-          ),
-          const BotaoPerfil(),
-        ],
+      floatingActionButton: FabEstendido(
+        aoPressionar: () => _abrirFormulario(context),
+        icone: AppIcones.adicionar,
+        rotulo: 'Nova matéria',
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _abrirFormulario(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Nova matéria'),
-      ),
-      body: Column(
-        children: [
-          if (excluindo) const LinearProgressIndicator(),
-          Expanded(
-            child: ListaAssincrona<Materia>(
-              valor: materias,
-              aoRecarregar: () => _recarregar(ref),
-              vazio: EstadoVazio(
-                icone: Icons.school_outlined,
-                titulo: 'Nenhuma matéria ainda',
-                mensagem:
-                    'Crie sua primeira matéria para organizar assuntos e '
-                    'anotações.',
-                acao: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => _abrirFormulario(context),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Criar matéria'),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: TituloAba(
+                  titulo: 'Estudar',
+                  acoes: [
+                    if (total != null && total > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(
+                          total == 1 ? '1 matéria' : '$total matérias',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: context.coresSM.textoSuave),
+                        ),
+                      ),
+                    if (MediaQuery.sizeOf(context).width < 600)
+                      const BotaoPerfil(),
+                  ],
                 ),
               ),
-              itemBuilder: (context, materia) => CartaoMateria(
-                materia: materia,
-                aoTocar: () => context.go(Rotas.materia(materia.id)),
-                aoEditar: () => _abrirFormulario(context, materia: materia),
-                aoExcluir: () => _excluir(context, ref, materia),
+            ),
+            if (excluindo) const LinearProgressIndicator(),
+            Expanded(
+              child: ListaAssincrona<Materia>(
+                valor: materias,
+                aoRecarregar: () => _recarregar(ref),
+                cabecalho: [
+                  _CartaoRevisaoDoDia(
+                    aoTocar: () => context.push(Rotas.revisao()),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Minhas matérias',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+                vazio: EstadoVazio(
+                  icone: AppIcones.estudar,
+                  titulo: 'Nenhuma matéria ainda',
+                  mensagem:
+                      'Crie sua primeira matéria para organizar assuntos e '
+                      'anotações.',
+                  acao: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                    onPressed: () => _abrirFormulario(context),
+                    icon: const Icon(AppIcones.adicionar, size: 20),
+                    label: const Text('Criar matéria'),
+                  ),
+                ),
+                itemBuilder: (context, materia) => CartaoMateria(
+                  materia: materia,
+                  aoTocar: () => context.go(Rotas.materia(materia.id)),
+                  aoEditar: () => _abrirFormulario(context, materia: materia),
+                  aoExcluir: () => _excluir(context, ref, materia),
+                ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Atalho violeta para a fila de revisão do dia (flashcards são da IA).
+class _CartaoRevisaoDoDia extends StatelessWidget {
+  const _CartaoRevisaoDoDia({required this.aoTocar});
+
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.coresSM;
+    final tema = Theme.of(context);
+    final raio = BorderRadius.circular(24);
+    return Material(
+      color: c.iaSuave,
+      borderRadius: raio,
+      child: InkWell(
+        borderRadius: raio,
+        onTap: aoTocar,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: c.ia,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(AppIcones.flashcards, color: c.noIa, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Revisão do dia',
+                      style: tema.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Revise os flashcards que vencem hoje',
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: c.iaTexto,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(AppIcones.avancar, color: c.iaTexto),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

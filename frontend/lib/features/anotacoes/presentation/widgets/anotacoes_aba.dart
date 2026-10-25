@@ -12,6 +12,9 @@ import '../../../../shared/widgets/lista_assincrona.dart';
 import '../../../materias/data/models/assunto.dart';
 import '../../data/models/anotacao.dart';
 import '../../providers/anotacoes_provider.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/fab_estendido.dart';
+import '../../../../shared/widgets/selo_ia.dart';
 
 /// Aba "Anotações" da tela do assunto, com criar, editar e excluir.
 /// Tocar numa anotação abre o conteúdo dela.
@@ -70,11 +73,10 @@ class AnotacoesAba extends ConsumerWidget {
 
     // Scaffold interno: cada aba tem o próprio botão flutuante.
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-anotacoes',
-        onPressed: nova,
-        icon: const Icon(Icons.add),
-        label: const Text('Nova anotação'),
+      floatingActionButton: FabEstendido(
+        aoPressionar: nova,
+        icone: AppIcones.adicionar,
+        rotulo: 'Nova anotação',
       ),
       body: Column(
         children: [
@@ -84,24 +86,22 @@ class AnotacoesAba extends ConsumerWidget {
               valor: anotacoes,
               aoRecarregar: () => _recarregar(ref),
               vazio: EstadoVazio(
-                icone: Icons.sticky_note_2_outlined,
+                icone: AppIcones.anotacoes,
                 titulo: 'Nenhuma anotação ainda',
                 mensagem: 'Escreva sua primeira anotação sobre este assunto.',
                 acao: FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                   onPressed: nova,
-                  icon: const Icon(Icons.add),
+                  icon: const Icon(AppIcones.adicionar, size: 20),
                   label: const Text('Criar anotação'),
                 ),
               ),
               itemBuilder: (context, anotacao) => CartaoItem(
                 titulo: anotacao.titulo,
                 subtitulo: _subtitulo(anotacao),
-                inicio: Icon(
-                  anotacao.origem == OrigemAnotacao.ia
-                      ? Icons.auto_awesome_outlined
-                      : Icons.sticky_note_2_outlined,
-                ),
+                fim: anotacao.origem == OrigemAnotacao.ia
+                    ? const SeloIa(texto: 'Gerada por IA')
+                    : null,
                 aoTocar: () => context.go(
                   Rotas.anotacao(materiaId, assuntoId, anotacao.id),
                 ),
@@ -119,7 +119,6 @@ class AnotacoesAba extends ConsumerWidget {
 
   String? _subtitulo(AnotacaoResumo anotacao) {
     final partes = [
-      if (anotacao.origem == OrigemAnotacao.ia) 'Gerada por IA',
       if (anotacao.atualizadoEm != null)
         'Atualizada em ${Datas.formatarDataHora(anotacao.atualizadoEm!)}',
     ];

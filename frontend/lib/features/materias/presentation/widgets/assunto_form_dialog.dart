@@ -6,6 +6,7 @@ import '../../../../core/utils/validadores.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
 import '../../data/models/assunto.dart';
 import '../../providers/assuntos_provider.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
 
 /// Diálogo para criar um assunto da matéria [materiaId], ou editar quando
 /// [assunto] é informado.
@@ -57,7 +58,10 @@ class _AssuntoFormDialogState extends ConsumerState<AssuntoFormDialog> {
     final editando = widget.assunto != null;
 
     return AlertDialog(
-      title: Text(editando ? 'Editar assunto' : 'Novo assunto'),
+      title: Text(
+        editando ? 'Editar assunto' : 'Novo assunto',
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formulario,
@@ -68,28 +72,26 @@ class _AssuntoFormDialogState extends ConsumerState<AssuntoFormDialog> {
                 AvisoErro(mensagem: ApiException.mensagemDe(envio.error!)),
                 const SizedBox(height: 16),
               ],
-              TextFormField(
-                controller: _nome,
-                autofocus: true,
-                enabled: !envio.isLoading,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                validator: Validadores.nomeAssunto,
-                decoration: const InputDecoration(
-                  labelText: 'Nome do assunto',
-                  prefixIcon: Icon(Icons.topic_outlined),
+              CampoComRotulo(
+                rotulo: 'Nome do assunto',
+                child: TextFormField(
+                  controller: _nome,
+                  autofocus: true,
+                  enabled: !envio.isLoading,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  validator: Validadores.nomeAssunto,
                 ),
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _descricao,
-                enabled: !envio.isLoading,
-                minLines: 2,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Descrição (opcional)',
-                  alignLabelWithHint: true,
+              CampoComRotulo(
+                rotulo: 'Descrição (opcional)',
+                child: TextFormField(
+                  controller: _descricao,
+                  enabled: !envio.isLoading,
+                  minLines: 2,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
                 ),
               ),
             ],

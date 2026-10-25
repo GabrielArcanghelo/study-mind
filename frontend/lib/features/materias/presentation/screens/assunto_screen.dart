@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/rotas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/paleta_materias.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/seletor_abas.dart';
 import '../../../anotacoes/presentation/widgets/anotacoes_aba.dart';
 import '../../../flashcards/presentation/widgets/flashcards_aba.dart';
 import '../../../questionarios/presentation/widgets/questionarios_aba.dart';
@@ -11,9 +15,9 @@ import '../../providers/materias_provider.dart';
 
 /// Abas da tela do assunto. O `name` é o valor de `?aba=` na URL.
 enum AbaAssunto {
-  anotacoes('Anotações', Icons.sticky_note_2_outlined),
-  flashcards('Flashcards', Icons.style_outlined),
-  questionarios('Questionários', Icons.quiz_outlined);
+  anotacoes('Anotações', AppIcones.anotacoes),
+  flashcards('Flashcards', AppIcones.flashcards),
+  questionarios('Questionários', AppIcones.questionario);
 
   const AbaAssunto(this.rotulo, this.icone);
 
@@ -96,15 +100,17 @@ class _AssuntoScreenState extends ConsumerState<AssuntoScreen>
         .firstOrNull
         ?.nome;
 
+    final materia = ref.watch(materiaProvider(widget.materiaId)).value;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(nomeAssunto ?? 'Assunto'),
-        bottom: TabBar(
+      appBar: CabecalhoTela(
+        // Sobrelinha: a matéria, na cor dela.
+        sobrelinha: materia?.nome,
+        corSobrelinha: context.coresMateria(materia?.cor).texto,
+        titulo: nomeAssunto ?? 'Assunto',
+        inferior: SeletorAbas(
           controller: _abas,
-          tabs: [
-            for (final aba in AbaAssunto.values)
-              Tab(icon: Icon(aba.icone), text: aba.rotulo),
-          ],
+          abas: [for (final aba in AbaAssunto.values) aba.rotulo],
         ),
       ),
       body: TabBarView(

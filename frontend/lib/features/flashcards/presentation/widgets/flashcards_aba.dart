@@ -13,6 +13,11 @@ import '../../data/flashcards_repository.dart';
 import '../../data/models/flashcard.dart';
 import '../../providers/flashcards_provider.dart';
 import 'item_flashcard.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/botao_principal.dart';
+import '../../../../shared/widgets/fab_estendido.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 
 /// Aba "Flashcards" da tela do assunto: lista, geração com IA e atalho
 /// para revisar os cards pendentes deste assunto.
@@ -81,11 +86,11 @@ class FlashcardsAba extends ConsumerWidget {
         flashcards.value?.where((card) => card.pendenteEm(hoje)).length ?? 0;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-flashcards',
-        onPressed: () => _gerar(context, ref),
-        icon: const Icon(Icons.auto_awesome),
-        label: const Text('Gerar flashcards'),
+      floatingActionButton: FabEstendido(
+        aoPressionar: () => _gerar(context, ref),
+        icone: AppIcones.ia,
+        rotulo: 'Gerar flashcards',
+        ia: true,
       ),
       body: Column(
         children: [
@@ -99,16 +104,17 @@ class FlashcardsAba extends ConsumerWidget {
               valor: flashcards,
               aoRecarregar: () => _recarregar(ref),
               vazio: EstadoVazio(
-                icone: Icons.style_outlined,
+                icone: AppIcones.flashcards,
+                tom: TomFuncao.ia,
                 titulo: 'Nenhum flashcard ainda',
                 mensagem:
                     'A IA cria flashcards sobre este assunto para você '
                     'revisar com repetição espaçada.',
-                acao: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => _gerar(context, ref),
-                  icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Gerar flashcards'),
+                acao: BotaoPrincipal(
+                  ia: true,
+                  icone: AppIcones.ia,
+                  aoPressionar: () => _gerar(context, ref),
+                  texto: 'Gerar flashcards',
                 ),
               ),
               itemBuilder: (context, flashcard) =>
@@ -121,7 +127,8 @@ class FlashcardsAba extends ConsumerWidget {
   }
 }
 
-/// Faixa no topo da lista: "N para revisar hoje" + botão "Revisar".
+/// Cartão azul de destaque no topo da lista: "N flashcards para revisar
+/// hoje" + botão branco "Revisar (N)".
 class _AvisoPendentes extends StatelessWidget {
   const _AvisoPendentes({required this.pendentes, required this.aoRevisar});
 
@@ -130,7 +137,8 @@ class _AvisoPendentes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
+    final c = context.coresSM;
+    final tema = Theme.of(context);
     final texto = pendentes == 1
         ? '1 flashcard para revisar hoje'
         : '$pendentes flashcards para revisar hoje';
@@ -139,34 +147,35 @@ class _AvisoPendentes extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Card(
-            margin: EdgeInsets.zero,
-            color: cores.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.notifications_active_outlined,
-                    color: cores.onPrimaryContainer,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      texto,
-                      style: TextStyle(color: cores.onPrimaryContainer),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+            decoration: BoxDecoration(
+              color: c.primaria,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    texto,
+                    style: tema.textTheme.titleLarge?.copyWith(
+                      color: c.noPrimaria,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                    ),
-                    onPressed: aoRevisar,
-                    child: Text('Revisar ($pendentes)'),
+                ),
+                const SizedBox(width: 12),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    backgroundColor: c.noPrimaria,
+                    foregroundColor: c.primariaTextoSuave,
                   ),
-                ],
-              ),
+                  onPressed: aoRevisar,
+                  child: Text('Revisar ($pendentes)'),
+                ),
+              ],
             ),
           ),
         ),

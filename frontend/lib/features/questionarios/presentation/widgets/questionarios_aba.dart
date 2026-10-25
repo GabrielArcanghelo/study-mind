@@ -13,6 +13,10 @@ import '../../../materias/data/models/assunto.dart';
 import '../../data/models/questionario_resumo.dart';
 import '../../data/questionarios_repository.dart';
 import '../../providers/questionarios_provider.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/botao_principal.dart';
+import '../../../../shared/widgets/fab_estendido.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 
 /// Aba "Questionários" da tela do assunto: lista e geração com IA.
 /// Tocar num questionário abre a tela para respondê-lo (pode refazer).
@@ -70,26 +74,27 @@ class QuestionariosAba extends ConsumerWidget {
     ref.watch(gerarQuestionarioControllerProvider);
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab-questionarios',
-        onPressed: () => _gerar(context, ref),
-        icon: const Icon(Icons.auto_awesome),
-        label: const Text('Gerar questionário'),
+      floatingActionButton: FabEstendido(
+        aoPressionar: () => _gerar(context, ref),
+        icone: AppIcones.ia,
+        rotulo: 'Gerar questionário',
+        ia: true,
       ),
       body: ListaAssincrona<QuestionarioResumo>(
         valor: questionarios,
         aoRecarregar: () => _recarregar(ref),
         vazio: EstadoVazio(
-          icone: Icons.quiz_outlined,
+          icone: AppIcones.questionario,
+          tom: TomFuncao.ia,
           titulo: 'Nenhum questionário ainda',
           mensagem:
               'A IA cria questões de múltipla escolha sobre este '
               'assunto, com correção e explicação de cada resposta.',
-          acao: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: () => _gerar(context, ref),
-            icon: const Icon(Icons.auto_awesome),
-            label: const Text('Gerar questionário'),
+          acao: BotaoPrincipal(
+            ia: true,
+            icone: AppIcones.ia,
+            aoPressionar: () => _gerar(context, ref),
+            texto: 'Gerar questionário',
           ),
         ),
         itemBuilder: (context, questionario) => CartaoItem(
@@ -99,7 +104,11 @@ class QuestionariosAba extends ConsumerWidget {
             1 => '1 questão',
             final total => '$total questões',
           },
-          inicio: const Icon(Icons.quiz_outlined),
+          inicio: const IconeEmQuadrado(
+            icone: AppIcones.questionario,
+            tom: TomFuncao.ia,
+            tamanho: 44,
+          ),
           aoTocar: () => _abrir(context, questionario.id),
         ),
       ),
