@@ -11,6 +11,11 @@ import '../../../../shared/widgets/pagina_atualizavel.dart';
 import '../../data/models/notificacao.dart';
 import '../../providers/notificacoes_provider.dart';
 import '../widgets/cartao_notificacao.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../core/theme/nivel_dominio.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/etiqueta_status.dart';
 
 /// Lista de notificações do aluno. Ao exibi-las, marca como lidas (no
 /// servidor, só os ids exibidos) e destaca as que eram novas nesta visita.
@@ -60,7 +65,21 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
     final lista = ref.watch(listaNotificacoesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notificações')),
+      appBar: CabecalhoTela(
+        titulo: 'Notificações',
+        acoes: [
+          if (_novas.isNotEmpty)
+            Center(
+              child: EtiquetaStatus(
+                texto: _novas.length == 1 ? '1 nova' : '${_novas.length} novas',
+                cores: CoresEtiqueta(
+                  fundo: context.coresSM.primariaSuave,
+                  texto: context.coresSM.primariaTextoSuave,
+                ),
+              ),
+            ),
+        ],
+      ),
       body: lista.when(
         // Mantém a lista na tela enquanto recarrega sozinha.
         skipLoadingOnReload: true,
@@ -80,7 +99,7 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
             return PaginaAtualizavel.centralizada(
               aoAtualizar: _atualizar,
               centralizado: const EstadoVazio(
-                icone: Icons.notifications_none,
+                icone: AppIcones.notificacoes,
                 titulo: 'Nenhuma notificação ainda',
                 mensagem:
                     'Lembretes de sessões e avisos da sua sequência '
@@ -101,7 +120,7 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
                           Rotas.sessao(notificacao.idSessaoEstudo!),
                         ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
               ],
             ],
           );

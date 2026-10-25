@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_exception.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/botao_principal.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
+import '../../../../shared/widgets/folha_inferior.dart';
 import '../../../materias/providers/materias_provider.dart';
 
 /// Resultado do diálogo: o assunto escolhido (`null` = conversa sem assunto).
@@ -12,8 +17,8 @@ typedef NovaConversaEscolha = ({int? idAssunto});
 /// Só conversas ligadas a um assunto **salvam** os questionários que a IA
 /// gerar (e permitem abri-los depois). Devolve `null` se o aluno cancelar.
 Future<NovaConversaEscolha?> escolherNovaConversa(BuildContext context) {
-  return showDialog<NovaConversaEscolha>(
-    context: context,
+  return mostrarFolhaInferior<NovaConversaEscolha>(
+    context,
     builder: (_) => const _DialogoNovaConversa(),
   );
 }
@@ -34,74 +39,101 @@ class _DialogoNovaConversaState extends ConsumerState<_DialogoNovaConversa> {
   Widget build(BuildContext context) {
     final materias = ref.watch(listaMateriasProvider);
 
-    return AlertDialog(
-      title: const Text('Nova conversa'),
-      content: SizedBox(
-        width: 420,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final tema = Theme.of(context);
+    final c = context.coresSM;
+    // Escolheu uma matéria? Falta o assunto.
+    final podeIniciar = _materiaId == null || _assuntoId != null;
+
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              const Text(
-                'Ligue a conversa a um assunto para que os questionários '
-                'gerados pela IA fiquem salvos nele e possam ser respondidos.',
-              ),
-              const SizedBox(height: 16),
-              materias.when(
-                loading: () => const LinearProgressIndicator(),
-                error: (erro, _) => Text(ApiException.mensagemDe(erro)),
-                data: (lista) => DropdownButtonFormField<int?>(
-                  initialValue: _materiaId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Matéria',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: [
-                    const DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text('Sem assunto'),
-                    ),
-                    for (final materia in lista)
-                      DropdownMenuItem<int?>(
-                        value: materia.id,
-                        child: Text(materia.nome),
-                      ),
-                  ],
-                  onChanged: (valor) => setState(() {
-                    _materiaId = valor;
-                    _assuntoId = null;
-                  }),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: c.ia,
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: Icon(AppIcones.assistente, color: c.noIa, size: 24),
               ),
-              if (_materiaId != null) ...[
-                const SizedBox(height: 12),
-                _SeletorAssunto(
-                  materiaId: _materiaId!,
-                  selecionado: _assuntoId,
-                  aoEscolher: (id) => setState(() => _assuntoId = id),
-                ),
-              ],
+              const SizedBox(width: 14),
+              Text('Nova conversa', style: tema.textTheme.headlineSmall),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          Text(
+            'Ligue a conversa a um assunto para que os questionários '
+            'gerados pela IA fiquem salvos nele e possam ser respondidos.',
+            style: tema.textTheme.bodyMedium?.copyWith(color: c.texto2),
+          ),
+          const SizedBox(height: 18),
+          CampoComRotulo(
+            rotulo: 'Matéria',
+            child: materias.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (erro, _) => Text(ApiException.mensagemDe(erro)),
+              data: (lista) => DropdownButtonFormField<int?>(
+                initialValue: _materiaId,
+                isExpanded: true,
+                icon: const Icon(AppIcones.expandir, size: 20),
+                items: [
+                  const DropdownMenuItem<int?>(
+                    value: null,
+                    child: Text('Sem assunto'),
+                  ),
+                  for (final materia in lista)
+                    DropdownMenuItem<int?>(
+                      value: materia.id,
+                      child: Text(materia.nome),
+                    ),
+                ],
+                onChanged: (valor) => setState(() {
+                  _materiaId = valor;
+                  _assuntoId = null;
+                }),
+              ),
+            ),
+          ),
+          if (_materiaId != null) ...[
+            const SizedBox(height: 16),
+            CampoComRotulo(
+              rotulo: 'Assunto',
+              child: _SeletorAssunto(
+                materiaId: _materiaId!,
+                selecionado: _assuntoId,
+                aoEscolher: (id) => setState(() => _assuntoId = id),
+              ),
+            ),
+          ],
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancelar'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: BotaoPrincipal(
+                  ia: true,
+                  texto: 'Iniciar',
+                  aoPressionar: podeIniciar
+                      ? () => Navigator.pop<NovaConversaEscolha>(context, (
+                          idAssunto: _assuntoId,
+                        ))
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          // Escolheu uma matéria? Falta o assunto.
-          onPressed: _materiaId != null && _assuntoId == null
-              ? null
-              : () => Navigator.pop<NovaConversaEscolha>(context, (
-                  idAssunto: _assuntoId,
-                )),
-          child: const Text('Iniciar'),
-        ),
-      ],
     );
   }
 }
@@ -132,10 +164,7 @@ class _SeletorAssunto extends ConsumerWidget {
           key: ValueKey(materiaId),
           initialValue: selecionado,
           isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Assunto',
-            border: OutlineInputBorder(),
-          ),
+          icon: const Icon(AppIcones.expandir, size: 20),
           items: [
             for (final assunto in lista)
               DropdownMenuItem<int>(

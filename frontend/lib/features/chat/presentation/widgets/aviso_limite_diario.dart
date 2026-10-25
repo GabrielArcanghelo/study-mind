@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
+
 /// Aviso amigável de limite diário atingido (429). Não é uma falha: é uma
-/// regra do app, por isso usa cores neutras e não as de erro.
+/// regra do app, por isso usa o laranja de "atenção" e não o coral de erro.
 class AvisoLimiteDiario extends StatelessWidget {
   const AvisoLimiteDiario({super.key, required this.mensagem});
 
@@ -10,25 +13,12 @@ class AvisoLimiteDiario extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: cores.tertiaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.hourglass_bottom, color: cores.onTertiaryContainer),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              mensagem,
-              style: TextStyle(color: cores.onTertiaryContainer),
-            ),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: AvisoInline(
+        tipo: TipoAviso.atencao,
+        icone: AppIcones.ampulheta,
+        mensagem: mensagem,
       ),
     );
   }

@@ -14,6 +14,11 @@ import '../../providers/perfil_provider.dart';
 import '../widgets/cabecalho_perfil.dart';
 import '../widgets/dialogo_excluir_conta.dart';
 import '../widgets/formulario_nome.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 
 /// Perfil do aluno (US04): editar o nome, alterar a senha, sair e excluir a
 /// conta. Abre por cima das abas (fora do shell), pelo ícone do AppBar.
@@ -29,17 +34,13 @@ class PerfilScreen extends ConsumerWidget {
     final usuario = estadoAuth is AuthAutenticado ? estadoAuth.usuario : null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Perfil'),
+      appBar: CabecalhoTela(
+        titulo: 'Perfil',
         // Depois de recarregar a página no navegador não há tela anterior:
-        // a seta volta para o Início.
-        leading: context.canPop()
-            ? null
-            : IconButton(
-                tooltip: 'Voltar',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go(Rotas.inicio),
-              ),
+        // o voltar leva ao Início.
+        aoVoltar: context.canPop()
+            ? () => context.pop()
+            : () => context.go(Rotas.inicio),
       ),
       // usuario só é null por um instante, quando a conta acaba de ser
       // excluída ou o aluno saiu e o go_router ainda vai levar ao login.
@@ -65,17 +66,25 @@ class _Conteudo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       child: LarguraLimitada(
         larguraMaxima: 520,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CabecalhoPerfil(usuario: usuario),
-            const SizedBox(height: 32),
-            FormularioNome(usuario: usuario),
-            const SizedBox(height: 32),
-            const Divider(),
+            const SizedBox(height: 22),
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRaios.folha - 4),
+                side: BorderSide(color: context.coresSM.borda),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: FormularioNome(usuario: usuario),
+              ),
+            ),
+            const SizedBox(height: 16),
             const _AcoesDaConta(),
           ],
         ),
@@ -100,35 +109,53 @@ class _AcoesDaConta extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cores = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.lock_reset),
-          title: const Text('Alterar senha'),
-          subtitle: const Text('Os outros aparelhos serão desconectados.'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.push(Rotas.alterarSenha),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.logout),
-          title: const Text('Sair'),
-          onTap: () => _sair(context, ref),
-        ),
-        const Divider(),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          iconColor: cores.error,
-          textColor: cores.error,
-          leading: const Icon(Icons.delete_forever_outlined),
-          title: const Text('Excluir conta'),
-          subtitle: const Text('Apaga sua conta e todos os seus dados.'),
-          onTap: () => abrirDialogoExcluirConta(context),
-        ),
-      ],
+    final c = context.coresSM;
+    const espaco = EdgeInsets.symmetric(horizontal: 18, vertical: 10);
+    // As opções agrupadas num cartão, separadas por linhas.
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRaios.folha - 4),
+        side: BorderSide(color: c.borda),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            contentPadding: espaco,
+            leading: const IconeEmQuadrado(icone: AppIcones.senha, tamanho: 44),
+            title: const Text('Alterar senha'),
+            subtitle: const Text('Os outros aparelhos serão desconectados.'),
+            trailing: Icon(AppIcones.avancar, size: 20, color: c.textoSuave),
+            onTap: () => context.push(Rotas.alterarSenha),
+          ),
+          const Divider(),
+          ListTile(
+            contentPadding: espaco,
+            leading: const IconeEmQuadrado(
+              icone: AppIcones.sair,
+              tom: TomFuncao.neutro,
+              tamanho: 44,
+            ),
+            title: const Text('Sair'),
+            onTap: () => _sair(context, ref),
+          ),
+          const Divider(),
+          ListTile(
+            contentPadding: espaco,
+            leading: const IconeEmQuadrado(
+              icone: AppIcones.excluir,
+              tom: TomFuncao.erro,
+              tamanho: 44,
+            ),
+            title: Text(
+              'Excluir conta',
+              style: TextStyle(color: c.erroTexto, fontWeight: FontWeight.w600),
+            ),
+            subtitle: const Text('Apaga sua conta e todos os seus dados.'),
+            onTap: () => abrirDialogoExcluirConta(context),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -157,7 +184,7 @@ class _ErroAoCarregar extends ConsumerWidget {
             ),
             TextButton.icon(
               onPressed: () => ref.read(authProvider.notifier).sair(),
-              icon: const Icon(Icons.logout),
+              icon: const Icon(AppIcones.sair, size: 18),
               label: const Text('Sair da conta'),
             ),
           ],

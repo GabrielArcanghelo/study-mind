@@ -10,6 +10,9 @@ import '../../../../shared/widgets/botao_principal.dart';
 import '../../../../shared/widgets/largura_limitada.dart';
 import '../../../auth/presentation/widgets/campo_senha.dart';
 import '../../providers/perfil_provider.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
 
 /// Troca de senha estando logado: senha atual + nova + confirmação, com a
 /// mesma regra do cadastro. Este aparelho continua logado (recebe tokens
@@ -62,10 +65,10 @@ class _AlterarSenhaScreenState extends ConsumerState<AlterarSenhaScreen> {
     final envio = ref.watch(alterarSenhaControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Alterar senha')),
+      appBar: const CabecalhoTela(titulo: 'Alterar senha'),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: LarguraLimitada(
             child: Form(
               key: _formulario,
@@ -73,10 +76,12 @@ class _AlterarSenhaScreenState extends ConsumerState<AlterarSenhaScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Ao alterar a senha, você continua conectado neste '
-                      'aparelho e precisará entrar de novo nos outros.',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    const AvisoInline(
+                      tipo: TipoAviso.info,
+                      icone: AppIcones.info,
+                      mensagem:
+                          'Ao alterar a senha, você continua conectado neste '
+                          'aparelho e precisará entrar de novo nos outros.',
                     ),
                     const SizedBox(height: 24),
                     CampoSenha(

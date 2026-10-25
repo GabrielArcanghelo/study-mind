@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
+import '../../../../core/theme/app_icones.dart';
 
 /// Falha ao enviar uma mensagem, com "Tentar novamente".
 ///
@@ -28,7 +29,7 @@ class ErroEnvio extends StatelessWidget {
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: aoTentarNovamente,
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(AppIcones.atualizar, size: 18),
             label: const Text('Tentar novamente'),
           ),
         ],

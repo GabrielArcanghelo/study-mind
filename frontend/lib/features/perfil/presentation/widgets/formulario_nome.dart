@@ -8,6 +8,8 @@ import '../../../../shared/widgets/aviso_sucesso.dart';
 import '../../../../shared/widgets/botao_principal.dart';
 import '../../../auth/data/models/usuario.dart';
 import '../../providers/perfil_provider.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
 
 /// "Dados pessoais": nome editável (mesma validação do cadastro) e e-mail
 /// só para leitura.
@@ -65,35 +67,36 @@ class _FormularioNomeState extends ConsumerState<FormularioNome> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Dados pessoais',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Dados pessoais', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
-          TextFormField(
-            controller: _nome,
-            textCapitalization: TextCapitalization.words,
-            autofillHints: const [AutofillHints.name],
-            maxLength: Validadores.tamanhoMaximoNome,
-            validator: Validadores.nome,
-            onFieldSubmitted: (_) => _alterado ? _salvar() : null,
-            // Reconstrói para habilitar o Salvar (só quando o nome mudou)
-            // e esconder o "Nome atualizado." de uma edição anterior.
-            onChanged: (_) => setState(() => _salvo = false),
-            decoration: const InputDecoration(
-              labelText: 'Nome',
-              prefixIcon: Icon(Icons.person_outline),
-              counterText: '',
+          CampoComRotulo(
+            rotulo: 'Nome',
+            child: TextFormField(
+              controller: _nome,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.name],
+              maxLength: Validadores.tamanhoMaximoNome,
+              validator: Validadores.nome,
+              onFieldSubmitted: (_) => _alterado ? _salvar() : null,
+              // Reconstrói para habilitar o Salvar (só quando o nome mudou)
+              // e esconder o "Nome atualizado." de uma edição anterior.
+              onChanged: (_) => setState(() => _salvo = false),
+              decoration: const InputDecoration(counterText: ''),
             ),
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            initialValue: widget.usuario.email,
-            enabled: false,
-            decoration: const InputDecoration(
-              labelText: 'E-mail',
-              prefixIcon: Icon(Icons.email_outlined),
-              helperText: 'A troca de e-mail ainda não está disponível.',
+          CampoComRotulo(
+            rotulo: 'E-mail',
+            child: TextFormField(
+              initialValue: widget.usuario.email,
+              enabled: false,
+              // Desabilitado, mas legível (o cinza padrão fica claro demais).
+              style: TextStyle(color: context.coresSM.textoSuave),
+              decoration: InputDecoration(
+                fillColor: context.coresSM.fundo,
+                helperText: 'A troca de e-mail ainda não está disponível.',
+                helperMaxLines: 2,
+              ),
             ),
           ),
           const SizedBox(height: 16),

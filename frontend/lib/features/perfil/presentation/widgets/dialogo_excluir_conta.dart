@@ -6,6 +6,9 @@ import '../../../../core/utils/validadores.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
 import '../../../auth/presentation/widgets/campo_senha.dart';
 import '../../providers/perfil_provider.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 
 /// Abre o diálogo de exclusão da conta. Se der certo, o app vai para o login
 /// sozinho (o go_router reage ao estado de autenticação).
@@ -54,11 +57,21 @@ class _DialogoExcluirContaState extends ConsumerState<DialogoExcluirConta> {
   @override
   Widget build(BuildContext context) {
     final envio = ref.watch(excluirContaControllerProvider);
-    final cores = Theme.of(context).colorScheme;
+    final c = context.coresSM;
 
     return AlertDialog(
-      icon: Icon(Icons.warning_amber_rounded, color: cores.error),
-      title: const Text('Excluir conta?'),
+      icon: const Align(
+        alignment: Alignment.centerLeft,
+        child: IconeEmQuadrado(
+          icone: AppIcones.alerta,
+          tom: TomFuncao.erro,
+          tamanho: 56,
+        ),
+      ),
+      title: Text(
+        'Excluir conta?',
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -85,16 +98,25 @@ class _DialogoExcluirContaState extends ConsumerState<DialogoExcluirConta> {
                   aoAlterar: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 8),
-                CheckboxListTile(
-                  value: _entendi,
-                  onChanged: envio.isLoading
-                      ? null
-                      : (valor) => setState(() => _entendi = valor ?? false),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text(
-                    'Entendo que todos os meus dados serão apagados e que '
-                    'isso não pode ser desfeito.',
+                const SizedBox(height: 8),
+                // Material (e não DecoratedBox): o ListTile pinta o toque nele.
+                Material(
+                  color: c.fundo,
+                  borderRadius: BorderRadius.circular(16),
+                  clipBehavior: Clip.antiAlias,
+                  child: CheckboxListTile(
+                    value: _entendi,
+                    onChanged: envio.isLoading
+                        ? null
+                        : (valor) => setState(() => _entendi = valor ?? false),
+                    activeColor: c.erro,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(
+                      'Entendo que todos os meus dados serão apagados e que '
+                      'isso não pode ser desfeito.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ),
                 ),
                 if (envio.hasError) ...[
@@ -107,15 +129,16 @@ class _DialogoExcluirContaState extends ConsumerState<DialogoExcluirConta> {
         ),
       ),
       actions: [
-        TextButton(
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(110, 48)),
           onPressed: envio.isLoading ? null : () => Navigator.of(context).pop(),
           child: const Text('Cancelar'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            minimumSize: const Size(88, 48),
-            backgroundColor: cores.error,
-            foregroundColor: cores.onError,
+            minimumSize: const Size(130, 48),
+            backgroundColor: c.erroBotao,
+            foregroundColor: c.noErroBotao,
           ),
           onPressed: _podeExcluir && !envio.isLoading ? _excluir : null,
           child: envio.isLoading
@@ -123,7 +146,7 @@ class _DialogoExcluirContaState extends ConsumerState<DialogoExcluirConta> {
                   dimension: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: cores.onError,
+                    color: c.noErroBotao,
                   ),
                 )
               : const Text('Excluir conta'),

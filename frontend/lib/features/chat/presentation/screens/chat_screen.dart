@@ -16,6 +16,11 @@ import '../widgets/campo_mensagem.dart';
 import '../widgets/dialogo_nova_conversa.dart';
 import '../widgets/erro_envio.dart';
 import '../widgets/indicador_digitando.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../shared/widgets/botao_icone.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
+import '../../../sessoes/providers/sessoes_provider.dart';
 
 /// Aba Chat: conversa com a IA, com o histórico vindo do back-end.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -64,16 +69,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final enviando = estado.value?.enviando ?? false;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Chat'),
-        actions: [
-          IconButton(
-            tooltip: 'Nova conversa',
-            onPressed: estado.hasValue && !enviando ? _novaConversa : null,
-            icon: const Icon(Icons.add_comment_outlined),
-          ),
-          const BotaoPerfil(),
-        ],
+      appBar: _CabecalhoChat(
+        idAssunto: estado.value?.conversa?.idAssunto,
+        aoNovaConversa: estado.hasValue && !enviando ? _novaConversa : null,
       ),
       body: estado.when(
         loading: () => const Carregando(mensagem: 'Carregando conversa…'),
@@ -152,7 +150,8 @@ class _Vazio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EstadoVazio(
-      icone: Icons.chat_bubble_outline,
+      icone: AppIcones.assistente,
+      tom: TomFuncao.ia,
       titulo: 'Tire dúvidas com a IA',
       mensagem: ligadaAAssunto
           ? 'Os questionários gerados nesta conversa ficam salvos no '
@@ -194,7 +193,7 @@ class _Mensagens extends StatelessWidget {
     // mensagens aparecem sem precisar rolar.
     return ListView.builder(
       reverse: true,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       itemCount: itens.length,
       itemBuilder: (context, indice) => itens[itens.length - 1 - indice],
     );
@@ -207,6 +206,83 @@ class _Mensagens extends StatelessWidget {
       // Rota dentro da aba Chat: o botão "voltar" retorna à conversa.
       aoAbrirQuestionario: (id) => context.push(Rotas.questionarioDoChat(id)),
       aoRevisarFlashcards: () => context.go(Rotas.revisao()),
+    );
+  }
+}
+
+/// Topo do chat: selo violeta do assistente, título e, se a conversa
+/// estiver ligada a um assunto, "Matéria › Assunto". À direita, "nova
+/// conversa" (e o perfil, no celular).
+class _CabecalhoChat extends ConsumerWidget implements PreferredSizeWidget {
+  const _CabecalhoChat({required this.idAssunto, required this.aoNovaConversa});
+
+  final int? idAssunto;
+  final VoidCallback? aoNovaConversa;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(76);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.coresSM;
+    final tema = Theme.of(context);
+    final id = idAssunto;
+    // Só para mostrar o assunto; se o catálogo falhar, o topo fica sem ele.
+    final assunto = id == null
+        ? null
+        : ref.watch(catalogoAssuntosProvider).value?.assunto(id);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.superficie,
+        border: Border(bottom: BorderSide(color: c.borda)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 14, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: c.ia,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(AppIcones.assistente, color: c.noIa, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Assistente de estudos',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tema.textTheme.titleLarge?.copyWith(fontSize: 17),
+                    ),
+                    if (assunto != null)
+                      Text(
+                        '${assunto.materiaNome} › ${assunto.assuntoNome}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              BotaoIcone(
+                icone: AppIcones.adicionar,
+                dica: 'Nova conversa',
+                aoPressionar: aoNovaConversa,
+              ),
+              if (MediaQuery.sizeOf(context).width < 600) const BotaoPerfil(),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

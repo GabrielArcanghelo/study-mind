@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/cores_study_mind.dart';
+import 'bolha_mensagem.dart';
+
 /// Três pontos pulsando: a IA está escrevendo a resposta.
 class IndicadorDigitando extends StatefulWidget {
   const IndicadorDigitando({super.key});
@@ -25,27 +28,35 @@ class _IndicadorDigitandoState extends State<IndicadorDigitando>
 
   @override
   Widget build(BuildContext context) {
-    final cores = Theme.of(context).colorScheme;
+    final c = context.coresSM;
     return Align(
       alignment: Alignment.centerLeft,
       child: Semantics(
         label: 'A IA está digitando',
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: cores.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++) _ponto(cores.onSurfaceVariant, i),
-              ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(right: 10),
+              child: AvatarIa(),
             ),
-          ),
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: c.superficie,
+                border: Border.all(color: c.borda),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [for (var i = 0; i < 3; i++) _ponto(c.ia, i)],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
