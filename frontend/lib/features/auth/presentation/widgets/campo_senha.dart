@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Campo de senha com botão para mostrar/ocultar o texto.
+import '../../../../core/theme/app_icones.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
+
+/// Campo de senha com o rótulo acima e um botão para mostrar/ocultar o texto.
 class CampoSenha extends StatefulWidget {
   const CampoSenha({
     super.key,
@@ -32,21 +35,25 @@ class _CampoSenhaState extends State<CampoSenha> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: widget.controller,
-      obscureText: _oculta,
-      autofillHints: widget.autofillHints,
-      textInputAction: widget.textInputAction,
-      onFieldSubmitted: (_) => widget.aoConfirmar?.call(),
-      onChanged: widget.aoAlterar,
-      validator: widget.validator,
-      decoration: InputDecoration(
-        labelText: widget.rotulo,
-        prefixIcon: const Icon(Icons.lock_outline),
-        suffixIcon: IconButton(
-          tooltip: _oculta ? 'Mostrar senha' : 'Ocultar senha',
-          icon: Icon(_oculta ? Icons.visibility : Icons.visibility_off),
-          onPressed: () => setState(() => _oculta = !_oculta),
+    return CampoComRotulo(
+      rotulo: widget.rotulo,
+      child: TextFormField(
+        controller: widget.controller,
+        obscureText: _oculta,
+        autofillHints: widget.autofillHints,
+        textInputAction: widget.textInputAction,
+        onFieldSubmitted: (_) => widget.aoConfirmar?.call(),
+        onChanged: widget.aoAlterar,
+        validator: widget.validator,
+        decoration: InputDecoration(
+          suffixIcon: IconButton(
+            tooltip: _oculta ? 'Mostrar senha' : 'Ocultar senha',
+            icon: Icon(
+              _oculta ? AppIcones.mostrarSenha : AppIcones.ocultarSenha,
+              size: 20,
+            ),
+            onPressed: () => setState(() => _oculta = !_oculta),
+          ),
         ),
       ),
     );

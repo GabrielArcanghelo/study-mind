@@ -7,6 +7,7 @@ import '../../../../core/router/rotas.dart';
 import '../../../../core/utils/validadores.dart';
 import '../../../../shared/widgets/aviso_erro.dart';
 import '../../../../shared/widgets/botao_principal.dart';
+import '../../../../shared/widgets/campo_com_rotulo.dart';
 import '../../../../shared/widgets/largura_limitada.dart';
 import '../../providers/formularios_auth_provider.dart';
 import '../widgets/cabecalho_auth.dart';
@@ -53,7 +54,7 @@ class _CadastroScreenState extends ConsumerState<CadastroScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           child: LarguraLimitada(
             child: Form(
               key: _formulario,
@@ -61,68 +62,78 @@ class _CadastroScreenState extends ConsumerState<CadastroScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 32),
-                    const CabecalhoAuth(subtitulo: 'Crie sua conta'),
-                    const SizedBox(height: 32),
-                    TextFormField(
-                      controller: _nome,
-                      textCapitalization: TextCapitalization.words,
-                      autofillHints: const [AutofillHints.name],
-                      textInputAction: TextInputAction.next,
-                      validator: Validadores.nome,
-                      decoration: const InputDecoration(
-                        labelText: 'Nome',
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                    ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      textInputAction: TextInputAction.next,
-                      validator: Validadores.email,
-                      decoration: const InputDecoration(
-                        labelText: 'E-mail',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
+                    const CabecalhoAuth(
+                      titulo: 'Crie sua conta',
+                      subtitulo:
+                          'Organize matérias, revise com IA e acompanhe seu domínio.',
                     ),
-                    const SizedBox(height: 16),
-                    CampoSenha(
-                      controller: _senha,
-                      rotulo: 'Senha',
-                      validator: Validadores.senhaNova,
-                      autofillHints: const [AutofillHints.newPassword],
-                    ),
-                    const SizedBox(height: 16),
-                    CampoSenha(
-                      controller: _confirmacao,
-                      rotulo: 'Confirmar senha',
-                      validator: Validadores.confirmacaoSenha(
-                        () => _senha.text,
+                    const SizedBox(height: 28),
+                    CartaoFormularioAuth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          CampoComRotulo(
+                            rotulo: 'Nome',
+                            child: TextFormField(
+                              controller: _nome,
+                              textCapitalization: TextCapitalization.words,
+                              autofillHints: const [AutofillHints.name],
+                              textInputAction: TextInputAction.next,
+                              validator: Validadores.nome,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          CampoComRotulo(
+                            rotulo: 'E-mail',
+                            child: TextFormField(
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                              textInputAction: TextInputAction.next,
+                              validator: Validadores.email,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          CampoSenha(
+                            controller: _senha,
+                            rotulo: 'Senha',
+                            validator: Validadores.senhaNova,
+                            autofillHints: const [AutofillHints.newPassword],
+                          ),
+                          const SizedBox(height: 16),
+                          CampoSenha(
+                            controller: _confirmacao,
+                            rotulo: 'Confirmar senha',
+                            validator: Validadores.confirmacaoSenha(
+                              () => _senha.text,
+                            ),
+                            autofillHints: const [AutofillHints.newPassword],
+                            textInputAction: TextInputAction.done,
+                            aoConfirmar: _cadastrar,
+                          ),
+                          const SizedBox(height: 24),
+                          if (envio.hasError) ...[
+                            AvisoErro(
+                              mensagem: ApiException.mensagemDe(envio.error!),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          BotaoPrincipal(
+                            texto: 'Criar conta',
+                            carregando: envio.isLoading,
+                            aoPressionar: _cadastrar,
+                          ),
+                        ],
                       ),
-                      autofillHints: const [AutofillHints.newPassword],
-                      textInputAction: TextInputAction.done,
-                      aoConfirmar: _cadastrar,
                     ),
                     const SizedBox(height: 24),
-                    if (envio.hasError) ...[
-                      AvisoErro(
-                        mensagem: ApiException.mensagemDe(envio.error!),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    BotaoPrincipal(
-                      texto: 'Criar conta',
-                      carregando: envio.isLoading,
-                      aoPressionar: _cadastrar,
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: envio.isLoading
+                    LinkAuth(
+                      pergunta: 'Já tem conta? ',
+                      acao: 'Entrar',
+                      aoTocar: envio.isLoading
                           ? null
                           : () => context.go(Rotas.login),
-                      child: const Text('Já tem conta? Entrar'),
                     ),
                   ],
                 ),

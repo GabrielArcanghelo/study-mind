@@ -42,6 +42,7 @@ void main() {
   testWidgets('mostra os erros de validação sem chamar a API', (tester) async {
     await abrirLogin(tester);
 
+    await tester.ensureVisible(find.text('Entrar'));
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 
@@ -53,6 +54,7 @@ void main() {
     await abrirLogin(tester);
 
     await tester.enterText(find.byType(TextFormField).first, 'maria');
+    await tester.ensureVisible(find.text('Entrar'));
     await tester.tap(find.text('Entrar'));
     await tester.pump();
 

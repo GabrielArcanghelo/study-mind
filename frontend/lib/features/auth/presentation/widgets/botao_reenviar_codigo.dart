@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/api/api_exception.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../providers/formularios_auth_provider.dart';
 
 /// "Reenviar código", liberado só depois de [intervalo].
@@ -82,6 +83,14 @@ class _BotaoReenviarCodigoState extends ConsumerState<BotaoReenviarCodigo> {
     final aguardando = _segundosRestantes > 0;
 
     return TextButton(
+      // Esperando, o texto fica cinza legível (e não o cinza-claro padrão).
+      style: TextButton.styleFrom(
+        disabledForegroundColor: context.coresSM.textoSuave,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       onPressed: enviando || aguardando ? null : _reenviar,
       child: Text(
         aguardando

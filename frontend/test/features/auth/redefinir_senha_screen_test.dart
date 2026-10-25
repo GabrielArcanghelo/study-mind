@@ -34,6 +34,7 @@ void main() {
     await tester.enterText(campos.at(0), '123');
     await tester.enterText(campos.at(1), 'segredo1');
     await tester.enterText(campos.at(2), 'outra123');
+    await tester.ensureVisible(find.text('Redefinir senha'));
     await tester.tap(find.text('Redefinir senha'));
     await tester.pump();
 
