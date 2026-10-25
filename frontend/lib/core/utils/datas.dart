@@ -55,6 +55,14 @@ abstract final class Datas {
   /// Ex.: `13/10/2026 às 11:30`.
   static String formatarDataHora(DateTime instante) =>
       DateFormat("dd/MM/yyyy 'às' HH:mm", 'pt_BR').format(paraAluno(instante));
+
+  /// Ex.: `Sexta, 23 de outubro` (dia do aluno, UTC-3).
+  static String formatarDiaPorExtenso(DateTime instante) {
+    final local = paraAluno(instante);
+    final semana = DateFormat('EEEE', 'pt_BR').format(local).split('-').first;
+    final dia = DateFormat("d 'de' MMMM", 'pt_BR').format(local);
+    return '${semana[0].toUpperCase()}${semana.substring(1)}, $dia';
+  }
 }
 
 /// Data de calendário (dia, mês e ano), **sem hora e sem fuso**.

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../data/models/sessao.dart';
 import '../../data/regras_sessao.dart';
 import '../../providers/sessoes_provider.dart';
@@ -9,8 +12,9 @@ import 'marcador_materia.dart';
 /// Destaque da sessão em andamento (topo da agenda e Início), com o tempo ao
 /// vivo: restante na agendada, estudado na imediata. Tocar abre o timer.
 ///
-/// Imediata que já passou do teto avisa há quanto tempo está aberta, para
-/// quem esqueceu o cronômetro ligado concluir ou descartar.
+/// Fica azul (cartão de destaque). Imediata que já passou do teto fica
+/// laranja e avisa há quanto tempo está aberta, para quem esqueceu o
+/// cronômetro ligado concluir ou descartar.
 class CartaoEmAndamento extends StatelessWidget {
   const CartaoEmAndamento({
     super.key,
@@ -26,39 +30,49 @@ class CartaoEmAndamento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = tema.colorScheme;
+    final c = context.coresSM;
 
     return ComRelogio(
       builder: (context, agora) {
         final esquecida = tetoAtingido(sessao, agora);
         final (fundo, texto) = esquecida
-            ? (cores.errorContainer, cores.onErrorContainer)
-            : (cores.primaryContainer, cores.onPrimaryContainer);
+            ? (c.chamaSuave, c.atencaoTexto)
+            : (c.primaria, c.noPrimaria);
+        final raio = BorderRadius.circular(AppRaios.destaque);
 
-        return Card(
-          margin: EdgeInsets.zero,
+        return Material(
           color: fundo,
-          clipBehavior: Clip.antiAlias,
+          borderRadius: raio,
           child: InkWell(
+            borderRadius: raio,
             onTap: aoTocar,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
-                  Icon(
-                    esquecida ? Icons.timer_off_outlined : Icons.timer_outlined,
-                    size: 36,
-                    color: texto,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: texto.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppRaios.icone + 1),
+                    ),
+                    child: Icon(
+                      esquecida ? AppIcones.timerEsgotado : AppIcones.timer,
+                      size: 22,
+                      color: texto,
+                    ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Em andamento',
-                          style: tema.textTheme.labelLarge?.copyWith(
+                          style: tema.textTheme.labelMedium?.copyWith(
                             color: texto,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
@@ -67,10 +81,14 @@ class CartaoEmAndamento extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: tema.textTheme.titleMedium?.copyWith(
                             color: texto,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        MarcadorMateria(assunto: assunto),
+                        MarcadorMateria(
+                          assunto: assunto,
+                          corTexto: texto.withValues(alpha: 0.9),
+                        ),
                         if (esquecida) ...[
                           const SizedBox(height: 8),
                           Text(
@@ -79,7 +97,7 @@ class CartaoEmAndamento extends StatelessWidget {
                             '. Conclua ou descarte.',
                             style: tema.textTheme.bodyMedium?.copyWith(
                               color: texto,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -89,7 +107,10 @@ class CartaoEmAndamento extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     _tempo(agora),
-                    style: tema.textTheme.headlineSmall?.copyWith(
+                    style: TextStyle(
+                      fontFamily: AppFontes.titulos,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 22,
                       color: texto,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -104,8 +125,9 @@ class CartaoEmAndamento extends StatelessWidget {
   }
 
   String _tempo(DateTime agora) {
-    if (sessao.imediata)
+    if (sessao.imediata) {
       return formatarCronometro(tempoDecorrido(sessao, agora));
+    }
     final restante = tempoRestante(sessao, agora);
     return restante == Duration.zero ? 'Fim!' : formatarCronometro(restante);
   }

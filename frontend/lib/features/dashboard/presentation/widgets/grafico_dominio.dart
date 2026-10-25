@@ -49,9 +49,14 @@ class GraficoDominio extends StatelessWidget {
             maxY: 100,
             alignment: BarChartAlignment.spaceAround,
             borderData: FlBorderData(show: false),
-            gridData: const FlGridData(
+            gridData: FlGridData(
               drawVerticalLine: false,
               horizontalInterval: 25,
+              getDrawingHorizontalLine: (_) => FlLine(
+                color: cores.outlineVariant,
+                strokeWidth: 1,
+                dashArray: const [4, 4],
+              ),
             ),
             barGroups: [
               for (final (indice, barra) in barras.indexed)
@@ -61,8 +66,8 @@ class GraficoDominio extends StatelessWidget {
                     BarChartRodData(
                       toY: barra.valor,
                       color: barra.cor,
-                      width: 18,
-                      borderRadius: BorderRadius.circular(4),
+                      width: 14,
+                      borderRadius: BorderRadius.circular(7),
                       // Trilho de fundo até 100%, para dar noção do quanto falta.
                       backDrawRodData: BackgroundBarChartRodData(
                         show: true,
@@ -112,6 +117,7 @@ class GraficoDominio extends StatelessWidget {
                 fitInsideHorizontally: true,
                 fitInsideVertically: true,
                 getTooltipColor: (_) => cores.inverseSurface,
+                tooltipBorderRadius: BorderRadius.circular(10),
                 getTooltipItem: (_, indice, _, _) => BarTooltipItem(
                   _descricao(barras[indice]),
                   TextStyle(color: cores.onInverseSurface),

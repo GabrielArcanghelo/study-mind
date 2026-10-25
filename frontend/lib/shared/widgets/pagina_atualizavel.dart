@@ -16,6 +16,8 @@ class PaginaAtualizavel extends StatelessWidget {
     super.key,
     required this.aoAtualizar,
     required List<Widget> this.filhos,
+    this.larguraMaxima = larguraPadrao,
+    this.margemTopo = _margem,
   }) : centralizado = null;
 
   /// Um único widget centralizado na altura da tela (carregando, erro, vazio).
@@ -23,14 +25,21 @@ class PaginaAtualizavel extends StatelessWidget {
     super.key,
     required this.aoAtualizar,
     required Widget this.centralizado,
+    this.larguraMaxima = larguraPadrao,
+    this.margemTopo = _margem,
   }) : filhos = null;
 
   final Future<void> Function() aoAtualizar;
   final List<Widget>? filhos;
   final Widget? centralizado;
 
-  static const larguraMaxima = 720.0;
-  static const _margem = 16.0;
+  final double larguraMaxima;
+
+  /// Espaço acima do conteúdo (zero quando o topo já tem um `TituloAba`).
+  final double margemTopo;
+
+  static const larguraPadrao = 720.0;
+  static const _margem = 20.0;
 
   @override
   Widget build(BuildContext context) {
@@ -45,14 +54,11 @@ class PaginaAtualizavel extends StatelessWidget {
           final centralizado = this.centralizado;
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.symmetric(
-              horizontal: lateral,
-              vertical: _margem,
-            ),
+            padding: EdgeInsets.fromLTRB(lateral, margemTopo, lateral, 28),
             children: centralizado != null
                 ? [
                     SizedBox(
-                      height: math.max(0, restricoes.maxHeight - 2 * _margem),
+                      height: math.max(0, restricoes.maxHeight - margemTopo - 28),
                       child: centralizado,
                     ),
                   ]

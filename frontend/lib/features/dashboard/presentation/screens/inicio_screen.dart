@@ -4,6 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/api_exception.dart';
 import '../../../../core/router/rotas.dart';
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../core/theme/nivel_dominio.dart';
+import '../../../../core/utils/datas.dart';
+import '../../../../shared/widgets/aviso_inline.dart';
+import '../../../../shared/widgets/cabecalho_tela.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
@@ -24,8 +30,13 @@ import '../widgets/grafico_dominio.dart';
 /// destaque, metas e domínio por matéria.
 /// Matérias e barras vêm do pior para o melhor domínio (o que precisa de
 /// estudo aparece primeiro); tocar numa delas abre o detalhamento.
+///
+/// Em telas largas (navegador) o conteúdo vira uma grade de duas colunas.
 class InicioScreen extends ConsumerWidget {
   const InicioScreen({super.key});
+
+  /// A partir desta largura de conteúdo, os cartões ficam lado a lado.
+  static const larguraGrade = 860.0;
 
   Future<void> _atualizar(WidgetRef ref) async {
     ref
@@ -46,89 +57,181 @@ class InicioScreen extends ConsumerWidget {
         ? 'Olá, ${estadoAuth.usuario.primeiroNome}!'
         : 'Olá!';
     Future<void> atualizar() => _atualizar(ref);
+    final largo = MediaQuery.sizeOf(context).width >= 1040;
+    final larguraMaxima = largo ? 1120.0 : PaginaAtualizavel.larguraPadrao;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Início'),
-        actions: const [SinoNotificacoes(), BotaoPerfil()],
-      ),
-      body: dashboard.when(
-        // Mantém os dados na tela enquanto recarrega (ao voltar para a aba).
-        skipLoadingOnReload: true,
-        loading: () => PaginaAtualizavel.centralizada(
-          aoAtualizar: atualizar,
-          centralizado: const Carregando(),
-        ),
-        error: (erro, _) => PaginaAtualizavel.centralizada(
-          aoAtualizar: atualizar,
-          centralizado: MensagemErro(
-            mensagem: ApiException.mensagemDe(erro),
-            aoTentarNovamente: atualizar,
-          ),
-        ),
-        data: (dados) => PaginaAtualizavel(
-          aoAtualizar: atualizar,
-          filhos: _conteudo(context, saudacao, dados),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: larguraMaxima + 40),
+                child: TituloAba(
+                  sobrelinha: Datas.formatarDiaPorExtenso(DateTime.now()),
+                  titulo: saudacao,
+                  acoes: [
+                    const SinoNotificacoes(),
+                    // No navegador o perfil já está no menu lateral.
+                    if (MediaQuery.sizeOf(context).width < 600)
+                      const BotaoPerfil(),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: dashboard.when(
+                // Mantém os dados na tela enquanto recarrega (ao voltar para a aba).
+                skipLoadingOnReload: true,
+                loading: () => PaginaAtualizavel.centralizada(
+                  aoAtualizar: atualizar,
+                  centralizado: const Carregando(),
+                ),
+                error: (erro, _) => PaginaAtualizavel.centralizada(
+                  aoAtualizar: atualizar,
+                  centralizado: MensagemErro(
+                    mensagem: ApiException.mensagemDe(erro),
+                    aoTentarNovamente: atualizar,
+                  ),
+                ),
+                data: (dados) => PaginaAtualizavel(
+                  aoAtualizar: atualizar,
+                  larguraMaxima: larguraMaxima,
+                  margemTopo: 8,
+                  filhos: [
+                    LayoutBuilder(
+                      builder: (context, restricoes) =>
+                          restricoes.maxWidth >= larguraGrade
+                          ? _Grade(dados: dados)
+                          : _Coluna(dados: dados),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  List<Widget> _conteudo(
-    BuildContext context,
-    String saudacao,
-    Dashboard dados,
-  ) {
-    final tema = Theme.of(context);
-    final materias = dados.materias;
-    void abrir(DominioMateria materia) =>
-        context.go(Rotas.dominioMateria(materia.id));
+void _abrir(BuildContext context, DominioMateria materia) =>
+    context.go(Rotas.dominioMateria(materia.id));
 
-    return [
-      Text(saudacao, style: tema.textTheme.headlineSmall),
-      const SizedBox(height: 16),
-      const BotaoEstudarAgora(),
-      const SizedBox(height: 16),
-      CartaoSequencia(sequencia: dados.sequencia),
-      const SizedBox(height: 16),
-      CartaoMetas(metas: dados.metas),
-      const SizedBox(height: 24),
-      if (materias.isEmpty)
-        EstadoVazio(
-          icone: Icons.school_outlined,
-          titulo: 'Nenhuma matéria ainda',
-          mensagem: 'Crie suas matérias para acompanhar seu domínio aqui.',
-          acao: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: () => context.go(Rotas.estudar),
-            icon: const Icon(Icons.arrow_forward),
-            label: const Text('Ir para Estudar'),
+/// Celular: um cartão embaixo do outro.
+class _Coluna extends StatelessWidget {
+  const _Coluna({required this.dados});
+
+  final Dashboard dados;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const BotaoEstudarAgora(),
+        const SizedBox(height: 14),
+        CartaoSequencia(sequencia: dados.sequencia),
+        const SizedBox(height: 14),
+        CartaoMetas(metas: dados.metas),
+        const SizedBox(height: 28),
+        _SecaoDominio(materias: dados.materias),
+      ],
+    );
+  }
+}
+
+/// Navegador: destaque + sequência numa linha; metas + domínio na outra.
+class _Grade extends StatelessWidget {
+  const _Grade({required this.dados});
+
+  final Dashboard dados;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Expanded(flex: 3, child: BotaoEstudarAgora(horizontal: true)),
+              const SizedBox(width: 16),
+              Expanded(
+                flex: 2,
+                child: CartaoSequencia(sequencia: dados.sequencia),
+              ),
+            ],
           ),
-        )
-      else ...[
+        ),
+        const SizedBox(height: 20),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: CartaoMetas(metas: dados.metas)),
+            const SizedBox(width: 16),
+            Expanded(child: _SecaoDominio(materias: dados.materias)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// "Domínio por matéria": gráfico + lista de cartões com o nível.
+class _SecaoDominio extends StatelessWidget {
+  const _SecaoDominio({required this.materias});
+
+  final List<DominioMateria> materias;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    if (materias.isEmpty) {
+      return EstadoVazio(
+        icone: AppIcones.estudar,
+        titulo: 'Nenhuma matéria ainda',
+        mensagem: 'Crie suas matérias para acompanhar seu domínio aqui.',
+        acao: FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: () => context.go(Rotas.estudar),
+          icon: const Icon(AppIcones.seta, size: 20),
+          label: const Text('Ir para Estudar'),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Text('Domínio por matéria', style: tema.textTheme.titleLarge),
+        const SizedBox(height: 2),
         Text(
           'Começando pelo que mais precisa de estudo.',
           style: tema.textTheme.bodySmall,
         ),
-        const SizedBox(height: 16),
-        _GraficoMaterias(materias: materias, aoTocar: abrir),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        _GraficoMaterias(materias: materias),
+        const SizedBox(height: 14),
         for (final materia in materias) ...[
-          CartaoDominioMateria(materia: materia, aoTocar: () => abrir(materia)),
-          const SizedBox(height: 8),
+          CartaoDominioMateria(
+            materia: materia,
+            aoTocar: () => _abrir(context, materia),
+          ),
+          const SizedBox(height: 10),
         ],
       ],
-    ];
+    );
   }
 }
 
 /// Gráfico só com as matérias já estudadas (as outras não têm coeficiente).
+/// As barras usam a cor do nível de domínio, como os cartões.
 class _GraficoMaterias extends StatelessWidget {
-  const _GraficoMaterias({required this.materias, required this.aoTocar});
+  const _GraficoMaterias({required this.materias});
 
   final List<DominioMateria> materias;
-  final ValueChanged<DominioMateria> aoTocar;
 
   @override
   Widget build(BuildContext context) {
@@ -136,41 +239,28 @@ class _GraficoMaterias extends StatelessWidget {
         .where((materia) => materia.coeficienteMedio != null)
         .toList();
     if (estudadas.isEmpty) {
-      return const _AvisoSemDominio(
-        'Revise flashcards ou responda questionários para ver seu domínio aqui.',
+      return const AvisoInline(
+        tipo: TipoAviso.info,
+        icone: AppIcones.dominio,
+        mensagem:
+            'Revise flashcards ou responda questionários para ver seu domínio aqui.',
       );
     }
-    return GraficoDominio(
-      barras: [
-        for (final materia in estudadas)
-          (
-            rotulo: materia.nome,
-            valor: materia.coeficienteMedio!,
-            cor: corDaMateria(context, materia),
-          ),
-      ],
-      aoTocar: (indice) => aoTocar(estudadas[indice]),
-    );
-  }
-}
-
-class _AvisoSemDominio extends StatelessWidget {
-  const _AvisoSemDominio(this.mensagem);
-
-  final String mensagem;
-
-  @override
-  Widget build(BuildContext context) {
+    final c = context.coresSM;
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            const Icon(Icons.insights_outlined),
-            const SizedBox(width: 12),
-            Expanded(child: Text(mensagem)),
+        padding: const EdgeInsets.fromLTRB(8, 14, 26, 8),
+        child: GraficoDominio(
+          barras: [
+            for (final materia in estudadas)
+              (
+                rotulo: materia.nome,
+                valor: materia.coeficienteMedio!,
+                cor: coresDoNivel(nivelDeDominio(materia.coeficienteMedio), c)
+                    .barra,
+              ),
           ],
+          aoTocar: (indice) => _abrir(context, estudadas[indice]),
         ),
       ),
     );

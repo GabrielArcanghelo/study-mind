@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/formatadores.dart';
+import '../../../../shared/widgets/icone_em_quadrado.dart';
 import '../../../dashboard/presentation/widgets/barra_percentual.dart';
 import '../../data/models/metas.dart';
 import 'dialogo_metas.dart';
@@ -28,9 +32,12 @@ class CartaoMetas extends StatelessWidget {
   Widget build(BuildContext context) {
     void editar() => abrirDialogoMetas(context, metas);
     return Card(
-      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRaios.destaque),
+        side: BorderSide(color: context.coresSM.borda),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: metas.temAlguma
             ? _Progresso(metas: metas, aoEditar: editar)
             : _Convite(aoDefinir: editar),
@@ -52,26 +59,29 @@ class _Convite extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.flag_outlined, color: tema.colorScheme.primary),
+            const IconeEmQuadrado(icone: AppIcones.metas, tom: TomFuncao.sucesso),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 'Defina suas metas',
-                style: tema.textTheme.titleMedium,
+                style: tema.textTheme.titleLarge,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        const Text(
+        const SizedBox(height: 10),
+        Text(
           'Escolha quantos minutos quer estudar por dia e por semana e '
           'acompanhe aqui o seu progresso.',
+          style: tema.textTheme.bodyMedium?.copyWith(
+            color: context.coresSM.texto2,
+          ),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: aoDefinir,
-          icon: const Icon(Icons.flag),
+          icon: const Icon(AppIcones.metas, size: 20),
           label: const Text('Definir metas'),
         ),
       ],
@@ -93,15 +103,15 @@ class _Progresso extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.flag_outlined, color: tema.colorScheme.primary),
-            const SizedBox(width: 12),
+            Icon(AppIcones.metas, color: context.coresSM.sucessoTexto, size: 20),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text('Metas de estudo', style: tema.textTheme.titleMedium),
+              child: Text('Metas de estudo', style: tema.textTheme.titleLarge),
             ),
             TextButton.icon(
               style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
               onPressed: aoEditar,
-              icon: const Icon(Icons.edit_outlined),
+              icon: const Icon(AppIcones.editar, size: 18),
               label: const Text('Editar'),
             ),
           ],
@@ -141,13 +151,14 @@ class _LinhaMeta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final c = context.coresSM;
     final metaMinutos = meta.metaMinutos;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(child: Text(rotulo, style: tema.textTheme.labelLarge)),
+            Expanded(child: Text(rotulo, style: tema.textTheme.titleSmall)),
             if (metaMinutos != null)
               Text(
                 '${Formatadores.minutos(meta.minutosEstudados)} de '
@@ -159,14 +170,19 @@ class _LinhaMeta extends StatelessWidget {
         const SizedBox(height: 6),
         BarraPercentual(
           valor: meta.percentual,
-          cor: tema.colorScheme.primary,
+          cor: c.sucesso,
+          trilho: c.sucessoSuave,
+          altura: 10,
           semValor: semMeta,
         ),
         if (metaMinutos != null) ...[
           const SizedBox(height: 4),
           Text(
             mensagemDaMeta(meta, periodo: periodo),
-            style: tema.textTheme.bodySmall,
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: c.sucessoTexto,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ],

@@ -5,6 +5,20 @@ import 'package:study_mind/core/utils/datas.dart';
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
+  group('formatarDiaPorExtenso', () {
+    test('usa o dia do aluno (UTC-3) e a primeira palavra do dia', () {
+      // 23/10/2026 é sexta; 02:00 UTC ainda é quinta em UTC-3.
+      expect(
+        Datas.formatarDiaPorExtenso(DateTime.utc(2026, 10, 23, 12)),
+        'Sexta, 23 de outubro',
+      );
+      expect(
+        Datas.formatarDiaPorExtenso(DateTime.utc(2026, 10, 23, 2)),
+        'Quinta, 22 de outubro',
+      );
+    });
+  });
+
   group('lerDaApi', () {
     test('interpreta o sufixo Z como UTC', () {
       final data = Datas.lerDaApi('2026-10-13T14:30:00.123456Z')!;

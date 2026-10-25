@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icones.dart';
+import '../../../../core/theme/app_medidas.dart';
+import '../../../../core/theme/cores_study_mind.dart';
 import '../../data/models/sequencia.dart';
 
 /// Texto de situação da sequência. Função pura, para poder ser testada.
@@ -13,7 +16,8 @@ String mensagemDaSequencia(Sequencia sequencia) {
       'uma sequência.';
 }
 
-/// Destaque do topo da aba Início: dias seguidos de estudo.
+/// Destaque da aba Início: dias seguidos de estudo, em laranja "chama"
+/// (energia e urgência leve, nunca o vermelho de erro).
 class CartaoSequencia extends StatelessWidget {
   const CartaoSequencia({super.key, required this.sequencia});
 
@@ -22,86 +26,80 @@ class CartaoSequencia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cores = tema.colorScheme;
+    final c = context.coresSM;
     final ativa = sequencia.atual > 0;
-    final emRisco = sequencia.emRisco;
+    final recorde = sequencia.maior == 1 ? '1 dia' : '${sequencia.maior} dias';
 
-    final fundo = emRisco ? cores.errorContainer : cores.primaryContainer;
-    final texto = emRisco ? cores.onErrorContainer : cores.onPrimaryContainer;
-
-    return Card(
-      margin: EdgeInsets.zero,
-      color: fundo,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.local_fire_department,
-                  size: 48,
-                  // Apagado quando não há sequência ativa.
-                  color: ativa
-                      ? Colors.deepOrange
-                      : texto.withValues(alpha: 0.4),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: c.chamaSuave,
+        borderRadius: BorderRadius.circular(AppRaios.destaque),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(
+                AppIcones.sequencia,
+                size: 30,
+                // Apagado quando não há sequência ativa.
+                color: ativa ? c.chama : c.textoSuave,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${sequencia.atual}',
+                style: TextStyle(
+                  fontFamily: AppFontes.titulos,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 34,
+                  height: 1,
+                  color: c.tinta,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${sequencia.atual}',
-                        style: tema.textTheme.displaySmall?.copyWith(
-                          color: texto,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        sequencia.atual == 1 ? 'dia seguido' : 'dias seguidos',
-                        style: tema.textTheme.titleMedium?.copyWith(
-                          color: texto,
-                        ),
-                      ),
-                    ],
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  sequencia.atual == 1 ? 'dia seguido' : 'dias seguidos',
+                  style: tema.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'Recorde',
-                      style: tema.textTheme.labelMedium?.copyWith(color: texto),
-                    ),
-                    Text(
-                      sequencia.maior == 1
-                          ? '1 dia'
-                          : '${sequencia.maior} dias',
-                      style: tema.textTheme.titleMedium?.copyWith(color: texto),
-                    ),
-                  ],
-                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Recorde: $recorde',
+            style: tema.textTheme.bodyMedium?.copyWith(color: c.chamaTexto),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (sequencia.emRisco) ...[
+                Icon(AppIcones.alerta, size: 18, color: c.chamaTexto),
+                const SizedBox(width: 8),
+              ] else if (sequencia.estudouHoje) ...[
+                Icon(AppIcones.sucesso, size: 18, color: c.sucessoTexto),
+                const SizedBox(width: 8),
               ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (emRisco) ...[
-                  Icon(Icons.warning_amber_rounded, color: texto),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    mensagemDaSequencia(sequencia),
-                    style: tema.textTheme.bodyMedium?.copyWith(color: texto),
+              Expanded(
+                child: Text(
+                  mensagemDaSequencia(sequencia),
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: sequencia.emRisco ? c.chamaTexto : c.texto2,
+                    fontWeight: sequencia.emRisco ? FontWeight.w600 : null,
                   ),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
