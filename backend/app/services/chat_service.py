@@ -13,12 +13,14 @@ FUNÇÕES QUE A IA PODE CHAMAR
   listar_assuntos        -> lista os assuntos do aluno, para a IA escolher onde salvar
   consultar_desempenho   -> lê o coeficiente de domínio e a sequência REAIS do aluno
   consultar_agenda       -> lê as próximas sessões de estudo do aluno
+  consultar_metas        -> lê as metas e o progresso REAL de hoje e da semana (US10, RN05)
 
 A IA nunca acessa o banco diretamente: ela só PEDE a função, e quem executa é
 o nosso código, sempre filtrando pelos dados do aluno logado.
+A IA só SUGERE ajustes no cronograma: nenhuma função cria ou altera sessões.
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from ..extensions import db
 from ..models import (
@@ -27,11 +29,14 @@ from ..models import (
 )
 from .dominio_service import aplicar_decaimento
 from .gemini_service import conversar, gerar_flashcards, gerar_questionario
+from .metas_service import detalhar_progresso, obter_progresso_metas
 from .streak_service import obter_sequencia
+from ..utils import datas
 from ..utils.datas import agora_aluno, hoje_aluno, para_horario_aluno
 
 MAX_MENSAGENS_HISTORICO = 20   # só as últimas N mensagens vão para a IA (controla custo e tamanho)
 QUANTIDADE_PADRAO_QUESTOES = 10
+DIAS_DA_SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 
 
 # ---------------------------------------------------------------------------
@@ -101,6 +106,14 @@ DECLARACOES_FUNCOES = [
                 "dias": {"type": "integer", "description": "Quantos dias à frente consultar, de 1 a 14. Padrão: 7."},
             },
         },
+    },
+    {
+        "name": "consultar_metas",
+        "description": (
+            "Consulta as metas de estudo do aluno (diária e semanal, em minutos) e o progresso REAL de hoje "
+            "e da semana, com quanto falta e o ritmo diário necessário para fechar a semana. Use para sugerir "
+            "ajustes no cronograma, avaliar se ele está no ritmo ou responder sobre as metas."
+        ),
     },
 ]
 
@@ -271,7 +284,7 @@ def _fn_consultar_agenda(args, ctx):
         dias = 7
     dias = max(1, min(14, dias))
 
-    agora = datetime.utcnow()
+    agora = datas.agora_utc()
     sessoes = (
         SessaoEstudo.query
         .filter(
@@ -303,12 +316,22 @@ def _fn_consultar_agenda(args, ctx):
     return resultado
 
 
+def _fn_consultar_metas(args, ctx):
+    hoje = hoje_aluno()
+    resultado = detalhar_progresso(obter_progresso_metas(ctx["id_usuario"], hoje), hoje)
+    resultado["hoje"] = f"{DIAS_DA_SEMANA[hoje.weekday()]}, {hoje.strftime('%d/%m')}"
+    if resultado["diaria"]["meta_minutos"] is None and resultado["semanal"]["meta_minutos"] is None:
+        resultado["observacao"] = "O aluno não definiu metas; sugira definir no card de metas da tela Início."
+    return resultado
+
+
 _FUNCOES = {
     "gerar_questionario": _fn_gerar_questionario,
     "listar_assuntos": _fn_listar_assuntos,
     "gerar_flashcards": _fn_gerar_flashcards,
     "consultar_desempenho": _fn_consultar_desempenho,
     "consultar_agenda": _fn_consultar_agenda,
+    "consultar_metas": _fn_consultar_metas,
 }
 
 
@@ -346,7 +369,14 @@ REGRAS
   (consulte listar_assuntos), sugira esse assunto pelo nome; se não tiver, peça que ele crie o assunto no app e
   depois peça de novo. Assim os cartões entram na fila de revisão.
 - Para dicas de rotina, sugestões do que revisar ou análise de progresso, consulte ANTES os dados reais com
-  consultar_desempenho e/ou consultar_agenda. Nunca invente notas, datas ou sequências.
+  consultar_desempenho, consultar_agenda e/ou consultar_metas. Nunca invente notas, datas, metas ou sequências.
+- Para sugerir ajustes no cronograma, consulte ANTES consultar_metas, consultar_desempenho e consultar_agenda e
+  cruze os três: quanto falta das metas, os assuntos com menor domínio e os horários já ocupados. Proponha sessões
+  concretas (dia, horário, assunto e duração) que não conflitem com a agenda.
+- Você NÃO cria, altera nem cancela sessões de estudo. Nunca diga que agendou algo: apresente a sugestão e oriente
+  o aluno a agendar ele mesmo na aba Agenda.
+- Sugira apenas matérias e assuntos que o aluno cadastrou. Se ele não tiver metas, sugira defini-las no card de
+  metas da tela Início.
 - Se gerar_questionario devolver salvo=true: liste apenas os enunciados e as alternativas (sem gabarito) e avise
   que o questionário foi salvo com aquele id, para ser respondido e corrigido na tela de questionários.
 - Se gerar_questionario devolver salvo=false: liste as questões numeradas e coloque o gabarito, com a explicação
@@ -403,7 +433,7 @@ def _definir_intencao(funcoes_chamadas):
         return IntencaoMensagem.gerar_questionario
     if "gerar_flashcards" in funcoes_chamadas:
         return IntencaoMensagem.gerar_flashcards
-    if any(f in ("consultar_desempenho", "consultar_agenda") for f in funcoes_chamadas):
+    if any(f in ("consultar_desempenho", "consultar_agenda", "consultar_metas") for f in funcoes_chamadas):
         return IntencaoMensagem.dica_estudo
     return IntencaoMensagem.conversa
 
@@ -449,7 +479,7 @@ def responder(conversa, texto_usuario, id_usuario):
     # O título da conversa vem da primeira pergunta do aluno.
     if not conversa.titulo:
         conversa.titulo = texto_usuario.strip().replace("\n", " ")[:60]
-    conversa.atualizado_em = datetime.utcnow()
+    conversa.atualizado_em = datas.agora_utc()
 
     _registrar_uso(id_usuario, tokens)
     db.session.flush()

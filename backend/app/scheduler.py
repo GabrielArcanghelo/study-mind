@@ -46,6 +46,8 @@ def iniciar_agendador(app):
     _agendador = BackgroundScheduler()
     _agendador.add_job(_executar(app, svc.job_lembretes_sessao), "interval", minutes=1, id="lembretes")
     _agendador.add_job(_executar(app, svc.job_sessoes_atrasadas_e_perdidas), "interval", minutes=1, id="atrasadas")
-    _agendador.add_job(_executar(app, svc.job_sequencia_em_risco), "interval", minutes=15, id="sequencia")
+    # Sequência e meta diária num job só, para a ordem entre os dois ser garantida.
+    _agendador.add_job(_executar(app, svc.job_avisos_da_noite), "interval", minutes=15, id="noite")
+    _agendador.add_job(_executar(app, svc.job_meta_semanal), "interval", minutes=15, id="meta_semanal")
     _agendador.start()
     print("[AGENDADOR] iniciado", flush=True)

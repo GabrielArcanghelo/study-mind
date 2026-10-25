@@ -8,6 +8,7 @@ Guardamos só a meta atual: mudar a meta no meio da semana recalcula o percentua
 com o valor novo.
 """
 
+import math
 from datetime import timedelta
 
 from ..extensions import db
@@ -58,8 +59,9 @@ def _progresso(meta_minutos, segundos):
     }
 
 
-def obter_progresso_metas(id_usuario):
-    hoje = datas.hoje_aluno()
+def obter_progresso_metas(id_usuario, hoje=None):
+    """`hoje` permite ao job de notificações usar o mesmo dia da sua única leitura do relógio."""
+    hoje = hoje or datas.hoje_aluno()
     segunda = hoje - timedelta(days=hoje.weekday())
     inicio_hoje = datas.inicio_do_dia_utc(hoje)
     inicio_semana = datas.inicio_do_dia_utc(segunda)
@@ -84,4 +86,31 @@ def obter_progresso_metas(id_usuario):
         "diaria": _progresso(meta.meta_diaria_minutos if meta else None, segundos_hoje),
         "semanal": _progresso(meta.meta_semanal_minutos if meta else None, segundos_semana),
         "inicio_semana": segunda.isoformat(),   # data do aluno, como ultimo_dia_estudado
+    }
+
+
+def _faltam(periodo):
+    if periodo["meta_minutos"] is None:
+        return None
+    return max(0, periodo["meta_minutos"] - periodo["minutos_estudados"])
+
+
+def detalhar_progresso(progresso, hoje):
+    """
+    Acrescenta ao progresso quanto falta e o ritmo para fechar a semana.
+    Regra única de "quanto falta", usada pelo chat com IA e pelas notificações.
+    """
+    dias_restantes = 7 - hoje.weekday()   # contando hoje; domingo = 1
+    faltam_semana = _faltam(progresso["semanal"])
+    return {
+        **progresso,
+        "diaria": {**progresso["diaria"], "faltam_minutos": _faltam(progresso["diaria"])},
+        "semanal": {
+            **progresso["semanal"],
+            "faltam_minutos": faltam_semana,
+            "dias_restantes_semana": dias_restantes,
+            "minutos_por_dia_para_cumprir": (
+                math.ceil(faltam_semana / dias_restantes) if faltam_semana is not None else None
+            ),
+        },
     }

@@ -50,11 +50,39 @@ def sequencia_em_risco(dias):
     ])
 
 
-def sequencia_ultima_chance(dias):
-    """Perto da meia-noite (cobrança máxima)."""
+def sequencia_e_meta(dias, faltam):
+    """Noite, sequência em risco E meta diária pendente: um aviso só, com as duas coisas."""
     return _sortear([
+        ("Sequência e meta em jogo! 🔥🎯", f"{dias} dias seguidos e faltam {faltam} min pra meta de hoje. Uma sessão resolve as duas!"),
+        ("Hoje ainda dá tempo ⏳", f"Sua sequência de {dias} dias está em risco e a meta pede mais {faltam} min. Bora fechar o dia?"),
+    ])
+
+
+def sequencia_ultima_chance(dias, faltam_meta=None):
+    """Perto da meia-noite (cobrança máxima). Cita a meta diária se ela ainda estiver pendente."""
+    titulo, corpo = _sortear([
         ("ÚLTIMA CHANCE! 🚨", f"Sua sequência de {dias} dias acaba à meia-noite. Estude agora!"),
         ("Sério, é agora ou nunca 😱", f"Faltam poucas horas e seus {dias} dias de sequência estão por um fio!"),
+    ])
+    if faltam_meta:
+        corpo += f" E a meta de hoje ainda pede {faltam_meta} min."
+    return titulo, corpo
+
+
+def meta_diaria_pendente(faltam):
+    """Noite, meta diária definida e ainda não cumprida (pressão leve)."""
+    return _sortear([
+        ("Sua meta de hoje tá te olhando 🎯", f"Faltam só {faltam} min pra bater a meta. Dá pra fechar antes de dormir!"),
+        ("Quase lá! 💪", f"Mais {faltam} min de estudo e a meta de hoje está cumprida. Vai deixar escapar?"),
+        ("A meta não se cumpre sozinha 😅", f"Ainda faltam {faltam} min pra meta de hoje. Uma sessão curta resolve!"),
+    ])
+
+
+def meta_semanal_longe(estudados, meta, faltam, por_dia):
+    """Fim de semana, meta semanal bem abaixo da metade (pressão leve)."""
+    return _sortear([
+        ("Fim de semana decisivo 📆", f"Você fez {estudados} de {meta} min na semana. Faltam {faltam}: uns {por_dia} min por dia e você fecha!"),
+        ("Bora recuperar a semana? 🚀", f"Sua meta semanal está em {estudados} de {meta} min. Com {por_dia} min por dia até domingo, ainda dá!"),
     ])
 
 
