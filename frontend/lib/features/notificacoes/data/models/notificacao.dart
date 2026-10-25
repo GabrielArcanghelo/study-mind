@@ -7,6 +7,8 @@ enum TipoNotificacao {
   atrasada,
   perdida,
   sequenciaEmRisco,
+  metaDiaria,
+  metaSemanal,
   teste,
   desconhecido;
 
@@ -15,6 +17,8 @@ enum TipoNotificacao {
     'atrasada' => TipoNotificacao.atrasada,
     'perdida' => TipoNotificacao.perdida,
     'sequencia_em_risco' => TipoNotificacao.sequenciaEmRisco,
+    'meta_diaria' => TipoNotificacao.metaDiaria,
+    'meta_semanal' => TipoNotificacao.metaSemanal,
     'teste' => TipoNotificacao.teste,
     _ => TipoNotificacao.desconhecido,
   };
@@ -69,4 +73,8 @@ class Notificacao {
 
   /// Horário para exibir: a geração, ou o envio se for tudo o que existe.
   DateTime? get momento => agendadoPara ?? enviadoEm;
+
+  /// Avisos de meta diária ou semanal: levam ao card de metas do Início.
+  bool get ehDeMeta =>
+      tipo == TipoNotificacao.metaDiaria || tipo == TipoNotificacao.metaSemanal;
 }

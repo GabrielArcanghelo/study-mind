@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:study_mind/core/api/api_client.dart';
+import 'package:study_mind/core/theme/app_icones.dart';
+import 'package:study_mind/shared/widgets/icone_em_quadrado.dart';
 import 'package:study_mind/features/notificacoes/data/models/notificacao.dart';
 import 'package:study_mind/features/notificacoes/data/notificacoes_repository.dart';
 import 'package:study_mind/features/notificacoes/presentation/screens/notificacoes_screen.dart';
@@ -127,6 +129,22 @@ void main() {
       expect(marcacoes.single.data, {'ids': [2]});
     });
 
+    testWidgets('aviso de meta é tocável; sem sessão e sem meta, não',
+        (tester) async {
+      final lista = [
+        {..._json(2), 'tipo': 'meta_diaria', 'titulo': 'Meta'},
+        {..._json(1), 'titulo': 'Perdida sem sessão'},
+      ];
+      await tester.pumpWidget(_app(const NotificacoesScreen(), lista, _servidor(lista)));
+      await tester.pumpAndSettle();
+
+      ListTile cartao(String titulo) => tester.widget<ListTile>(
+            find.ancestor(of: find.text(titulo), matching: find.byType(ListTile)),
+          );
+      expect(cartao('Meta').onTap, isNotNull);
+      expect(cartao('Perdida sem sessão').onTap, isNull);
+    });
+
     testWidgets('erro mostra a mensagem e "Tentar novamente"', (tester) async {
       final adaptador = AdaptadorFalso(
         (_) async => const RespostaFalsa(500, {'erro': 'Erro interno.'}),
@@ -136,6 +154,16 @@ void main() {
 
       expect(find.text('Erro interno.'), findsOneWidget);
       expect(find.text('Tentar novamente'), findsOneWidget);
+    });
+  });
+
+  group('visualDaNotificacao', () {
+    test('avisos de meta usam o alvo verde, como o diálogo de metas', () {
+      for (final tipo in [TipoNotificacao.metaDiaria, TipoNotificacao.metaSemanal]) {
+        final visual = visualDaNotificacao(tipo);
+        expect(visual.icone, AppIcones.metas);
+        expect(visual.tom, TomFuncao.sucesso);
+      }
     });
   });
 

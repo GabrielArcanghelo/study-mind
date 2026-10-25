@@ -13,6 +13,7 @@ import '../../providers/chat_provider.dart';
 import '../widgets/aviso_limite_diario.dart';
 import '../widgets/bolha_mensagem.dart';
 import '../widgets/campo_mensagem.dart';
+import '../widgets/chips_sugestao.dart';
 import '../widgets/dialogo_nova_conversa.dart';
 import '../widgets/erro_envio.dart';
 import '../widgets/indicador_digitando.dart';
@@ -83,6 +84,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           chat: chat,
           campo: _campo,
           aoEnviar: () => _enviar(_campo.text),
+          aoSugerir: _enviar,
           aoTentarNovamente: () {
             final texto = chat.ultimoTexto;
             if (texto != null) _enviar(texto);
@@ -98,12 +100,14 @@ class _Conversa extends ConsumerWidget {
     required this.chat,
     required this.campo,
     required this.aoEnviar,
+    required this.aoSugerir,
     required this.aoTentarNovamente,
   });
 
   final EstadoChat chat;
   final TextEditingController campo;
   final VoidCallback aoEnviar;
+  final ValueChanged<String> aoSugerir;
   final VoidCallback aoTentarNovamente;
 
   @override
@@ -130,6 +134,11 @@ class _Conversa extends ConsumerWidget {
             ),
             if (bloqueado && chat.avisoLimite != null)
               AvisoLimiteDiario(mensagem: chat.avisoLimite!),
+            ChipsSugestao(
+              controller: campo,
+              habilitado: !chat.enviando && !bloqueado,
+              aoEscolher: aoSugerir,
+            ),
             CampoMensagem(
               controller: campo,
               habilitado: !chat.enviando && !bloqueado,

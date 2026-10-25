@@ -51,6 +51,15 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
     ref.read(marcarLidasControllerProvider.notifier).marcarExibidas(naoLidas);
   }
 
+  /// Para onde a notificação leva: a sessão ligada a ela ou, nos avisos de
+  /// meta, o Início (onde fica o card de metas). `null` = não leva a nada.
+  VoidCallback? _destino(BuildContext context, Notificacao notificacao) {
+    final idSessao = notificacao.idSessaoEstudo;
+    if (idSessao != null) return () => context.go(Rotas.sessao(idSessao));
+    if (notificacao.ehDeMeta) return () => context.go(Rotas.inicio);
+    return null;
+  }
+
   Future<void> _atualizar() async {
     ref.invalidate(listaNotificacoesProvider);
     try {
@@ -103,7 +112,7 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
                 titulo: 'Nenhuma notificação ainda',
                 mensagem:
                     'Lembretes de sessões e avisos da sua sequência '
-                    'de estudos aparecem aqui.',
+                    'e das suas metas aparecem aqui.',
               ),
             );
           }
@@ -114,11 +123,7 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
                 CartaoNotificacao(
                   notificacao: notificacao,
                   nova: _novas.contains(notificacao.id),
-                  aoTocar: notificacao.idSessaoEstudo == null
-                      ? null
-                      : () => context.go(
-                          Rotas.sessao(notificacao.idSessaoEstudo!),
-                        ),
+                  aoTocar: _destino(context, notificacao),
                 ),
                 const SizedBox(height: 10),
               ],

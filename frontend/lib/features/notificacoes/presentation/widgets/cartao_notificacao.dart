@@ -10,7 +10,8 @@ import '../../../../shared/widgets/icone_em_quadrado.dart';
 import '../../data/models/notificacao.dart';
 
 /// Ícone e família de cor de cada tipo: lembrete = azul, atrasada =
-/// laranja, perdida = coral, sequência = chama.
+/// laranja, perdida = coral, sequência = chama, metas = verde (alvo, como
+/// no diálogo de metas).
 ({IconData icone, TomFuncao tom}) visualDaNotificacao(TipoNotificacao tipo) =>
     switch (tipo) {
       TipoNotificacao.lembrete => (
@@ -28,6 +29,10 @@ import '../../data/models/notificacao.dart';
       TipoNotificacao.sequenciaEmRisco => (
         icone: AppIcones.sequencia,
         tom: TomFuncao.chama,
+      ),
+      TipoNotificacao.metaDiaria || TipoNotificacao.metaSemanal => (
+        icone: AppIcones.metas,
+        tom: TomFuncao.sucesso,
       ),
       TipoNotificacao.teste || TipoNotificacao.desconhecido => (
         icone: AppIcones.notificacoes,

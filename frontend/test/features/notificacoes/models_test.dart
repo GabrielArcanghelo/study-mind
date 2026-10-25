@@ -69,6 +69,25 @@ void main() {
         TipoNotificacao.sequenciaEmRisco,
       );
       expect(TipoNotificacao.daApi('teste'), TipoNotificacao.teste);
+      expect(TipoNotificacao.daApi('meta_diaria'), TipoNotificacao.metaDiaria);
+      expect(
+        TipoNotificacao.daApi('meta_semanal'),
+        TipoNotificacao.metaSemanal,
+      );
+    });
+
+    test('avisos de meta são reconhecidos (levam ao card de metas)', () {
+      Notificacao doTipo(String tipo) => Notificacao.fromJson({
+        'id': 1,
+        'tipo': tipo,
+        'titulo': 'Sua meta de hoje tá te olhando 🎯',
+        'corpo': 'Faltam só 40 min pra bater a meta.',
+        'status': 'enviada',
+      });
+
+      expect(doTipo('meta_diaria').ehDeMeta, isTrue);
+      expect(doTipo('meta_semanal').ehDeMeta, isTrue);
+      expect(doTipo('sequencia_em_risco').ehDeMeta, isFalse);
     });
 
     test('tipo novo ou nulo não quebra a lista', () {
