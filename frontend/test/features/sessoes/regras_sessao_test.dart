@@ -75,18 +75,23 @@ void main() {
     });
 
     test('sessão não iniciada mostra a duração inteira', () {
-      expect(tempoRestante(sessao(), brasilia(14, 30)), const Duration(hours: 1));
+      expect(
+        tempoRestante(sessao(), brasilia(14, 30)),
+        const Duration(hours: 1),
+      );
     });
   });
 
   test('tempoEstudado', () {
     expect(tempoEstudado(sessao()), isNull);
     expect(
-      tempoEstudado(sessao(
-        status: StatusSessao.concluida,
-        iniciadaEm: brasilia(14, 10),
-        concluidaEm: brasilia(14, 55),
-      )),
+      tempoEstudado(
+        sessao(
+          status: StatusSessao.concluida,
+          iniciadaEm: brasilia(14, 10),
+          concluidaEm: brasilia(14, 55),
+        ),
+      ),
       const Duration(minutes: 45),
     );
   });
@@ -161,7 +166,11 @@ void main() {
         isTrue,
       );
       expect(
-        podeCancelar(emAndamento, brasilia(14, 10), emAndamentoPermitido: false),
+        podeCancelar(
+          emAndamento,
+          brasilia(14, 10),
+          emAndamentoPermitido: false,
+        ),
         isFalse,
       );
     });
@@ -171,11 +180,19 @@ void main() {
     test('sessão às 23h30 de Brasília fica no dia do aluno, não no UTC', () {
       final noite = sessao(
         id: 1,
-        inicio: Datas.instanteDoAluno(const DataCalendario(2026, 10, 13), 23, 30),
+        inicio: Datas.instanteDoAluno(
+          const DataCalendario(2026, 10, 13),
+          23,
+          30,
+        ),
       );
       final madrugada = sessao(
         id: 2,
-        inicio: Datas.instanteDoAluno(const DataCalendario(2026, 10, 14), 0, 30),
+        inicio: Datas.instanteDoAluno(
+          const DataCalendario(2026, 10, 14),
+          0,
+          30,
+        ),
       );
 
       final grupos = agruparPorDia([madrugada, noite]);
@@ -195,28 +212,35 @@ void main() {
         iniciadaEm: brasilia(14),
       );
       final atrasada = sessao(id: 2, inicio: brasilia(14, 15));
-      final amanha = sessao(id: 3, inicio: brasilia(14).add(const Duration(days: 1)));
-      final vencida = sessao(id: 4, inicio: brasilia(9));
-      final concluida = sessao(id: 5, status: StatusSessao.concluida, inicio: brasilia(10));
-
-      final agenda = organizarAgenda(
-        [emAndamento, atrasada, amanha, vencida, concluida],
-        agora,
+      final amanha = sessao(
+        id: 3,
+        inicio: brasilia(14).add(const Duration(days: 1)),
       );
+      final vencida = sessao(id: 4, inicio: brasilia(9));
+      final concluida = sessao(
+        id: 5,
+        status: StatusSessao.concluida,
+        inicio: brasilia(10),
+      );
+
+      final agenda = organizarAgenda([
+        emAndamento,
+        atrasada,
+        amanha,
+        vencida,
+        concluida,
+      ], agora);
 
       expect(agenda.emAndamento.map((s) => s.id), [1]);
       expect(agenda.proximas.values.expand((s) => s).map((s) => s.id), [2, 3]);
     });
 
     test('vencida e concluída não aparecem na aba Próximas', () {
-      final agenda = organizarAgenda(
-        [
-          sessao(id: 4, inicio: brasilia(9)),
-          sessao(id: 5, status: StatusSessao.concluida, inicio: brasilia(10)),
-          sessao(id: 6, status: StatusSessao.cancelada, inicio: brasilia(11)),
-        ],
-        brasilia(14, 30),
-      );
+      final agenda = organizarAgenda([
+        sessao(id: 4, inicio: brasilia(9)),
+        sessao(id: 5, status: StatusSessao.concluida, inicio: brasilia(10)),
+        sessao(id: 6, status: StatusSessao.cancelada, inicio: brasilia(11)),
+      ], brasilia(14, 30));
 
       expect(agenda.emAndamento, isEmpty);
       expect(agenda.proximas, isEmpty);
@@ -235,20 +259,22 @@ void main() {
   });
 
   group('histórico: dataNoHistorico e agruparHistorico', () {
-    test('concluída vale pelo dia da conclusão (23h30–00h30 é do dia seguinte)',
-        () {
-      final atravessaMeiaNoite = sessao(
-        status: StatusSessao.concluida,
-        inicio: brasilia(23, 30),
-        iniciadaEm: brasilia(23, 30),
-        concluidaEm: brasilia(24, 30),
-      );
+    test(
+      'concluída vale pelo dia da conclusão (23h30–00h30 é do dia seguinte)',
+      () {
+        final atravessaMeiaNoite = sessao(
+          status: StatusSessao.concluida,
+          inicio: brasilia(23, 30),
+          iniciadaEm: brasilia(23, 30),
+          concluidaEm: brasilia(24, 30),
+        );
 
-      expect(
-        dataNoHistorico(atravessaMeiaNoite),
-        const DataCalendario(2026, 10, 14),
-      );
-    });
+        expect(
+          dataNoHistorico(atravessaMeiaNoite),
+          const DataCalendario(2026, 10, 14),
+        );
+      },
+    );
 
     test('cancelada e perdida valem pelo horário marcado', () {
       final cancelada = sessao(
@@ -262,10 +288,16 @@ void main() {
     });
 
     test('agrupa por dia mantendo a ordem do servidor', () {
-      final hoje2 =
-          sessao(id: 1, status: StatusSessao.cancelada, inicio: brasilia(18));
-      final hoje1 =
-          sessao(id: 2, status: StatusSessao.perdida, inicio: brasilia(9));
+      final hoje2 = sessao(
+        id: 1,
+        status: StatusSessao.cancelada,
+        inicio: brasilia(18),
+      );
+      final hoje1 = sessao(
+        id: 2,
+        status: StatusSessao.perdida,
+        inicio: brasilia(9),
+      );
       final ontem = sessao(
         id: 3,
         status: StatusSessao.cancelada,
@@ -364,7 +396,10 @@ void main() {
     });
 
     test('situacaoDe: em andamento até o teto, depois limite atingido', () {
-      expect(situacaoDe(imediata, brasilia(17, 59)), SituacaoSessao.emAndamento);
+      expect(
+        situacaoDe(imediata, brasilia(17, 59)),
+        SituacaoSessao.emAndamento,
+      );
       expect(situacaoDe(imediata, brasilia(18)), SituacaoSessao.limiteAtingido);
       expect(tetoAtingido(imediata, brasilia(18)), isTrue);
     });

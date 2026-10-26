@@ -49,7 +49,8 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final c = context.coresSM;
-    final podeVoltar = mostrarVoltar && (aoVoltar != null || Navigator.of(context).canPop());
+    final podeVoltar =
+        mostrarVoltar && (aoVoltar != null || Navigator.of(context).canPop());
     final sobrelinha = this.sobrelinha;
     final titulo = this.titulo;
 
@@ -65,7 +66,8 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
                 child: BotaoIcone(
                   icone: iconeVoltar ?? AppIcones.voltar,
                   dica: 'Voltar',
-                  aoPressionar: aoVoltar ?? () => Navigator.of(context).maybePop(),
+                  aoPressionar:
+                      aoVoltar ?? () => Navigator.of(context).maybePop(),
                 ),
               ),
             )
@@ -102,10 +104,7 @@ class CabecalhoTela extends StatelessWidget implements PreferredSizeWidget {
                   ),
               ],
             ),
-      actions: [
-        ...acoes,
-        const SizedBox(width: 14),
-      ],
+      actions: [...acoes, const SizedBox(width: 14)],
       bottom: inferior,
     );
   }

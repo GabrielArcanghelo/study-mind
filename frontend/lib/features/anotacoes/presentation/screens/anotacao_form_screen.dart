@@ -30,8 +30,7 @@ class AnotacaoFormScreen extends ConsumerStatefulWidget {
   final int? anotacaoId;
 
   @override
-  ConsumerState<AnotacaoFormScreen> createState() =>
-      _AnotacaoFormScreenState();
+  ConsumerState<AnotacaoFormScreen> createState() => _AnotacaoFormScreenState();
 }
 
 class _AnotacaoFormScreenState extends ConsumerState<AnotacaoFormScreen> {

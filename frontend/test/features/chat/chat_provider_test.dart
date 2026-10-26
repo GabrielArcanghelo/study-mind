@@ -13,23 +13,26 @@ import '../../helpers/fakes.dart';
 final _agora = DateTime.utc(2026, 10, 14, 15);
 final _fimDoDia = DateTime.utc(2026, 10, 15, 3);
 
-Map<String, dynamic> _msg(int id, String papel, String conteudo,
-        {int? questionario}) =>
-    {
-      'id': id,
-      'papel': papel,
-      'conteudo': conteudo,
-      'intencao': 'conversa',
-      'id_questionario_gerado': questionario,
-      'criado_em': '2026-10-14T14:00:00Z',
-    };
+Map<String, dynamic> _msg(
+  int id,
+  String papel,
+  String conteudo, {
+  int? questionario,
+}) => {
+  'id': id,
+  'papel': papel,
+  'conteudo': conteudo,
+  'intencao': 'conversa',
+  'id_questionario_gerado': questionario,
+  'criado_em': '2026-10-14T14:00:00Z',
+};
 
 Map<String, dynamic> _conversa(int id, {int? assunto}) => {
-      'id': id,
-      'titulo': 'Teste',
-      'id_assunto': assunto,
-      'atualizado_em': '2026-10-14T14:00:00Z',
-    };
+  'id': id,
+  'titulo': 'Teste',
+  'id_assunto': assunto,
+  'atualizado_em': '2026-10-14T14:00:00Z',
+};
 
 /// "Servidor" do chat. [aoEnviar] decide a resposta do POST de mensagens.
 class _Servidor {
@@ -41,8 +44,11 @@ class _Servidor {
 
   final List<Map<String, dynamic>> conversas;
   final List<Map<String, dynamic>> historico;
-  final Future<RespostaFalsa> Function(RequestOptions opcoes, _Servidor servidor)
-      aoEnviar;
+  final Future<RespostaFalsa> Function(
+    RequestOptions opcoes,
+    _Servidor servidor,
+  )
+  aoEnviar;
 
   Future<RespostaFalsa> responder(RequestOptions opcoes) async {
     final caminho = opcoes.path;
@@ -58,14 +64,18 @@ class _Servidor {
   }
 }
 
-RespostaFalsa _ok(int id, String texto,
-        {int flashcards = 0, int? questionario, int usadas = 1}) =>
-    RespostaFalsa(201, {
-      'mensagem': _msg(id, 'assistente', texto, questionario: questionario),
-      'id_questionario': questionario,
-      'flashcards_criados': flashcards,
-      'uso': {'mensagens_hoje': usadas, 'limite_diario': 30},
-    });
+RespostaFalsa _ok(
+  int id,
+  String texto, {
+  int flashcards = 0,
+  int? questionario,
+  int usadas = 1,
+}) => RespostaFalsa(201, {
+  'mensagem': _msg(id, 'assistente', texto, questionario: questionario),
+  'id_questionario': questionario,
+  'flashcards_criados': flashcards,
+  'uso': {'mensagens_hoje': usadas, 'limite_diario': 30},
+});
 
 ({ProviderContainer container, AdaptadorFalso adaptador}) _montar(
   _Servidor servidor,
@@ -103,8 +113,10 @@ void main() {
 
     expect(estado.conversa?.id, 7);
     expect(estado.mensagens.map((m) => m.conteudo), ['Oi', 'Olá!']);
-    expect(adaptador.requisicoes.map((r) => r.path),
-        ['/chat/conversas', '/chat/conversas/7']);
+    expect(adaptador.requisicoes.map((r) => r.path), [
+      '/chat/conversas',
+      '/chat/conversas/7',
+    ]);
   });
 
   test('sem conversas, não cria nada até o primeiro envio', () async {
@@ -136,14 +148,17 @@ void main() {
     final (:container, adaptador: _) = _montar(servidor);
     await _abrir(container);
 
-    final enviou =
-        await container.read(chatProvider.notifier).enviar('  Gere questões  ');
+    final enviou = await container
+        .read(chatProvider.notifier)
+        .enviar('  Gere questões  ');
 
     final estado = _estado(container);
     expect(enviou, isTrue);
     expect(estado.enviando, isFalse);
-    expect(estado.mensagens.map((m) => m.conteudo),
-        ['Gere questões', 'Questionário salvo']);
+    expect(estado.mensagens.map((m) => m.conteudo), [
+      'Gere questões',
+      'Questionário salvo',
+    ]);
     expect(estado.mensagens.last.idQuestionarioGerado, 33);
     expect(estado.flashcardsPorMensagem, {20: 5});
     // A pergunta do aluno tem id local negativo (o POST não a devolve).
@@ -151,7 +166,8 @@ void main() {
   });
 
   test('429 bloqueia o envio até o fim do dia do aluno', () async {
-    const aviso = 'Você atingiu o limite de 30 mensagens por dia. Volte amanhã!';
+    const aviso =
+        'Você atingiu o limite de 30 mensagens por dia. Volte amanhã!';
     final servidor = _Servidor(
       conversas: [_conversa(7)],
       aoEnviar: (_, _) async => const RespostaFalsa(429, {'erro': aviso}),
@@ -172,7 +188,10 @@ void main() {
 
     // Bloqueado: um novo envio nem chega à rede.
     final chamadas = adaptador.requisicoes.length;
-    expect(await container.read(chatProvider.notifier).enviar('De novo'), isFalse);
+    expect(
+      await container.read(chatProvider.notifier).enviar('De novo'),
+      isFalse,
+    );
     expect(adaptador.requisicoes.length, chamadas);
   });
 
@@ -211,8 +230,10 @@ void main() {
 
     var estado = _estado(container);
     expect((estado.erroEnvio as ApiException).falhaDaIa, isTrue);
-    expect(ApiException.mensagemParaIa(estado.erroEnvio!),
-        ApiException.mensagemFalhaIa);
+    expect(
+      ApiException.mensagemParaIa(estado.erroEnvio!),
+      ApiException.mensagemFalhaIa,
+    );
     expect(estado.ultimoTexto, 'Oi');
     expect(estado.enviando, isFalse);
     expect(estado.limiteAtingido(_agora), isFalse);
@@ -293,8 +314,9 @@ void main() {
     final (:container, :adaptador) = _montar(servidor);
     await _abrir(container);
 
-    final erro =
-        await container.read(chatProvider.notifier).novaConversa(idAssunto: 4);
+    final erro = await container
+        .read(chatProvider.notifier)
+        .novaConversa(idAssunto: 4);
 
     expect(erro, isNull);
     final estado = _estado(container);

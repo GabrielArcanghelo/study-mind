@@ -19,10 +19,8 @@ class EtiquetaStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final estilo = Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: cores.texto,
-      fontWeight: FontWeight.w700,
-    );
+    final estilo = Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: cores.texto, fontWeight: FontWeight.w700);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cores.fundo,

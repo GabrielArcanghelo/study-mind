@@ -243,9 +243,7 @@ abstract final class AppTema {
           color: sm.primariaTextoSuave,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         side: WidgetStateBorderSide.resolveWith(
           (estados) => BorderSide(
             color: estados.contains(WidgetState.selected)

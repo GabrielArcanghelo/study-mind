@@ -244,10 +244,7 @@ class _BotaoPasso extends StatelessWidget {
           onTap: aoTocar,
           child: SizedBox.square(
             dimension: 52,
-            child: Icon(
-              icone,
-              color: aoTocar == null ? c.bordaCampo : c.tinta,
-            ),
+            child: Icon(icone, color: aoTocar == null ? c.bordaCampo : c.tinta),
           ),
         ),
       ),

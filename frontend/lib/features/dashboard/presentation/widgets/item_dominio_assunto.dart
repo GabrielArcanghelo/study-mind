@@ -86,14 +86,21 @@ class ItemDominioAssunto extends StatelessWidget {
             if (_dominioCaindo) ...[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: c.chamaSuave,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    Icon(AppIcones.dominioCaindo, size: 18, color: c.chamaTexto),
+                    Icon(
+                      AppIcones.dominioCaindo,
+                      size: 18,
+                      color: c.chamaTexto,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

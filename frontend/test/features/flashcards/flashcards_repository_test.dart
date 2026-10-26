@@ -21,14 +21,16 @@ import '../../helpers/fakes.dart';
 
 void main() {
   test('gerar envia a quantidade e espera 120 s (rota de IA)', () async {
-    final cenario = _montar((_) async => const RespostaFalsa(201, [
-          {
-            'id': 1,
-            'pergunta': 'P?',
-            'resposta': 'R',
-            'proxima_revisao': '2026-10-13',
-          },
-        ]));
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(201, [
+        {
+          'id': 1,
+          'pergunta': 'P?',
+          'resposta': 'R',
+          'proxima_revisao': '2026-10-13',
+        },
+      ]),
+    );
 
     final criados = await cenario.repositorio.gerar(
       materiaId: 2,
@@ -56,21 +58,27 @@ void main() {
   });
 
   test('gerar com 502 vira ApiException com falhaDaIa', () async {
-    final cenario = _montar((_) async => const RespostaFalsa(502, {
-          'erro': 'Não foi possível gerar os flashcards: detalhe técnico',
-        }));
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(502, {
+        'erro': 'Não foi possível gerar os flashcards: detalhe técnico',
+      }),
+    );
 
     await expectLater(
       cenario.repositorio.gerar(materiaId: 2, assuntoId: 5, quantidade: 3),
-      throwsA(isA<ApiException>().having((e) => e.falhaDaIa, 'falhaDaIa', true)),
+      throwsA(
+        isA<ApiException>().having((e) => e.falhaDaIa, 'falhaDaIa', true),
+      ),
     );
   });
 
   test('filaRevisao lê id_assunto de cada card', () async {
-    final cenario = _montar((_) async => const RespostaFalsa(200, [
-          {'id': 1, 'pergunta': 'P', 'resposta': 'R', 'id_assunto': 5},
-          {'id': 2, 'pergunta': 'P', 'resposta': 'R', 'id_assunto': 8},
-        ]));
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(200, [
+        {'id': 1, 'pergunta': 'P', 'resposta': 'R', 'id_assunto': 5},
+        {'id': 2, 'pergunta': 'P', 'resposta': 'R', 'id_assunto': 8},
+      ]),
+    );
 
     final fila = await cenario.repositorio.filaRevisao();
 
@@ -79,20 +87,25 @@ void main() {
   });
 
   test('revisar envia qualidade SM-2 e tempo de resposta', () async {
-    final cenario = _montar((_) async => const RespostaFalsa(200, {
-          'id': 12,
-          'repeticoes': 1,
-          'intervalo_dias': 1,
-          'fator_facilidade': 2.6,
-          'proxima_revisao': '2026-10-14',
-        }));
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(200, {
+        'id': 12,
+        'repeticoes': 1,
+        'intervalo_dias': 1,
+        'fator_facilidade': 2.6,
+        'proxima_revisao': '2026-10-14',
+      }),
+    );
 
     await cenario.repositorio.revisar(
       id: 12,
       qualidade: QualidadeRevisao.facil,
       tempoRespostaSegundos: 8,
     );
-    await cenario.repositorio.revisar(id: 12, qualidade: QualidadeRevisao.naoLembrei);
+    await cenario.repositorio.revisar(
+      id: 12,
+      qualidade: QualidadeRevisao.naoLembrei,
+    );
 
     final [comTempo, semTempo] = cenario.adaptador.requisicoes;
     expect(comTempo.path, '/flashcards/12/revisar');

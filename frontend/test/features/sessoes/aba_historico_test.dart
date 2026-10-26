@@ -16,23 +16,19 @@ Map<String, dynamic> _pagina(
   int? total,
   int tempo = 5400,
   int offset = 0,
-}) =>
-    {
-      'itens': itens,
-      'total': total ?? itens.length,
-      'tempo_total_segundos': tempo,
-      'limite': 20,
-      'offset': offset,
-    };
+}) => {
+  'itens': itens,
+  'total': total ?? itens.length,
+  'tempo_total_segundos': tempo,
+  'limite': 20,
+  'offset': offset,
+};
 
 Map<String, dynamic> _concluida(int id) => {
-      ...jsonSessao(
-        status: 'concluida',
-        concluidaEm: '2026-10-13T18:00:00Z',
-      ),
-      'id': id,
-      'titulo': 'Sessão $id',
-    };
+  ...jsonSessao(status: 'concluida', concluidaEm: '2026-10-13T18:00:00Z'),
+  'id': id,
+  'titulo': 'Sessão $id',
+};
 
 /// Aba Histórico dentro de um GoRouter que lê o filtro da URL, como no app.
 /// Devolve as URLs pedidas ao servidor falso.
@@ -63,7 +59,9 @@ Future<AdaptadorFalso> _montar(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sessoesRepositoryProvider.overrideWithValue(repositorioFalso(adaptador)),
+        sessoesRepositoryProvider.overrideWithValue(
+          repositorioFalso(adaptador),
+        ),
         catalogoAssuntosProvider.overrideWith((ref) async => catalogoDeTeste),
       ],
       child: MaterialApp.router(routerConfig: router),
@@ -111,8 +109,9 @@ void main() {
     expect(consulta['ate'], endsWith('Z'));
   });
 
-  testWidgets('vazio com filtros: mensagem e "Limpar filtros" refaz a busca',
-      (tester) async {
+  testWidgets('vazio com filtros: mensagem e "Limpar filtros" refaz a busca', (
+    tester,
+  ) async {
     final adaptador = await _montar(
       tester,
       (_) => RespostaFalsa(200, _pagina([], tempo: 0)),
@@ -128,8 +127,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(adaptador.requisicoes.length, 2);
-    expect(adaptador.requisicoes.last.queryParameters.containsKey('status'),
-        isFalse);
+    expect(
+      adaptador.requisicoes.last.queryParameters.containsKey('status'),
+      isFalse,
+    );
     // Já no padrão, a mensagem muda e não há o que limpar.
     expect(find.text('Limpar filtros'), findsNothing);
     expect(find.text('Nenhuma sessão nos últimos 30 dias'), findsOneWidget);
@@ -153,8 +154,9 @@ void main() {
     expect(find.text('Carregar mais'), findsNothing);
   });
 
-  testWidgets('erro mostra mensagem e permite tentar novamente',
-      (tester) async {
+  testWidgets('erro mostra mensagem e permite tentar novamente', (
+    tester,
+  ) async {
     var chamadas = 0;
     await _montar(tester, (_) {
       chamadas++;

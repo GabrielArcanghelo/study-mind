@@ -12,18 +12,20 @@ import 'json_sessao.dart';
 
 /// O topo do Início (`BotaoEstudarAgora`) com o contexto vindo do servidor.
 Future<void> _mostrarInicio(WidgetTester tester, Sessao? emAndamento) {
-  return tester.pumpWidget(ProviderScope(
-    overrides: [
-      contextoEstudarAgoraProvider.overrideWith(
-        (ref) async => ContextoEstudarAgora(
-          idAssuntoSugerido: 7,
-          sessaoEmAndamento: emAndamento,
+  return tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        contextoEstudarAgoraProvider.overrideWith(
+          (ref) async => ContextoEstudarAgora(
+            idAssuntoSugerido: 7,
+            sessaoEmAndamento: emAndamento,
+          ),
         ),
-      ),
-      catalogoAssuntosProvider.overrideWith((ref) async => catalogoDeTeste),
-    ],
-    child: const MaterialApp(home: Scaffold(body: BotaoEstudarAgora())),
-  ));
+        catalogoAssuntosProvider.overrideWith((ref) async => catalogoDeTeste),
+      ],
+      child: const MaterialApp(home: Scaffold(body: BotaoEstudarAgora())),
+    ),
+  );
 }
 
 /// Espera o contexto e o catálogo (servidor simulado).
@@ -41,9 +43,13 @@ const _aviso = 'Conclua ou descarte.';
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
-  testWidgets('imediata esquecida há dias: cartão avisa no Início',
-      (tester) async {
-    await _mostrarInicio(tester, _imediata(const Duration(days: 2, minutes: 1)));
+  testWidgets('imediata esquecida há dias: cartão avisa no Início', (
+    tester,
+  ) async {
+    await _mostrarInicio(
+      tester,
+      _imediata(const Duration(days: 2, minutes: 1)),
+    );
     await _esperar(tester);
 
     expect(find.text('Em andamento'), findsOneWidget);
@@ -56,9 +62,13 @@ void main() {
     expect(find.text('Estudar agora'), findsNothing);
   });
 
-  testWidgets('imediata que acabou de passar do teto mostra as horas',
-      (tester) async {
-    await _mostrarInicio(tester, _imediata(const Duration(hours: 5, minutes: 10)));
+  testWidgets('imediata que acabou de passar do teto mostra as horas', (
+    tester,
+  ) async {
+    await _mostrarInicio(
+      tester,
+      _imediata(const Duration(hours: 5, minutes: 10)),
+    );
     await _esperar(tester);
 
     expect(
@@ -67,8 +77,9 @@ void main() {
     );
   });
 
-  testWidgets('imediata dentro do teto: cronômetro progressivo, sem aviso',
-      (tester) async {
+  testWidgets('imediata dentro do teto: cronômetro progressivo, sem aviso', (
+    tester,
+  ) async {
     await _mostrarInicio(tester, _imediata(const Duration(hours: 1)));
     await _esperar(tester);
 
@@ -77,8 +88,7 @@ void main() {
     expect(find.textContaining('1:00:0'), findsOneWidget);
   });
 
-  testWidgets('agendada com tempo esgotado não recebe o aviso',
-      (tester) async {
+  testWidgets('agendada com tempo esgotado não recebe o aviso', (tester) async {
     // Sessão de 1 h (13/10/2026), muito antes de "agora".
     await _mostrarInicio(tester, Sessao.fromJson(jsonSessao()));
     await _esperar(tester);

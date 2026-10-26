@@ -87,9 +87,8 @@ class _BotaoReenviarCodigoState extends ConsumerState<BotaoReenviarCodigo> {
       style: TextButton.styleFrom(
         disabledForegroundColor: context.coresSM.textoSuave,
         padding: const EdgeInsets.symmetric(horizontal: 2),
-        textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        textStyle: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(fontWeight: FontWeight.w600),
       ),
       onPressed: enviando || aguardando ? null : _reenviar,
       child: Text(

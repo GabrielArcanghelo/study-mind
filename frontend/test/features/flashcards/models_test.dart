@@ -34,11 +34,11 @@ void main() {
 
     test('pendenteEm inclui hoje e atrasados, não os futuros', () {
       Flashcard comData(String data) => Flashcard.fromJson({
-            'id': 1,
-            'pergunta': 'P',
-            'resposta': 'R',
-            'proxima_revisao': data,
-          });
+        'id': 1,
+        'pergunta': 'P',
+        'resposta': 'R',
+        'proxima_revisao': data,
+      });
       const hoje = DataCalendario(2026, 10, 13);
 
       expect(comData('2026-10-12').pendenteEm(hoje), isTrue);

@@ -71,41 +71,50 @@ void main() {
     await repositorio.concluir(12);
     await repositorio.cancelar(12);
 
-    expect(
-      adaptador.requisicoes.map((r) => '${r.method} ${r.path}'),
-      [
-        'POST /sessoes/12/iniciar',
-        'POST /sessoes/12/concluir',
-        'POST /sessoes/12/cancelar',
-      ],
-    );
+    expect(adaptador.requisicoes.map((r) => '${r.method} ${r.path}'), [
+      'POST /sessoes/12/iniciar',
+      'POST /sessoes/12/concluir',
+      'POST /sessoes/12/cancelar',
+    ]);
   });
 
   test('409 vira ApiException com a mensagem do back-end', () async {
-    servidor((_) => const RespostaFalsa(409, {
-          'erro': 'Já existe uma sessão em andamento.',
-          'id_sessao_em_andamento': 3,
-        }));
+    servidor(
+      (_) => const RespostaFalsa(409, {
+        'erro': 'Já existe uma sessão em andamento.',
+        'id_sessao_em_andamento': 3,
+      }),
+    );
 
     expect(
       () => repositorio.iniciar(12),
-      throwsA(isA<ApiException>()
-          .having((e) => e.statusCode, 'statusCode', 409)
-          .having((e) => e.mensagem, 'mensagem',
-              'Já existe uma sessão em andamento.')),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 409)
+            .having(
+              (e) => e.mensagem,
+              'mensagem',
+              'Já existe uma sessão em andamento.',
+            ),
+      ),
     );
   });
 
   test('contextoEstudarAgora usa GET /sessoes/estudar-agora', () async {
-    servidor((_) => const RespostaFalsa(200, {
-          'id_assunto_sugerido': 7,
-          'sessao_em_andamento': null,
-        }));
+    servidor(
+      (_) => const RespostaFalsa(200, {
+        'id_assunto_sugerido': 7,
+        'sessao_em_andamento': null,
+      }),
+    );
 
     final contexto = await repositorio.contextoEstudarAgora();
 
     final requisicao = adaptador.requisicoes.single;
-    expect((requisicao.method, requisicao.path), ('GET', '/sessoes/estudar-agora'));
+    expect(
+      (requisicao.method, requisicao.path),
+      ('GET', '/sessoes/estudar-agora'),
+    );
     expect(contexto.idAssuntoSugerido, 7);
     expect(contexto.sessaoEmAndamento, isNull);
   });
@@ -116,20 +125,27 @@ void main() {
     final sessao = await repositorio.estudarAgora(7);
 
     final requisicao = adaptador.requisicoes.single;
-    expect((requisicao.method, requisicao.path), ('POST', '/sessoes/estudar-agora'));
+    expect(
+      (requisicao.method, requisicao.path),
+      ('POST', '/sessoes/estudar-agora'),
+    );
     expect(requisicao.data, {'id_assunto': 7});
     expect(sessao.imediata, isTrue);
   });
 
   test('estudarAgora com sessão em andamento vira ApiException 409', () async {
-    servidor((_) => const RespostaFalsa(409, {
-          'erro': 'Já existe uma sessão em andamento.',
-          'id_sessao_em_andamento': 3,
-        }));
+    servidor(
+      (_) => const RespostaFalsa(409, {
+        'erro': 'Já existe uma sessão em andamento.',
+        'id_sessao_em_andamento': 3,
+      }),
+    );
 
     expect(
       () => repositorio.estudarAgora(7),
-      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 409)),
+      throwsA(
+        isA<ApiException>().having((e) => e.statusCode, 'statusCode', 409),
+      ),
     );
   });
 }

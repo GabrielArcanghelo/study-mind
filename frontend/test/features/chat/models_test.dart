@@ -17,7 +17,10 @@ void main() {
       expect(conversa.titulo, 'Frações');
       expect(conversa.idAssunto, 9);
       expect(conversa.ligadaAAssunto, isTrue);
-      expect(conversa.atualizadoEm, DateTime.utc(2026, 10, 14, 15, 30, 0, 123, 456));
+      expect(
+        conversa.atualizadoEm,
+        DateTime.utc(2026, 10, 14, 15, 30, 0, 123, 456),
+      );
     });
 
     test('título e assunto são opcionais', () {

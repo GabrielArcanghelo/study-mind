@@ -41,8 +41,13 @@ void main() {
 
   test('status: todos os valores do back-end', () {
     expect(
-      ['pendente', 'em_andamento', 'concluida', 'perdida', 'cancelada']
-          .map(StatusSessao.daApi),
+      [
+        'pendente',
+        'em_andamento',
+        'concluida',
+        'perdida',
+        'cancelada',
+      ].map(StatusSessao.daApi),
       StatusSessao.values,
     );
     expect(StatusSessao.emAndamento.paraApi, 'em_andamento');
@@ -58,10 +63,7 @@ void main() {
   test('imediata: lida do JSON e falsa quando o campo não vem', () {
     expect(Sessao.fromJson(jsonSessao(imediata: true)).imediata, isTrue);
     expect(Sessao.fromJson(jsonSessao()).imediata, isFalse);
-    expect(
-      Sessao.fromJson(jsonSessao()..remove('imediata')).imediata,
-      isFalse,
-    );
+    expect(Sessao.fromJson(jsonSessao()..remove('imediata')).imediata, isFalse);
   });
 
   test('toJson da imediata devolve o formato da API', () {

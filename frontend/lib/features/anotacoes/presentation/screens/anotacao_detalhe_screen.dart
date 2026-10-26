@@ -139,7 +139,8 @@ class _Conteudo extends StatelessWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (anotacao.geradaPorIa) const SeloIa(texto: 'Gerada por IA'),
+                  if (anotacao.geradaPorIa)
+                    const SeloIa(texto: 'Gerada por IA'),
                   if (caminho != null)
                     Text(caminho!, style: tema.textTheme.bodySmall),
                 ],

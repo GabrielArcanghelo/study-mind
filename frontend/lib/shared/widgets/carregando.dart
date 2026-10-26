@@ -29,9 +29,8 @@ class Carregando extends StatelessWidget {
             Text(
               mensagem!,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: c.textoSuave,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: c.textoSuave),
             ),
           ],
         ],

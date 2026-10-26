@@ -18,8 +18,9 @@ class _ProvedorFixo implements ProvedorTokenPush {
 ({RegistroDispositivo registro, AdaptadorFalso adaptador}) _montar(
   ProvedorTokenPush provedor,
 ) {
-  final adaptador =
-      AdaptadorFalso((_) async => const RespostaFalsa(201, {'id': 1}));
+  final adaptador = AdaptadorFalso(
+    (_) async => const RespostaFalsa(201, {'id': 1}),
+  );
   final dio = Dio(ApiClient.opcoesBase('http://servidor.teste'))
     ..httpClientAdapter = adaptador;
   final registro = RegistroDispositivo(
@@ -46,7 +47,10 @@ void main() {
 
     final requisicao = adaptador.requisicoes.single;
     expect(requisicao.path, '/dispositivos');
-    expect(requisicao.data, {'token_fcm': 'token-fcm', 'plataforma': 'android'});
+    expect(requisicao.data, {
+      'token_fcm': 'token-fcm',
+      'plataforma': 'android',
+    });
   });
 
   test('token maior que o limite do back-end nem é enviado', () async {

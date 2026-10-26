@@ -26,8 +26,9 @@ void main() {
     expect(find.textContaining('ana@teste.com'), findsOneWidget);
   });
 
-  testWidgets('valida código, senha e confirmação sem chamar a API',
-      (tester) async {
+  testWidgets('valida código, senha e confirmação sem chamar a API', (
+    tester,
+  ) async {
     await abrirTela(tester);
 
     final campos = find.byType(TextFormField);
@@ -42,8 +43,9 @@ void main() {
     expect(find.text('As senhas não coincidem.'), findsOneWidget);
   });
 
-  testWidgets('o campo do código aceita só dígitos, no máximo 6',
-      (tester) async {
+  testWidgets('o campo do código aceita só dígitos, no máximo 6', (
+    tester,
+  ) async {
     await abrirTela(tester);
 
     await tester.enterText(find.byType(TextFormField).first, '12a34567');
@@ -51,8 +53,9 @@ void main() {
     expect(find.text('123456'), findsOneWidget);
   });
 
-  testWidgets('"Reenviar código" só libera depois de 60 segundos',
-      (tester) async {
+  testWidgets('"Reenviar código" só libera depois de 60 segundos', (
+    tester,
+  ) async {
     await abrirTela(tester);
 
     expect(find.text('Reenviar código em 60 s'), findsOneWidget);

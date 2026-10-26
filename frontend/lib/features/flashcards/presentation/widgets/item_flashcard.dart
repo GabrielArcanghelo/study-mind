@@ -67,10 +67,7 @@ class ItemFlashcard extends StatelessWidget {
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
         children: [
-          Text(
-            'RESPOSTA',
-            style: tema.textTheme.labelSmall,
-          ),
+          Text('RESPOSTA', style: tema.textTheme.labelSmall),
           const SizedBox(height: 4),
           SelectableText(flashcard.resposta, style: tema.textTheme.bodyLarge),
         ],

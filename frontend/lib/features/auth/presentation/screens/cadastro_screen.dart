@@ -65,8 +65,7 @@ class _CadastroScreenState extends ConsumerState<CadastroScreen> {
                     const SizedBox(height: 16),
                     const CabecalhoAuth(
                       titulo: 'Crie sua conta',
-                      subtitulo:
-                          'Organize matérias, revise com IA e acompanhe seu domínio.',
+                      subtitulo: 'Organize matérias, revise com IA e acompanhe seu domínio.',
                     ),
                     const SizedBox(height: 28),
                     CartaoFormularioAuth(

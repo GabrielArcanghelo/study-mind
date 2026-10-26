@@ -164,9 +164,8 @@ class _DestaquesDoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.coresSM;
-    final estilo = Theme.of(context).textTheme.bodySmall?.copyWith(
-      fontWeight: FontWeight.w500,
-    );
+    final estilo = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(fontWeight: FontWeight.w500);
     Widget destaque(IconData icone, Color cor, String texto) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [

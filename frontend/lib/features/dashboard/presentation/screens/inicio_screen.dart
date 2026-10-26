@@ -157,7 +157,10 @@ class _Grade extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Expanded(flex: 3, child: BotaoEstudarAgora(horizontal: true)),
+              const Expanded(
+                flex: 3,
+                child: BotaoEstudarAgora(horizontal: true),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 flex: 2,
@@ -242,8 +245,7 @@ class _GraficoMaterias extends StatelessWidget {
       return const AvisoInline(
         tipo: TipoAviso.info,
         icone: AppIcones.dominio,
-        mensagem:
-            'Revise flashcards ou responda questionários para ver seu domínio aqui.',
+        mensagem: 'Revise flashcards ou responda questionários para ver seu domínio aqui.',
       );
     }
     final c = context.coresSM;
@@ -256,8 +258,10 @@ class _GraficoMaterias extends StatelessWidget {
               (
                 rotulo: materia.nome,
                 valor: materia.coeficienteMedio!,
-                cor: coresDoNivel(nivelDeDominio(materia.coeficienteMedio), c)
-                    .barra,
+                cor: coresDoNivel(
+                  nivelDeDominio(materia.coeficienteMedio),
+                  c,
+                ).barra,
               ),
           ],
           aoTocar: (indice) => _abrir(context, estudadas[indice]),

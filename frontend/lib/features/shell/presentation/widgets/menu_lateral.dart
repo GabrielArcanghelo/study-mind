@@ -86,7 +86,9 @@ class _ItemMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.coresSM;
     final corTexto = ativo ? c.primariaTextoSuave : c.texto2;
-    final corIcone = destino.ia ? c.ia : (ativo ? c.primariaTextoSuave : c.texto2);
+    final corIcone = destino.ia
+        ? c.ia
+        : (ativo ? c.primariaTextoSuave : c.texto2);
     final raio = BorderRadius.circular(AppRaios.campo);
     return Semantics(
       selected: ativo,

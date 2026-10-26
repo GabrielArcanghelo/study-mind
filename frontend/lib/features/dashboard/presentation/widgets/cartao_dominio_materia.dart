@@ -72,10 +72,7 @@ class CartaoDominioMateria extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    BarraProgresso(
-                      valor: (valor ?? 0) / 100,
-                      cor: cores.barra,
-                    ),
+                    BarraProgresso(valor: (valor ?? 0) / 100, cor: cores.barra),
                     const SizedBox(height: 8),
                     Text(
                       valor == null

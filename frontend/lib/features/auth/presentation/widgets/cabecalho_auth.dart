@@ -69,9 +69,7 @@ class CabecalhoAuthAzul extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: c.primaria,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(32),
-        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
       padding: EdgeInsets.fromLTRB(28, 40 + topo, 28, 72),
       child: Column(

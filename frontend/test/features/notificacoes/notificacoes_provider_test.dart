@@ -8,17 +8,17 @@ import 'package:study_mind/features/notificacoes/providers/notificacoes_provider
 import '../../helpers/fakes.dart';
 
 Map<String, dynamic> _json(int id, {bool lida = false}) => {
-      'id': id,
-      'tipo': 'lembrete',
-      'titulo': 'Notificação $id',
-      'corpo': 'Corpo',
-      'status': 'enviada',
-      'id_sessao_estudo': null,
-      'agendado_para': '2026-10-14T15:00:00Z',
-      'enviado_em': '2026-10-14T15:00:01Z',
-      'lida': lida,
-      'lida_em': lida ? '2026-10-14T15:05:00Z' : null,
-    };
+  'id': id,
+  'tipo': 'lembrete',
+  'titulo': 'Notificação $id',
+  'corpo': 'Corpo',
+  'status': 'enviada',
+  'id_sessao_estudo': null,
+  'agendado_para': '2026-10-14T15:00:00Z',
+  'enviado_em': '2026-10-14T15:00:01Z',
+  'lida': lida,
+  'lida_em': lida ? '2026-10-14T15:05:00Z' : null,
+};
 
 /// Servidor falso com a lista em memória. `POST /notificacoes/lidas` aplica
 /// a marcação como o back-end real (só os ids pedidos).
@@ -55,8 +55,9 @@ class _Servidor {
     ..httpClientAdapter = adaptador;
   final container = ProviderContainer.test(
     overrides: [
-      notificacoesRepositoryProvider
-          .overrideWithValue(NotificacoesRepository(ApiClient(dio))),
+      notificacoesRepositoryProvider.overrideWithValue(
+        NotificacoesRepository(ApiClient(dio)),
+      ),
       intervaloNotificacoesProvider.overrideWithValue(null),
     ],
   );
@@ -72,11 +73,9 @@ List<Map<String, dynamic>> _corpoDasMarcacoes(AdaptadorFalso adaptador) =>
 
 void main() {
   test('o contador conta só as não lidas do servidor', () async {
-    final (:container, adaptador: _) = _montar(_Servidor([
-      _json(3),
-      _json(2, lida: true),
-      _json(1),
-    ]));
+    final (:container, adaptador: _) = _montar(
+      _Servidor([_json(3), _json(2, lida: true), _json(1)]),
+    );
 
     await container.read(listaNotificacoesProvider.future);
 
@@ -90,11 +89,9 @@ void main() {
   });
 
   test('marcarExibidas envia só os ids exibidos e ainda não lidos', () async {
-    final (:container, :adaptador) = _montar(_Servidor([
-      _json(3),
-      _json(2, lida: true),
-      _json(1),
-    ]));
+    final (:container, :adaptador) = _montar(
+      _Servidor([_json(3), _json(2, lida: true), _json(1)]),
+    );
     final lista = await container.read(listaNotificacoesProvider.future);
 
     final marcou = await container
@@ -103,7 +100,9 @@ void main() {
 
     expect(marcou, isTrue);
     expect(_corpoDasMarcacoes(adaptador), [
-      {'ids': [3, 1]},
+      {
+        'ids': [3, 1],
+      },
     ]);
   });
 
@@ -131,7 +130,9 @@ void main() {
         .marcarExibidas(exibidas);
 
     expect(_corpoDasMarcacoes(adaptador), [
-      {'ids': [1]},
+      {
+        'ids': [1],
+      },
     ]);
     final atual = await container.read(listaNotificacoesProvider.future);
     expect(atual.firstWhere((n) => n.id == 2).lida, isFalse);
@@ -151,8 +152,9 @@ void main() {
   });
 
   test('falha ao marcar não lança e mantém o contador', () async {
-    final (:container, adaptador: _) =
-        _montar(_Servidor([_json(1)], marcarFalha: true));
+    final (:container, adaptador: _) = _montar(
+      _Servidor([_json(1)], marcarFalha: true),
+    );
     final lista = await container.read(listaNotificacoesProvider.future);
 
     final marcou = await container
@@ -163,28 +165,34 @@ void main() {
     expect(container.read(contadorNaoLidasProvider), 1);
   });
 
-  test('não reenvia ids já marcados, mesmo se o servidor os devolver não lidos',
-      () async {
-    // Servidor "teimoso": responde marcadas = 0 e nunca muda o estado.
-    final adaptador = AdaptadorFalso((opcoes) async =>
-        opcoes.path == '/notificacoes/lidas'
+  test(
+    'não reenvia ids já marcados, mesmo se o servidor os devolver não lidos',
+    () async {
+      // Servidor "teimoso": responde marcadas = 0 e nunca muda o estado.
+      final adaptador = AdaptadorFalso(
+        (opcoes) async => opcoes.path == '/notificacoes/lidas'
             ? const RespostaFalsa(200, {'marcadas': 0})
-            : RespostaFalsa(200, [_json(1)]));
-    final dio = Dio(ApiClient.opcoesBase('http://servidor.teste'))
-      ..httpClientAdapter = adaptador;
-    final container = ProviderContainer.test(overrides: [
-      notificacoesRepositoryProvider
-          .overrideWithValue(NotificacoesRepository(ApiClient(dio))),
-      intervaloNotificacoesProvider.overrideWithValue(null),
-    ]);
-    container.listen(listaNotificacoesProvider, (_, _) {});
-    final lista = await container.read(listaNotificacoesProvider.future);
-    final controller = container.read(marcarLidasControllerProvider.notifier);
+            : RespostaFalsa(200, [_json(1)]),
+      );
+      final dio = Dio(ApiClient.opcoesBase('http://servidor.teste'))
+        ..httpClientAdapter = adaptador;
+      final container = ProviderContainer.test(
+        overrides: [
+          notificacoesRepositoryProvider.overrideWithValue(
+            NotificacoesRepository(ApiClient(dio)),
+          ),
+          intervaloNotificacoesProvider.overrideWithValue(null),
+        ],
+      );
+      container.listen(listaNotificacoesProvider, (_, _) {});
+      final lista = await container.read(listaNotificacoesProvider.future);
+      final controller = container.read(marcarLidasControllerProvider.notifier);
 
-    await controller.marcarExibidas(lista);
-    await controller.marcarExibidas(lista);
-    await controller.marcarExibidas(lista);
+      await controller.marcarExibidas(lista);
+      await controller.marcarExibidas(lista);
+      await controller.marcarExibidas(lista);
 
-    expect(_corpoDasMarcacoes(adaptador), hasLength(1));
-  });
+      expect(_corpoDasMarcacoes(adaptador), hasLength(1));
+    },
+  );
 }

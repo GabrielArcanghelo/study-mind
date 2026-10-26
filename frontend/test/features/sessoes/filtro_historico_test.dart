@@ -53,7 +53,11 @@ void main() {
 
       for (final query in casos) {
         final filtro = FiltroHistorico.daQuery(query);
-        expect(filtro.periodo, PeriodoHistorico.ultimos30Dias, reason: '$query');
+        expect(
+          filtro.periodo,
+          PeriodoHistorico.ultimos30Dias,
+          reason: '$query',
+        );
         expect(filtro.materiaId, isNull, reason: '$query');
         expect(filtro.status, isNull, reason: '$query');
       }
@@ -93,9 +97,8 @@ void main() {
 
   group('FiltroHistorico.intervalo (dias do aluno, inclusivos)', () {
     test('últimos 7 dias incluem hoje', () {
-      final dias = const FiltroHistorico(
-        periodo: PeriodoHistorico.ultimos7Dias,
-      ).intervalo(hoje);
+      final dias = const FiltroHistorico(periodo: PeriodoHistorico.ultimos7Dias)
+          .intervalo(hoje);
 
       expect(dias.de, const DataCalendario(2026, 10, 8));
       expect(dias.ate, hoje);
@@ -109,18 +112,16 @@ void main() {
     });
 
     test('este mês começa no dia 1', () {
-      final dias = const FiltroHistorico(
-        periodo: PeriodoHistorico.esteMes,
-      ).intervalo(hoje);
+      final dias = const FiltroHistorico(periodo: PeriodoHistorico.esteMes)
+          .intervalo(hoje);
 
       expect(dias.de, const DataCalendario(2026, 10, 1));
       expect(dias.ate, hoje);
     });
 
     test('virada de ano', () {
-      final dias = const FiltroHistorico(
-        periodo: PeriodoHistorico.ultimos7Dias,
-      ).intervalo(const DataCalendario(2027, 1, 3));
+      final dias = const FiltroHistorico(periodo: PeriodoHistorico.ultimos7Dias)
+          .intervalo(const DataCalendario(2027, 1, 3));
 
       expect(dias.de, const DataCalendario(2026, 12, 28));
     });

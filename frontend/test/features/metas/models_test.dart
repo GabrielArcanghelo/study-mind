@@ -3,10 +3,14 @@ import 'package:study_mind/core/utils/datas.dart';
 import 'package:study_mind/features/metas/data/models/metas.dart';
 
 Map<String, dynamic> _metasJson() => {
-      'diaria': {'meta_minutos': 60, 'minutos_estudados': 72, 'percentual': 120.0},
-      'semanal': {'meta_minutos': null, 'minutos_estudados': 72, 'percentual': null},
-      'inicio_semana': '2026-10-12',
-    };
+  'diaria': {'meta_minutos': 60, 'minutos_estudados': 72, 'percentual': 120.0},
+  'semanal': {
+    'meta_minutos': null,
+    'minutos_estudados': 72,
+    'percentual': null,
+  },
+  'inicio_semana': '2026-10-12',
+};
 
 void main() {
   test('fromJson lê as duas metas e toJson devolve o mesmo formato', () {
@@ -24,9 +28,11 @@ void main() {
   });
 
   test('percentual inteiro (ex.: 50) vira double', () {
-    final meta = ProgressoMeta.fromJson(
-      {'meta_minutos': 60, 'minutos_estudados': 30, 'percentual': 50},
-    );
+    final meta = ProgressoMeta.fromJson({
+      'meta_minutos': 60,
+      'minutos_estudados': 30,
+      'percentual': 50,
+    });
     expect(meta.percentual, 50.0);
   });
 
@@ -61,7 +67,11 @@ void main() {
   test('sem nenhuma meta, temAlguma é falso', () {
     final metas = ProgressoMetas.fromJson({
       ..._metasJson(),
-      'diaria': {'meta_minutos': null, 'minutos_estudados': 0, 'percentual': null},
+      'diaria': {
+        'meta_minutos': null,
+        'minutos_estudados': 0,
+        'percentual': null,
+      },
     });
     expect(metas.temAlguma, isFalse);
   });

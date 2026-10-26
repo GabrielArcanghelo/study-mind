@@ -24,34 +24,43 @@ Future<AdaptadorFalso> _montar(
   final adaptador = AdaptadorFalso(
     (_) async => resposta ?? RespostaFalsa(201, jsonSessao(imediata: true)),
   );
-  final router = GoRouter(routes: [
-    GoRoute(
-      path: '/',
-      builder: (_, _) => const Scaffold(
-        body: Padding(padding: EdgeInsets.all(16), child: BotaoEstudarAgora()),
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: BotaoEstudarAgora(),
+          ),
+        ),
       ),
-    ),
-    GoRoute(
-      path: '/agenda/sessoes/:id',
-      builder: (_, estado) => Text('Timer ${estado.pathParameters['id']}'),
-    ),
-    GoRoute(path: '/estudar', builder: (_, _) => const Text('Aba Estudar')),
-  ]);
-
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      sessoesRepositoryProvider.overrideWithValue(repositorioFalso(adaptador)),
-      catalogoAssuntosProvider.overrideWith((ref) async => catalogo),
-      // A primeira leitura abre a folha; as seguintes vêm depois de uma ação.
-      contextoEstudarAgoraProvider.overrideWith((ref) async {
-        chamadasDoContexto++;
-        return chamadasDoContexto > 1 && contextoRecarregado != null
-            ? contextoRecarregado
-            : ContextoEstudarAgora(idAssuntoSugerido: sugerido);
-      }),
+      GoRoute(
+        path: '/agenda/sessoes/:id',
+        builder: (_, estado) => Text('Timer ${estado.pathParameters['id']}'),
+      ),
+      GoRoute(path: '/estudar', builder: (_, _) => const Text('Aba Estudar')),
     ],
-    child: MaterialApp.router(routerConfig: router),
-  ));
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sessoesRepositoryProvider.overrideWithValue(
+          repositorioFalso(adaptador),
+        ),
+        catalogoAssuntosProvider.overrideWith((ref) async => catalogo),
+        // A primeira leitura abre a folha; as seguintes vêm depois de uma ação.
+        contextoEstudarAgoraProvider.overrideWith((ref) async {
+          chamadasDoContexto++;
+          return chamadasDoContexto > 1 && contextoRecarregado != null
+              ? contextoRecarregado
+              : ContextoEstudarAgora(idAssuntoSugerido: sugerido);
+        }),
+      ],
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
   await tester.pump();
   return adaptador;
 }
@@ -64,8 +73,9 @@ Future<void> _clicar(WidgetTester tester, String texto) async {
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
-  testWidgets('caso comum em 2 cliques: Estudar agora → Iniciar',
-      (tester) async {
+  testWidgets('caso comum em 2 cliques: Estudar agora → Iniciar', (
+    tester,
+  ) async {
     final adaptador = await _montar(tester, sugerido: 9);
 
     await _clicar(tester, 'Estudar agora'); // 1
@@ -73,7 +83,10 @@ void main() {
     await _clicar(tester, 'Iniciar'); // 2
 
     final requisicao = adaptador.requisicoes.single;
-    expect((requisicao.method, requisicao.path), ('POST', '/sessoes/estudar-agora'));
+    expect(
+      (requisicao.method, requisicao.path),
+      ('POST', '/sessoes/estudar-agora'),
+    );
     expect(requisicao.data, {'id_assunto': 9});
     expect(find.text('Timer 12'), findsOneWidget);
   });
@@ -90,8 +103,9 @@ void main() {
     expect(find.text('Timer 12'), findsOneWidget);
   });
 
-  testWidgets('primeiro uso: nada pré-selecionado e Iniciar desabilitado',
-      (tester) async {
+  testWidgets('primeiro uso: nada pré-selecionado e Iniciar desabilitado', (
+    tester,
+  ) async {
     final adaptador = await _montar(tester);
 
     await _clicar(tester, 'Estudar agora');
@@ -101,12 +115,16 @@ void main() {
     expect(tester.widget<FilledButton>(iniciar).onPressed, isNull);
     // Matéria sem assunto aparece, mas não pode ser escolhida (RN03).
     expect(find.text('Física'), findsOneWidget);
-    expect(find.text('Sem assuntos — cadastre um na aba Estudar'), findsOneWidget);
+    expect(
+      find.text('Sem assuntos — cadastre um na aba Estudar'),
+      findsOneWidget,
+    );
     expect(adaptador.requisicoes, isEmpty);
   });
 
-  testWidgets('sem nenhum assunto: estado vazio leva para Estudar',
-      (tester) async {
+  testWidgets('sem nenhum assunto: estado vazio leva para Estudar', (
+    tester,
+  ) async {
     await _montar(
       tester,
       catalogo: const CatalogoAssuntos([
@@ -121,8 +139,7 @@ void main() {
     expect(find.text('Aba Estudar'), findsOneWidget);
   });
 
-  testWidgets('409: mostra o erro e "Ver sessão em andamento"',
-      (tester) async {
+  testWidgets('409: mostra o erro e "Ver sessão em andamento"', (tester) async {
     await _montar(
       tester,
       sugerido: 7,

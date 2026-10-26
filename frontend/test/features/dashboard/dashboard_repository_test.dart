@@ -7,21 +7,31 @@ import '../../helpers/fakes.dart';
 
 void main() {
   test('obter usa GET /dashboard com o timeout padrão', () async {
-    final adaptador = AdaptadorFalso((_) async => const RespostaFalsa(200, {
-          'sequencia': {
-            'sequencia_atual': 0,
-            'maior_sequencia': 0,
-            'ultimo_dia_estudado': null,
-            'estudou_hoje': false,
-            'em_risco': false,
+    final adaptador = AdaptadorFalso(
+      (_) async => const RespostaFalsa(200, {
+        'sequencia': {
+          'sequencia_atual': 0,
+          'maior_sequencia': 0,
+          'ultimo_dia_estudado': null,
+          'estudou_hoje': false,
+          'em_risco': false,
+        },
+        'metas': {
+          'diaria': {
+            'meta_minutos': null,
+            'minutos_estudados': 0,
+            'percentual': null,
           },
-          'metas': {
-            'diaria': {'meta_minutos': null, 'minutos_estudados': 0, 'percentual': null},
-            'semanal': {'meta_minutos': null, 'minutos_estudados': 0, 'percentual': null},
-            'inicio_semana': '2026-10-12',
+          'semanal': {
+            'meta_minutos': null,
+            'minutos_estudados': 0,
+            'percentual': null,
           },
-          'materias': [],
-        }));
+          'inicio_semana': '2026-10-12',
+        },
+        'materias': [],
+      }),
+    );
     final dio = Dio(ApiClient.opcoesBase('http://servidor.teste'))
       ..httpClientAdapter = adaptador;
 

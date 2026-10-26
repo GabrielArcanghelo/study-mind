@@ -5,51 +5,55 @@ import 'package:study_mind/features/dashboard/data/models/dominio.dart';
 import 'package:study_mind/features/dashboard/data/models/sequencia.dart';
 
 Map<String, dynamic> _dashboardJson() => {
-      'sequencia': {
-        'sequencia_atual': 3,
-        'maior_sequencia': 7,
-        'ultimo_dia_estudado': '2026-10-13',
-        'estudou_hoje': true,
-        'em_risco': false,
-      },
-      'metas': {
-        'diaria': {'meta_minutos': 60, 'minutos_estudados': 45, 'percentual': 75.0},
-        'semanal': {'meta_minutos': null, 'minutos_estudados': 45, 'percentual': null},
-        'inicio_semana': '2026-10-12',
-      },
-      'materias': [
+  'sequencia': {
+    'sequencia_atual': 3,
+    'maior_sequencia': 7,
+    'ultimo_dia_estudado': '2026-10-13',
+    'estudou_hoje': true,
+    'em_risco': false,
+  },
+  'metas': {
+    'diaria': {'meta_minutos': 60, 'minutos_estudados': 45, 'percentual': 75.0},
+    'semanal': {
+      'meta_minutos': null,
+      'minutos_estudados': 45,
+      'percentual': null,
+    },
+    'inicio_semana': '2026-10-12',
+  },
+  'materias': [
+    {
+      'id': 2,
+      'nome': 'Matemática',
+      'cor': '#1E88E5',
+      'coeficiente_medio': 72.5,
+      'assuntos_estudados': 1,
+      'total_assuntos': 2,
+      'assuntos': [
         {
-          'id': 2,
-          'nome': 'Matemática',
-          'cor': '#1E88E5',
-          'coeficiente_medio': 72.5,
-          'assuntos_estudados': 1,
-          'total_assuntos': 2,
-          'assuntos': [
-            {
-              'id': 5,
-              'nome': 'Frações',
-              'coeficiente': 72.5,
-              'estudado': true,
-              'total_interacoes': 12,
-              'interacoes_corretas': 9,
-              'ultima_vez_estudado': '2026-10-13T15:04:05.123456Z',
-            },
-            // Não estudado: o back-end não manda os outros campos.
-            {'id': 6, 'nome': 'Equações', 'coeficiente': null, 'estudado': false},
-          ],
+          'id': 5,
+          'nome': 'Frações',
+          'coeficiente': 72.5,
+          'estudado': true,
+          'total_interacoes': 12,
+          'interacoes_corretas': 9,
+          'ultima_vez_estudado': '2026-10-13T15:04:05.123456Z',
         },
-        {
-          'id': 3,
-          'nome': 'Física',
-          'cor': null,
-          'coeficiente_medio': null,
-          'assuntos_estudados': 0,
-          'total_assuntos': 0,
-          'assuntos': [],
-        },
+        // Não estudado: o back-end não manda os outros campos.
+        {'id': 6, 'nome': 'Equações', 'coeficiente': null, 'estudado': false},
       ],
-    };
+    },
+    {
+      'id': 3,
+      'nome': 'Física',
+      'cor': null,
+      'coeficiente_medio': null,
+      'assuntos_estudados': 0,
+      'total_assuntos': 0,
+      'assuntos': [],
+    },
+  ],
+};
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -70,8 +74,14 @@ void main() {
       expect(ida['metas'], json['metas']);
       expect(dashboard.metas.diaria.percentual, 75.0);
       final assuntoNaoEstudado =
-          (ida['materias'] as List).first['assuntos'][1] as Map<String, dynamic>;
-      expect(assuntoNaoEstudado.keys, ['id', 'nome', 'coeficiente', 'estudado']);
+          (ida['materias'] as List).first['assuntos'][1]
+              as Map<String, dynamic>;
+      expect(assuntoNaoEstudado.keys, [
+        'id',
+        'nome',
+        'coeficiente',
+        'estudado',
+      ]);
     });
 
     test('matéria sem nada estudado tem coeficiente_medio nulo', () {
@@ -82,7 +92,9 @@ void main() {
     });
 
     test('assunto não estudado tem os campos opcionais nulos', () {
-      final equacoes = Dashboard.fromJson(_dashboardJson()).materia(2)!.assuntos[1];
+      final equacoes = Dashboard.fromJson(_dashboardJson())
+          .materia(2)!
+          .assuntos[1];
       expect(equacoes.estudado, isFalse);
       expect(equacoes.coeficiente, isNull);
       expect(equacoes.totalInteracoes, isNull);
@@ -106,7 +118,10 @@ void main() {
 
   group('ultima_vez_estudado com microssegundos', () {
     test('é lido como instante UTC, sem perder precisão', () {
-      final assunto = Dashboard.fromJson(_dashboardJson()).materia(2)!.assuntos.first;
+      final assunto = Dashboard.fromJson(_dashboardJson())
+          .materia(2)!
+          .assuntos
+          .first;
       final instante = assunto.ultimaVezEstudado!;
 
       expect(instante.isUtc, isTrue);
@@ -114,7 +129,10 @@ void main() {
     });
 
     test('é exibido em UTC-3 (15:04 UTC → 12:04 do aluno)', () {
-      final assunto = Dashboard.fromJson(_dashboardJson()).materia(2)!.assuntos.first;
+      final assunto = Dashboard.fromJson(_dashboardJson())
+          .materia(2)!
+          .assuntos
+          .first;
       final instante = assunto.ultimaVezEstudado!;
 
       final doAluno = Datas.paraAluno(instante);
@@ -132,7 +150,10 @@ void main() {
         'interacoes_corretas': 1,
         'ultima_vez_estudado': '2026-10-14T01:30:00.000001Z',
       });
-      expect(Datas.formatarDataHora(assunto.ultimaVezEstudado!), '13/10/2026 às 22:30');
+      expect(
+        Datas.formatarDataHora(assunto.ultimaVezEstudado!),
+        '13/10/2026 às 22:30',
+      );
     });
   });
 

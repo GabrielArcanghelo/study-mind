@@ -58,7 +58,10 @@ class PaginaAtualizavel extends StatelessWidget {
             children: centralizado != null
                 ? [
                     SizedBox(
-                      height: math.max(0, restricoes.maxHeight - margemTopo - 28),
+                      height: math.max(
+                        0,
+                        restricoes.maxHeight - margemTopo - 28,
+                      ),
                       child: centralizado,
                     ),
                   ]

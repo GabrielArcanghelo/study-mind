@@ -63,10 +63,7 @@ class AvisoInline extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                 ],
-                Text(
-                  mensagem,
-                  style: tema.bodyMedium?.copyWith(color: texto),
-                ),
+                Text(mensagem, style: tema.bodyMedium?.copyWith(color: texto)),
                 if (acao != null) ...[const SizedBox(height: 8), acao!],
               ],
             ),

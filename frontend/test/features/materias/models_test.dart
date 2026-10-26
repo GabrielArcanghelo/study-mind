@@ -16,7 +16,11 @@ void main() {
     });
 
     test('cor nula', () {
-      final materia = Materia.fromJson({'id': 1, 'nome': 'Física', 'cor': null});
+      final materia = Materia.fromJson({
+        'id': 1,
+        'nome': 'Física',
+        'cor': null,
+      });
       expect(materia.cor, isNull);
     });
   });
@@ -32,8 +36,11 @@ void main() {
     });
 
     test('descrição nula', () {
-      final assunto =
-          Assunto.fromJson({'id': 1, 'nome': 'Derivadas', 'descricao': null});
+      final assunto = Assunto.fromJson({
+        'id': 1,
+        'nome': 'Derivadas',
+        'descricao': null,
+      });
       expect(assunto.descricao, isNull);
     });
   });

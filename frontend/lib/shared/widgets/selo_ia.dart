@@ -28,10 +28,8 @@ class SeloIa extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               texto,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: c.iaTexto,
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: c.iaTexto, fontWeight: FontWeight.w700),
             ),
           ],
         ),

@@ -142,7 +142,10 @@ CoresMateria coresDaMateria(String? hex) {
     hex: maiusculo,
     nome: 'Personalizada',
     cor: cor,
-    tomClaro: Color.alphaBlend(cor.withValues(alpha: 0.12), const Color(0xFFFFFFFF)),
+    tomClaro: Color.alphaBlend(
+      cor.withValues(alpha: 0.12),
+      const Color(0xFFFFFFFF),
+    ),
     texto: Color.lerp(cor, const Color(0xFF000000), 0.3)!,
   );
 }

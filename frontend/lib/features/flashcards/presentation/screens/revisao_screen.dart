@@ -229,10 +229,7 @@ class _SessaoEmAndamento extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           if (estado.virado)
-            BotoesQualidade(
-              habilitado: !estado.enviando,
-              aoEscolher: aoAvaliar,
-            )
+            BotoesQualidade(habilitado: !estado.enviando, aoEscolher: aoAvaliar)
           else
             SizedBox(
               width: double.infinity,

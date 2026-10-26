@@ -35,9 +35,7 @@ class FolhaInferior extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       // Sobe junto com o teclado.
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

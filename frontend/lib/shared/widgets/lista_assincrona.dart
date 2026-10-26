@@ -54,9 +54,8 @@ class ListaAssincrona<T> extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
                 itemCount: cabecalho.length + itens.length,
-                separatorBuilder: (_, indice) => SizedBox(
-                  height: indice < cabecalho.length - 1 ? 0 : 10,
-                ),
+                separatorBuilder: (_, indice) =>
+                    SizedBox(height: indice < cabecalho.length - 1 ? 0 : 10),
                 itemBuilder: (context, indice) => indice < cabecalho.length
                     ? cabecalho[indice]
                     : itemBuilder(context, itens[indice - cabecalho.length]),

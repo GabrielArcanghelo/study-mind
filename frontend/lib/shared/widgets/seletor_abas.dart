@@ -63,9 +63,7 @@ class SeletorAbas extends StatelessWidget implements PreferredSizeWidget {
           overlayColor: const WidgetStatePropertyAll(AppCores.transparente),
           splashBorderRadius: BorderRadius.circular(AppRaios.abasDentro),
           labelPadding: EdgeInsets.zero,
-          tabs: [
-            for (final aba in abas) Tab(height: _altura, text: aba),
-          ],
+          tabs: [for (final aba in abas) Tab(height: _altura, text: aba)],
         ),
       ),
     );

@@ -117,15 +117,17 @@ class DominioMateriaScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 14, 26, 8),
               child: GraficoDominio(
-            barras: [
-              for (final assunto in estudados)
-                (
-                  rotulo: assunto.nome,
-                  valor: assunto.coeficiente!,
-                  cor: coresDoNivel(nivelDeDominio(assunto.coeficiente), c)
-                      .barra,
-                ),
-            ],
+                barras: [
+                  for (final assunto in estudados)
+                    (
+                      rotulo: assunto.nome,
+                      valor: assunto.coeficiente!,
+                      cor: coresDoNivel(
+                        nivelDeDominio(assunto.coeficiente),
+                        c,
+                      ).barra,
+                    ),
+                ],
               ),
             ),
           ),

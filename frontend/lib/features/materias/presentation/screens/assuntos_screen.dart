@@ -267,7 +267,9 @@ class _ChipDominio extends StatelessWidget {
     final valor = this.valor;
     final nivel = nivelDeDominio(valor);
     return EtiquetaStatus(
-      texto: valor == null ? nivel.rotulo : '${Formatadores.percentual(valor)}%',
+      texto: valor == null
+          ? nivel.rotulo
+          : '${Formatadores.percentual(valor)}%',
       cores: coresDoNivel(nivel, context.coresSM).chip,
     );
   }

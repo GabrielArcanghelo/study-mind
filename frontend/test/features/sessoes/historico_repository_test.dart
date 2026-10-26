@@ -15,14 +15,13 @@ Map<String, dynamic> jsonPagina({
   int total = 1,
   int tempo = 3600,
   int offset = 0,
-}) =>
-    {
-      'itens': itens ?? [jsonSessao(status: 'concluida')],
-      'total': total,
-      'tempo_total_segundos': tempo,
-      'limite': 20,
-      'offset': offset,
-    };
+}) => {
+  'itens': itens ?? [jsonSessao(status: 'concluida')],
+  'total': total,
+  'tempo_total_segundos': tempo,
+  'limite': 20,
+  'offset': offset,
+};
 
 void main() {
   late AdaptadorFalso adaptador;
@@ -37,8 +36,9 @@ void main() {
 
   group('PaginaHistorico.fromJson', () {
     test('espelha a resposta de GET /sessoes/historico', () {
-      final pagina =
-          PaginaHistorico.fromJson(jsonPagina(total: 37, tempo: 5400));
+      final pagina = PaginaHistorico.fromJson(
+        jsonPagina(total: 37, tempo: 5400),
+      );
 
       expect(pagina.itens.single.status, StatusSessao.concluida);
       expect(pagina.total, 37);

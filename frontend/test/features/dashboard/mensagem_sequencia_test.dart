@@ -2,8 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mind/features/dashboard/data/models/sequencia.dart';
 import 'package:study_mind/features/dashboard/presentation/widgets/cartao_sequencia.dart';
 
-Sequencia _sequencia({int atual = 0, bool estudouHoje = false, bool emRisco = false}) =>
-    Sequencia(atual: atual, maior: 7, estudouHoje: estudouHoje, emRisco: emRisco);
+Sequencia _sequencia({
+  int atual = 0,
+  bool estudouHoje = false,
+  bool emRisco = false,
+}) => Sequencia(
+  atual: atual,
+  maior: 7,
+  estudouHoje: estudouHoje,
+  emRisco: emRisco,
+);
 
 void main() {
   test('já estudou hoje', () {
@@ -25,6 +33,9 @@ void main() {
   });
 
   test('sequência zerada convida a começar', () {
-    expect(mensagemDaSequencia(_sequencia()), contains('começar uma sequência'));
+    expect(
+      mensagemDaSequencia(_sequencia()),
+      contains('começar uma sequência'),
+    );
   });
 }

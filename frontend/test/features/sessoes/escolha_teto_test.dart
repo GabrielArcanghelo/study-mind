@@ -14,14 +14,20 @@ Future<AdaptadorFalso> _abrirTimer(
   WidgetTester tester,
   Map<String, dynamic> sessao,
 ) async {
-  final adaptador = AdaptadorFalso((opcoes) async => RespostaFalsa(200, sessao));
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      sessoesRepositoryProvider.overrideWithValue(repositorioFalso(adaptador)),
-      catalogoAssuntosProvider.overrideWith((ref) async => catalogoDeTeste),
-    ],
-    child: const MaterialApp(home: SessaoScreen(sessaoId: 12)),
-  ));
+  final adaptador = AdaptadorFalso(
+    (opcoes) async => RespostaFalsa(200, sessao),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sessoesRepositoryProvider.overrideWithValue(
+          repositorioFalso(adaptador),
+        ),
+        catalogoAssuntosProvider.overrideWith((ref) async => catalogoDeTeste),
+      ],
+      child: const MaterialApp(home: SessaoScreen(sessaoId: 12)),
+    ),
+  );
   await _esperarServidor(tester);
   return adaptador;
 }
@@ -35,9 +41,9 @@ Future<void> _esperarServidor(WidgetTester tester) async {
 
 /// Botão preenchido (de qualquer variante: `.icon`, `.tonalIcon`...) com [texto].
 Finder _botao(String texto) => find.ancestor(
-      of: find.text(texto),
-      matching: find.byWidgetPredicate((widget) => widget is FilledButton),
-    );
+  of: find.text(texto),
+  matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+);
 
 Future<void> _tocar(WidgetTester tester, String texto) async {
   await tester.ensureVisible(find.text(texto));
@@ -46,16 +52,17 @@ Future<void> _tocar(WidgetTester tester, String texto) async {
 }
 
 List<String> _acoes(AdaptadorFalso adaptador) => [
-      for (final r in adaptador.requisicoes)
-        if (r.method == 'POST') r.path,
-    ];
+  for (final r in adaptador.requisicoes)
+    if (r.method == 'POST') r.path,
+];
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
   group('sessão imediata que passou do teto de 4 h', () {
-    testWidgets('mostra as duas opções com o mesmo destaque e a explicação',
-        (tester) async {
+    testWidgets('mostra as duas opções com o mesmo destaque e a explicação', (
+      tester,
+    ) async {
       await _abrirTimer(
         tester,
         jsonImediata(iniciadaHa: const Duration(days: 2, minutes: 1)),
@@ -73,15 +80,19 @@ void main() {
       expect(tester.getSize(concluir), tester.getSize(descartar));
 
       expect(find.textContaining('aberta há 2 dias'), findsOneWidget);
-      expect(find.textContaining('descarte: nada é registrado'), findsOneWidget);
+      expect(
+        find.textContaining('descarte: nada é registrado'),
+        findsOneWidget,
+      );
       // O botão normal de concluir dá lugar à escolha.
       expect(find.text('Concluir sessão'), findsNothing);
       expect(find.text('Limite atingido'), findsOneWidget);
       expect(find.text('4:00:00'), findsOneWidget);
     });
 
-    testWidgets('"Concluir e registrar 4 h" conclui sem perguntar',
-        (tester) async {
+    testWidgets('"Concluir e registrar 4 h" conclui sem perguntar', (
+      tester,
+    ) async {
       final adaptador = await _abrirTimer(
         tester,
         jsonImediata(iniciadaHa: const Duration(hours: 5)),
@@ -93,8 +104,9 @@ void main() {
       expect(_acoes(adaptador), ['/sessoes/12/concluir']);
     });
 
-    testWidgets('"Descartar sessão" confirma e cancela a sessão',
-        (tester) async {
+    testWidgets('"Descartar sessão" confirma e cancela a sessão', (
+      tester,
+    ) async {
       final adaptador = await _abrirTimer(
         tester,
         jsonImediata(iniciadaHa: const Duration(hours: 5)),
@@ -126,7 +138,10 @@ void main() {
   });
 
   testWidgets('longe do teto: sem aviso', (tester) async {
-    await _abrirTimer(tester, jsonImediata(iniciadaHa: const Duration(minutes: 20)));
+    await _abrirTimer(
+      tester,
+      jsonImediata(iniciadaHa: const Duration(minutes: 20)),
+    );
 
     expect(find.textContaining('para o limite de 4 h'), findsNothing);
     expect(find.text('Concluir sessão'), findsOneWidget);

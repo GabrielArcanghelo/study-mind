@@ -7,18 +7,13 @@ import 'package:study_mind/features/auth/presentation/screens/login_screen.dart'
 import '../../helpers/fakes.dart';
 
 void main() {
-  Future<void> abrirLogin(
-    WidgetTester tester, {
-    bool senhaRedefinida = false,
-  }) {
+  Future<void> abrirLogin(WidgetTester tester, {bool senhaRedefinida = false}) {
     return tester.pumpWidget(
       ProviderScope(
         overrides: [
           tokenStorageProvider.overrideWithValue(TokenStorageFalso()),
         ],
-        child: MaterialApp(
-          home: LoginScreen(senhaRedefinida: senhaRedefinida),
-        ),
+        child: MaterialApp(home: LoginScreen(senhaRedefinida: senhaRedefinida)),
       ),
     );
   }
@@ -27,7 +22,10 @@ void main() {
     await abrirLogin(tester);
 
     expect(find.text('Esqueci minha senha'), findsOneWidget);
-    expect(find.text('Senha redefinida! Entre com a nova senha.'), findsNothing);
+    expect(
+      find.text('Senha redefinida! Entre com a nova senha.'),
+      findsNothing,
+    );
   });
 
   testWidgets('depois de redefinir, mostra o aviso de sucesso', (tester) async {

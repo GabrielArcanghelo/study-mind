@@ -115,7 +115,10 @@ class _Alternativa extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.coresSM;
     final tema = Theme.of(context);
-    final (fundo, borda, frente, icone, rotulo) = switch ((correta, escolhida)) {
+    final (fundo, borda, frente, icone, rotulo) = switch ((
+      correta,
+      escolhida,
+    )) {
       (true, true) => (
         c.sucessoSuave,
         c.sucesso,

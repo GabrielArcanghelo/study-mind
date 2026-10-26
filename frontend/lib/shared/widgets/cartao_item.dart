@@ -81,7 +81,11 @@ class CartaoItem extends StatelessWidget {
                 else
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Icon(AppIcones.avancar, size: 20, color: c.textoSuave),
+                    child: Icon(
+                      AppIcones.avancar,
+                      size: 20,
+                      color: c.textoSuave,
+                    ),
                   ),
               ],
             ),

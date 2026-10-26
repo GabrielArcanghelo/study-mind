@@ -32,7 +32,10 @@ void main() {
   });
 
   test('em andamento e hora de começar usam a primária', () {
-    for (final s in [SituacaoSessao.emAndamento, SituacaoSessao.horaDeComecar]) {
+    for (final s in [
+      SituacaoSessao.emAndamento,
+      SituacaoSessao.horaDeComecar,
+    ]) {
       expect(
         coresDaSituacao(s, c),
         CoresEtiqueta(fundo: c.primaria, texto: c.noPrimaria),

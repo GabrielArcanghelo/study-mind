@@ -33,14 +33,17 @@ const _resultado = {
     }
     return revisarStatus == 200
         ? const RespostaFalsa(200, _resultado)
-        : RespostaFalsa(revisarStatus, const {'erro': 'Flashcard não encontrado.'});
+        : RespostaFalsa(revisarStatus, const {
+            'erro': 'Flashcard não encontrado.',
+          });
   });
   final dio = Dio(ApiClient.opcoesBase('http://servidor.teste'))
     ..httpClientAdapter = adaptador;
   final container = ProviderContainer.test(
     overrides: [
-      flashcardsRepositoryProvider
-          .overrideWithValue(FlashcardsRepository(ApiClient(dio))),
+      flashcardsRepositoryProvider.overrideWithValue(
+        FlashcardsRepository(ApiClient(dio)),
+      ),
     ],
   );
   return (container: container, adaptador: adaptador);
@@ -68,31 +71,34 @@ void main() {
     expect(adaptador.requisicoes.single.uri.query, isEmpty);
   });
 
-  test('avaliar só funciona depois de virar e avança contando acertos', () async {
-    final (:container, :adaptador) = _montar();
-    await _iniciar(container, 5);
-    final controller = container.read(sessaoRevisaoProvider(5).notifier);
-    EstadoRevisao estado() => container.read(sessaoRevisaoProvider(5)).value!;
+  test(
+    'avaliar só funciona depois de virar e avança contando acertos',
+    () async {
+      final (:container, :adaptador) = _montar();
+      await _iniciar(container, 5);
+      final controller = container.read(sessaoRevisaoProvider(5).notifier);
+      EstadoRevisao estado() => container.read(sessaoRevisaoProvider(5)).value!;
 
-    // Sem virar, nada é enviado.
-    await controller.avaliar(QualidadeRevisao.bom);
-    expect(adaptador.chamadasPara('/flashcards/1/revisar'), 0);
+      // Sem virar, nada é enviado.
+      await controller.avaliar(QualidadeRevisao.bom);
+      expect(adaptador.chamadasPara('/flashcards/1/revisar'), 0);
 
-    controller.virar();
-    await controller.avaliar(QualidadeRevisao.bom);
-    expect(estado().indice, 1);
-    expect(estado().virado, isFalse);
-    expect(estado().lembrados, 1);
+      controller.virar();
+      await controller.avaliar(QualidadeRevisao.bom);
+      expect(estado().indice, 1);
+      expect(estado().virado, isFalse);
+      expect(estado().lembrados, 1);
 
-    controller.virar();
-    await controller.avaliar(QualidadeRevisao.naoLembrei);
-    expect(estado().terminou, isTrue);
-    expect(estado().revisados, 2);
-    expect(estado().lembrados, 1);
+      controller.virar();
+      await controller.avaliar(QualidadeRevisao.naoLembrei);
+      expect(estado().terminou, isTrue);
+      expect(estado().revisados, 2);
+      expect(estado().lembrados, 1);
 
-    expect(adaptador.chamadasPara('/flashcards/1/revisar'), 1);
-    expect(adaptador.chamadasPara('/flashcards/3/revisar'), 1);
-  });
+      expect(adaptador.chamadasPara('/flashcards/1/revisar'), 1);
+      expect(adaptador.chamadasPara('/flashcards/3/revisar'), 1);
+    },
+  );
 
   test('erro ao avaliar mantém o card e guarda o erro', () async {
     final (:container, adaptador: _) = _montar(revisarStatus: 404);

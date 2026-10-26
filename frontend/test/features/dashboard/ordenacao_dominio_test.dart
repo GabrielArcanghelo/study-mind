@@ -8,10 +8,10 @@ import 'package:study_mind/features/metas/data/models/metas.dart';
 typedef _Item = ({String nome, double? coeficiente});
 
 List<String> _ordenar(List<_Item> itens) => ordenarPorDominio(
-      itens,
-      coeficiente: (item) => item.coeficiente,
-      nome: (item) => item.nome,
-    ).map((item) => item.nome).toList();
+  itens,
+  coeficiente: (item) => item.coeficiente,
+  nome: (item) => item.nome,
+).map((item) => item.nome).toList();
 
 DominioAssunto _assunto(int id, String nome, double? coeficiente) =>
     DominioAssunto(
@@ -26,15 +26,14 @@ DominioMateria _materia(
   String nome,
   double? media,
   List<DominioAssunto> assuntos,
-) =>
-    DominioMateria(
-      id: id,
-      nome: nome,
-      coeficienteMedio: media,
-      assuntosEstudados: assuntos.where((a) => a.estudado).length,
-      totalAssuntos: assuntos.length,
-      assuntos: assuntos,
-    );
+) => DominioMateria(
+  id: id,
+  nome: nome,
+  coeficienteMedio: media,
+  assuntosEstudados: assuntos.where((a) => a.estudado).length,
+  totalAssuntos: assuntos.length,
+  assuntos: assuntos,
+);
 
 void main() {
   group('ordenarPorDominio', () {
@@ -49,16 +48,19 @@ void main() {
       );
     });
 
-    test('não estudados (null) ficam no final, mesmo com coeficiente 0 antes', () {
-      expect(
-        _ordenar([
-          (nome: 'Nunca estudado', coeficiente: null),
-          (nome: 'Alta', coeficiente: 90),
-          (nome: 'Zerado pelo decaimento', coeficiente: 0),
-        ]),
-        ['Zerado pelo decaimento', 'Alta', 'Nunca estudado'],
-      );
-    });
+    test(
+      'não estudados (null) ficam no final, mesmo com coeficiente 0 antes',
+      () {
+        expect(
+          _ordenar([
+            (nome: 'Nunca estudado', coeficiente: null),
+            (nome: 'Alta', coeficiente: 90),
+            (nome: 'Zerado pelo decaimento', coeficiente: 0),
+          ]),
+          ['Zerado pelo decaimento', 'Alta', 'Nunca estudado'],
+        );
+      },
+    );
 
     test('o nome desempata, sem diferenciar maiúsculas', () {
       expect(
@@ -111,11 +113,16 @@ void main() {
 
     final ordenado = ordenarDashboard(dashboard);
 
-    expect(ordenado.materias.map((m) => m.nome), ['Química', 'Matemática', 'Física']);
-    expect(
-      ordenado.materia(2)!.assuntos.map((a) => a.nome),
-      ['Álgebra', 'Frações', 'Equações'],
-    );
+    expect(ordenado.materias.map((m) => m.nome), [
+      'Química',
+      'Matemática',
+      'Física',
+    ]);
+    expect(ordenado.materia(2)!.assuntos.map((a) => a.nome), [
+      'Álgebra',
+      'Frações',
+      'Equações',
+    ]);
     expect(identical(ordenado.sequencia, sequencia), isTrue);
     expect(identical(ordenado.metas, metas), isTrue);
   });

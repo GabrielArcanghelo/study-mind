@@ -6,8 +6,9 @@ import 'package:study_mind/features/dashboard/presentation/widgets/grafico_domin
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
-  testWidgets('desenha uma barra por item, com rótulos e resumo acessível',
-      (tester) async {
+  testWidgets('desenha uma barra por item, com rótulos e resumo acessível', (
+    tester,
+  ) async {
     final semantica = tester.ensureSemantics();
     await tester.pumpWidget(
       const MaterialApp(

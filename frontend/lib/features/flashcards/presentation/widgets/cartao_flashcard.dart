@@ -137,7 +137,11 @@ class _Face extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(AppIcones.virarCartao, size: 16, color: c.textoSuave),
+                        Icon(
+                          AppIcones.virarCartao,
+                          size: 16,
+                          color: c.textoSuave,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'Toque para ver a resposta',
@@ -177,9 +181,8 @@ class _DicaAvaliacao extends StatelessWidget {
             child: Text(
               'Seja honesto na avaliação: é ela que define quando este card '
               'volta (SM-2).',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: c.texto2,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: c.texto2),
             ),
           ),
         ],

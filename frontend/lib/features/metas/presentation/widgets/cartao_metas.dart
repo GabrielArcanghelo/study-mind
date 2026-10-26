@@ -59,7 +59,10 @@ class _Convite extends StatelessWidget {
       children: [
         Row(
           children: [
-            const IconeEmQuadrado(icone: AppIcones.metas, tom: TomFuncao.sucesso),
+            const IconeEmQuadrado(
+              icone: AppIcones.metas,
+              tom: TomFuncao.sucesso,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -103,7 +106,11 @@ class _Progresso extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(AppIcones.metas, color: context.coresSM.sucessoTexto, size: 20),
+            Icon(
+              AppIcones.metas,
+              color: context.coresSM.sucessoTexto,
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text('Metas de estudo', style: tema.textTheme.titleLarge),

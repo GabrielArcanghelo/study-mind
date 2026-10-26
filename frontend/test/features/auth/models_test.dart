@@ -3,7 +3,11 @@ import 'package:study_mind/features/auth/data/models/sessao_login.dart';
 import 'package:study_mind/features/auth/data/models/usuario.dart';
 
 void main() {
-  const jsonUsuario = {'id': 7, 'nome': 'Maria da Silva', 'email': 'maria@exemplo.com'};
+  const jsonUsuario = {
+    'id': 7,
+    'nome': 'Maria da Silva',
+    'email': 'maria@exemplo.com',
+  };
 
   group('Usuario', () {
     test('fromJson lê os campos do back-end', () {
