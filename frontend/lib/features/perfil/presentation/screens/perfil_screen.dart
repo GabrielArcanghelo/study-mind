@@ -14,6 +14,7 @@ import '../../providers/perfil_provider.dart';
 import '../widgets/cabecalho_perfil.dart';
 import '../widgets/dialogo_excluir_conta.dart';
 import '../widgets/formulario_nome.dart';
+import '../widgets/seletor_tema.dart';
 import '../../../../core/theme/app_icones.dart';
 import '../../../../core/theme/app_medidas.dart';
 import '../../../../core/theme/cores_study_mind.dart';
@@ -84,6 +85,8 @@ class _Conteudo extends StatelessWidget {
                 child: FormularioNome(usuario: usuario),
               ),
             ),
+            const SizedBox(height: 16),
+            const SeletorTema(),
             const SizedBox(height: 16),
             const _AcoesDaConta(),
           ],

@@ -57,6 +57,9 @@ abstract final class AppIcones {
   static const IconData redefinirSenha = LucideIcons.keyRound;
   static const IconData codigo = LucideIcons.hash;
   static const IconData sair = LucideIcons.logOut;
+  static const IconData temaSistema = LucideIcons.monitorSmartphone;
+  static const IconData temaClaro = LucideIcons.sun;
+  static const IconData temaEscuro = LucideIcons.moon;
   static const IconData excluirConta = LucideIcons.userX;
   static const IconData mostrarSenha = LucideIcons.eye;
   static const IconData ocultarSenha = LucideIcons.eyeOff;
