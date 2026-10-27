@@ -13,6 +13,7 @@ import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/dialogo_confirmacao.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
+import '../../../../shared/widgets/pausa_ao_ocultar.dart';
 import '../../data/models/questionario.dart';
 import '../../providers/questionarios_provider.dart';
 import '../widgets/cartao_questao.dart';
@@ -56,7 +57,7 @@ class ResponderQuestionarioScreen extends ConsumerWidget {
       resolucaoQuestionarioProvider(questionarioId).notifier,
     );
 
-    return Scaffold(
+    final tela = Scaffold(
       appBar: CabecalhoTela(
         titulo: resolucao.corrigido ? 'Resultado' : 'Questionário',
         subtitulo: switch (questionario.value?.questoes.length) {
@@ -101,12 +102,19 @@ class ResponderQuestionarioScreen extends ConsumerWidget {
           return _Respondendo(
             questionario: questionario,
             estado: resolucao,
+            aoFocar: controller.focar,
             aoEscolher: controller.escolher,
             aoEnviar: () =>
                 _enviar(context, controller, questionario, resolucao),
           );
         },
       ),
+    );
+    // App em segundo plano ou aba oculta não conta como tempo na questão.
+    return PausaAoOcultar(
+      aoOcultar: controller.pausar,
+      aoMostrar: controller.retomar,
+      child: tela,
     );
   }
 
@@ -132,22 +140,80 @@ class ResponderQuestionarioScreen extends ConsumerWidget {
   }
 }
 
-class _Respondendo extends StatelessWidget {
+class _Respondendo extends StatefulWidget {
   const _Respondendo({
     required this.questionario,
     required this.estado,
+    required this.aoFocar,
     required this.aoEscolher,
     required this.aoEnviar,
   });
 
   final Questionario questionario;
   final EstadoResolucao estado;
+
+  /// Chamado com a questão em foco sempre que a lista rola.
+  final ValueChanged<int> aoFocar;
   final void Function(int idQuestao, String alternativa) aoEscolher;
   final VoidCallback aoEnviar;
 
   @override
+  State<_Respondendo> createState() => _RespondendoState();
+}
+
+class _RespondendoState extends State<_Respondendo> {
+  final _areaLista = GlobalKey();
+  final _chaves = <int, GlobalKey>{};
+
+  @override
+  void initState() {
+    super.initState();
+    // A primeira questão já entra em foco quando a lista aparece.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _atualizarFoco());
+  }
+
+  GlobalKey _chaveDa(int idQuestao) =>
+      _chaves.putIfAbsent(idQuestao, GlobalKey.new);
+
+  /// Questão em foco: a que cruza a linha a 1/3 da altura visível da lista.
+  /// Se a linha cair no espaço entre dois cartões, vale a mais próxima.
+  /// Cartões fora da tela não foram construídos e ficam de fora.
+  void _atualizarFoco() {
+    if (!mounted) return;
+    final area = _areaLista.currentContext?.findRenderObject() as RenderBox?;
+    if (area == null || !area.hasSize) return;
+    final linha = area.localToGlobal(Offset.zero).dy + area.size.height / 3;
+
+    int? emFoco;
+    var menorDistancia = double.infinity;
+    for (final MapEntry(key: id, value: chave) in _chaves.entries) {
+      final cartao = chave.currentContext?.findRenderObject() as RenderBox?;
+      if (cartao == null || !cartao.attached || !cartao.hasSize) continue;
+      final topo = cartao.localToGlobal(Offset.zero).dy;
+      final base = topo + cartao.size.height;
+      final distancia = linha < topo
+          ? topo - linha
+          : (linha > base ? linha - base : 0.0);
+      if (distancia < menorDistancia) {
+        menorDistancia = distancia;
+        emFoco = id;
+      }
+    }
+    if (emFoco != null) widget.aoFocar(emFoco);
+  }
+
+  bool _aoNotificar(Notification notificacao) {
+    if (notificacao is ScrollNotification ||
+        notificacao is ScrollMetricsNotification) {
+      _atualizarFoco();
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final questoes = questionario.questoes;
+    final questoes = widget.questionario.questoes;
+    final estado = widget.estado;
     final respondidas = estado.escolhas.length;
     final erro = estado.erroEnvio;
 
@@ -158,21 +224,26 @@ class _Respondendo extends StatelessWidget {
           children: [
             if (estado.enviando) const LinearProgressIndicator(),
             Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                itemCount: questoes.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 14),
-                itemBuilder: (context, indice) {
-                  final questao = questoes[indice];
-                  return CartaoQuestao(
-                    numero: indice + 1,
-                    questao: questao,
-                    escolhida: estado.escolhas[questao.id],
-                    habilitado: !estado.enviando,
-                    aoEscolher: (alternativa) =>
-                        aoEscolher(questao.id, alternativa),
-                  );
-                },
+              child: NotificationListener<Notification>(
+                onNotification: _aoNotificar,
+                child: ListView.separated(
+                  key: _areaLista,
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  itemCount: questoes.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 14),
+                  itemBuilder: (context, indice) {
+                    final questao = questoes[indice];
+                    return CartaoQuestao(
+                      key: _chaveDa(questao.id),
+                      numero: indice + 1,
+                      questao: questao,
+                      escolhida: estado.escolhas[questao.id],
+                      habilitado: !estado.enviando,
+                      aoEscolher: (alternativa) =>
+                          widget.aoEscolher(questao.id, alternativa),
+                    );
+                  },
+                ),
               ),
             ),
             // Barra fixa no rodapé: progresso e envio sempre visíveis.
@@ -219,7 +290,7 @@ class _Respondendo extends StatelessWidget {
                             // (o back-end recusa a lista vazia).
                             onPressed: respondidas == 0 || estado.enviando
                                 ? null
-                                : aoEnviar,
+                                : widget.aoEnviar,
                             child: const Text('Enviar'),
                           ),
                         ],

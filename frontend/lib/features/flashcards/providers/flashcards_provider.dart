@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/theme/dificuldade.dart';
+import '../../../core/utils/cronometro_pausavel.dart';
 import '../../../shared/providers/acao_controller.dart';
+import '../../../shared/providers/relogio_provider.dart';
 import '../../materias/data/models/assunto.dart';
 import '../data/flashcards_repository.dart';
 import '../data/models/cartao_revisao.dart';
@@ -120,9 +122,14 @@ class SessaoRevisaoController extends AsyncNotifier<EstadoRevisao> {
 
   final int? idAssunto;
 
-  /// Mede quanto o aluno levou para responder cada card
-  /// (enviado como `tempo_resposta_segundos`).
-  final _cronometro = Stopwatch();
+  /// Mede o tempo de **lembrar** de cada card: da pergunta na tela até
+  /// "Mostrar resposta" (enviado como `tempo_resposta_segundos`). O tempo
+  /// lendo a resposta e escolhendo a nota não entra.
+  /// Criado uma vez (`late`: só na primeira leitura, quando o `ref` já
+  /// existe) e zerado a cada carga da fila, para não perder uma pausa.
+  late final _cronometro = CronometroPausavel(
+    relogio: ref.read(relogioProvider),
+  );
 
   @override
   Future<EstadoRevisao> build() async {
@@ -133,17 +140,23 @@ class SessaoRevisaoController extends AsyncNotifier<EstadoRevisao> {
     final cartoes = idAssunto == null
         ? fila
         : fila.where((cartao) => cartao.idAssunto == idAssunto).toList();
-    _cronometro
-      ..reset()
-      ..start();
+    _cronometro.zerar();
+    if (cartoes.isNotEmpty) _cronometro.focar(cartoes.first.id);
     return EstadoRevisao(cartoes: cartoes);
   }
 
   void virar() {
     final atual = state.value;
-    if (atual == null || atual.terminou || atual.virado) return;
+    final cartao = atual?.atual;
+    if (atual == null || cartao == null || atual.virado) return;
+    _cronometro.marcar(cartao.id);
     state = AsyncData(atual.copiarCom(virado: true));
   }
+
+  /// App em segundo plano ou aba oculta: não conta como tempo de lembrar.
+  void pausar() => _cronometro.pausar();
+
+  void retomar() => _cronometro.retomar();
 
   Future<void> avaliar(QualidadeRevisao qualidade) async {
     final atual = state.value;
@@ -159,7 +172,7 @@ class SessaoRevisaoController extends AsyncNotifier<EstadoRevisao> {
           .revisar(
             id: cartao.id,
             qualidade: qualidade,
-            tempoRespostaSegundos: _cronometro.elapsed.inSeconds,
+            tempoRespostaSegundos: _cronometro.segundosAteMarca(cartao.id),
           );
     } on Object catch (erro) {
       if (ref.mounted) {
@@ -177,8 +190,7 @@ class SessaoRevisaoController extends AsyncNotifier<EstadoRevisao> {
         lembrados: atual.lembrados + (qualidade.lembrou ? 1 : 0),
       ),
     );
-    _cronometro
-      ..reset()
-      ..start();
+    final proximo = state.value?.atual;
+    if (proximo != null) _cronometro.focar(proximo.id);
   }
 }

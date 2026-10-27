@@ -14,6 +14,7 @@ import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/icone_em_quadrado.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
+import '../../../../shared/widgets/pausa_ao_ocultar.dart';
 import '../../../materias/providers/materias_provider.dart';
 import '../../data/models/qualidade_revisao.dart';
 import '../../providers/flashcards_provider.dart';
@@ -62,7 +63,7 @@ class RevisaoScreen extends ConsumerWidget {
     final emAndamento =
         estado != null && estado.cartoes.isNotEmpty && !estado.terminou;
 
-    return Scaffold(
+    final tela = Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -124,6 +125,12 @@ class RevisaoScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+    // App em segundo plano ou aba oculta não conta como tempo de lembrar.
+    return PausaAoOcultar(
+      aoOcultar: () => ref.read(provider.notifier).pausar(),
+      aoMostrar: () => ref.read(provider.notifier).retomar(),
+      child: tela,
     );
   }
 }

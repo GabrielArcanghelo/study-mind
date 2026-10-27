@@ -57,9 +57,13 @@ class QuestionariosRepository {
   /// como erradas, mas assim o back-end devolve o gabarito e a explicação de
   /// todas. E como cada questão aparece uma única vez, nunca há id repetido
   /// (que o back-end recusa com 400).
+  ///
+  /// [tempos] (id da questão → segundos) vai como `tempo_resposta_segundos`
+  /// só nas questões que têm tempo.
   Future<ResultadoQuestionario> responder({
     required Questionario questionario,
     required Map<int, String> escolhas,
+    Map<int, int> tempos = const {},
   }) async {
     final dados = await _api.post(
       '/questionarios/${questionario.id}/responder',
@@ -69,6 +73,7 @@ class QuestionariosRepository {
             {
               'id_questao': questao.id,
               'alternativa_selecionada': escolhas[questao.id],
+              'tempo_resposta_segundos': ?tempos[questao.id],
             },
         ],
       },

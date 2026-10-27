@@ -5,6 +5,7 @@ import 'package:study_mind/core/api/api_client.dart';
 import 'package:study_mind/features/questionarios/data/models/questionario.dart';
 import 'package:study_mind/features/questionarios/data/questionarios_repository.dart';
 import 'package:study_mind/features/questionarios/providers/questionarios_provider.dart';
+import 'package:study_mind/shared/providers/relogio_provider.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -16,7 +17,10 @@ const _questionario = Questionario(
   ],
 );
 
-ProviderContainer _montar(AdaptadorFalso adaptador) {
+ProviderContainer _montar(
+  AdaptadorFalso adaptador, {
+  DateTime Function()? relogio,
+}) {
   final dio = Dio(ApiClient.opcoesBase('http://servidor.teste'))
     ..httpClientAdapter = adaptador;
   final container = ProviderContainer.test(
@@ -24,6 +28,7 @@ ProviderContainer _montar(AdaptadorFalso adaptador) {
       questionariosRepositoryProvider.overrideWithValue(
         QuestionariosRepository(ApiClient(dio)),
       ),
+      if (relogio != null) relogioProvider.overrideWithValue(relogio),
     ],
   );
   // Mantém o provider autoDispose vivo durante o teste.
@@ -66,6 +71,83 @@ void main() {
     controller.refazer();
     expect(estado().corrigido, isFalse);
     expect(estado().escolhas, isEmpty);
+  });
+
+  test('envia o tempo em foco até a última troca de alternativa', () async {
+    var agora = DateTime.utc(2026, 10, 28, 12);
+    void passar(int segundos) => agora = agora.add(Duration(seconds: segundos));
+    final adaptador = AdaptadorFalso(
+      (_) async => const RespostaFalsa(200, {
+        'id_tentativa': 1,
+        'pontuacao': 50,
+        'acertos': 1,
+        'total_questoes': 2,
+        'detalhes': [],
+      }),
+    );
+    final container = _montar(adaptador, relogio: () => agora);
+    final controller = container.read(
+      resolucaoQuestionarioProvider(7).notifier,
+    );
+
+    controller.focar(31);
+    passar(12);
+    controller.escolher(31, 'A');
+    passar(5);
+    controller.escolher(31, 'A'); // mesma alternativa: não é escolha nova
+    controller.focar(32); // rolou até a questão 2 e não respondeu
+    passar(40);
+    controller.focar(31); // voltou e trocou de ideia
+    passar(3);
+    controller.escolher(31, 'B');
+    passar(60); // releu sem trocar: não soma
+    controller.focar(32);
+
+    await controller.enviar(_questionario);
+
+    final respostas =
+        (adaptador.requisicoes.single.data as Map)['respostas'] as List;
+    expect(respostas, [
+      {
+        'id_questao': 31,
+        'alternativa_selecionada': 'B',
+        'tempo_resposta_segundos': 20,
+      },
+      // Em branco: sem tempo (o back-end grava NULL).
+      {'id_questao': 32, 'alternativa_selecionada': null},
+    ]);
+  });
+
+  test('refazer zera os tempos', () async {
+    var agora = DateTime.utc(2026, 10, 28, 12);
+    final adaptador = AdaptadorFalso(
+      (_) async => const RespostaFalsa(200, {
+        'id_tentativa': 1,
+        'pontuacao': 0,
+        'acertos': 0,
+        'total_questoes': 2,
+        'detalhes': [],
+      }),
+    );
+    final container = _montar(adaptador, relogio: () => agora);
+    final controller = container.read(
+      resolucaoQuestionarioProvider(7).notifier,
+    );
+
+    controller.focar(31);
+    agora = agora.add(const Duration(seconds: 50));
+    controller.escolher(31, 'A');
+    await controller.enviar(_questionario);
+    controller.refazer();
+
+    controller.focar(31);
+    agora = agora.add(const Duration(seconds: 4));
+    controller.escolher(31, 'A');
+    await controller.enviar(_questionario);
+
+    final respostas =
+        (adaptador.requisicoes.last.data as Map)['respostas'] as List;
+    expect((respostas.first as Map)['tempo_resposta_segundos'], 4);
   });
 
   test('sem nenhuma escolha não envia', () async {

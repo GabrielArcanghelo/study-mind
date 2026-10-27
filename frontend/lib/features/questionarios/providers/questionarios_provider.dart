@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/theme/dificuldade.dart';
+import '../../../core/utils/cronometro_pausavel.dart';
 import '../../../shared/providers/acao_controller.dart';
+import '../../../shared/providers/relogio_provider.dart';
 import '../../materias/data/models/assunto.dart';
 import '../data/models/questionario.dart';
 import '../data/models/questionario_resumo.dart';
@@ -101,11 +103,31 @@ class ResolucaoQuestionarioController extends Notifier<EstadoResolucao> {
 
   final int idQuestionario;
 
+  /// Tempo em foco de cada questão até a última escolha de alternativa
+  /// (enviado como `tempo_resposta_segundos`). `late`: criado na primeira
+  /// leitura, quando o `ref` já existe.
+  late final _cronometro = CronometroPausavel(
+    relogio: ref.read(relogioProvider),
+  );
+
   @override
   EstadoResolucao build() => const EstadoResolucao();
 
+  /// A tela avisa qual questão está em foco enquanto o aluno rola a lista.
+  void focar(int idQuestao) {
+    if (!state.corrigido) _cronometro.focar(idQuestao);
+  }
+
+  /// App em segundo plano ou aba oculta: não conta como tempo na questão.
+  void pausar() => _cronometro.pausar();
+
+  void retomar() => _cronometro.retomar();
+
   void escolher(int idQuestao, String alternativa) {
     if (state.corrigido || state.enviando) return;
+    // Tocar de novo na mesma alternativa não é uma escolha nova.
+    if (state.escolhas[idQuestao] == alternativa) return;
+    _cronometro.marcar(idQuestao);
     state = EstadoResolucao(
       escolhas: {...state.escolhas, idQuestao: alternativa},
     );
@@ -119,7 +141,14 @@ class ResolucaoQuestionarioController extends Notifier<EstadoResolucao> {
     try {
       final resultado = await ref
           .read(questionariosRepositoryProvider)
-          .responder(questionario: questionario, escolhas: escolhas);
+          .responder(
+            questionario: questionario,
+            escolhas: escolhas,
+            tempos: {
+              for (final id in escolhas.keys)
+                id: ?_cronometro.segundosAteMarca(id),
+            },
+          );
       if (ref.mounted) {
         state = EstadoResolucao(escolhas: escolhas, resultado: resultado);
       }
@@ -132,5 +161,8 @@ class ResolucaoQuestionarioController extends Notifier<EstadoResolucao> {
 
   /// Limpa escolhas e resultado: o mesmo questionário pode ser feito de novo
   /// (cada envio vira uma nova tentativa no back-end).
-  void refazer() => state = const EstadoResolucao();
+  void refazer() {
+    _cronometro.zerar();
+    state = const EstadoResolucao();
+  }
 }

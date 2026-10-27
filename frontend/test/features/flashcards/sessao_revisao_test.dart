@@ -5,6 +5,7 @@ import 'package:study_mind/core/api/api_client.dart';
 import 'package:study_mind/features/flashcards/data/flashcards_repository.dart';
 import 'package:study_mind/features/flashcards/data/models/qualidade_revisao.dart';
 import 'package:study_mind/features/flashcards/providers/flashcards_provider.dart';
+import 'package:study_mind/shared/providers/relogio_provider.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -26,6 +27,7 @@ const _resultado = {
 /// e o adaptador (para conferir as requisições).
 ({ProviderContainer container, AdaptadorFalso adaptador}) _montar({
   int revisarStatus = 200,
+  DateTime Function()? relogio,
 }) {
   final adaptador = AdaptadorFalso((opcoes) async {
     if (opcoes.path == '/flashcards/revisao') {
@@ -44,6 +46,7 @@ const _resultado = {
       flashcardsRepositoryProvider.overrideWithValue(
         FlashcardsRepository(ApiClient(dio)),
       ),
+      if (relogio != null) relogioProvider.overrideWithValue(relogio),
     ],
   );
   return (container: container, adaptador: adaptador);
@@ -99,6 +102,32 @@ void main() {
       expect(adaptador.chamadasPara('/flashcards/3/revisar'), 1);
     },
   );
+
+  test('envia o tempo de lembrar: até virar, sem o tempo da nota', () async {
+    var agora = DateTime.utc(2026, 10, 28, 12);
+    void passar(int segundos) => agora = agora.add(Duration(seconds: segundos));
+    final (:container, :adaptador) = _montar(relogio: () => agora);
+    await _iniciar(container, 5);
+    final controller = container.read(sessaoRevisaoProvider(5).notifier);
+
+    passar(8);
+    controller.virar(); // "Mostrar resposta"
+    passar(30); // lendo a resposta e escolhendo a nota: não entra
+    await controller.avaliar(QualidadeRevisao.bom);
+
+    passar(4);
+    controller.pausar(); // app em segundo plano
+    passar(120);
+    controller.retomar();
+    passar(2);
+    controller.virar();
+    await controller.avaliar(QualidadeRevisao.bom);
+
+    final tempos = adaptador.requisicoes
+        .where((r) => r.path.endsWith('/revisar'))
+        .map((r) => (r.data as Map)['tempo_resposta_segundos']);
+    expect(tempos, [8, 6]);
+  });
 
   test('erro ao avaliar mantém o card e guarda o erro', () async {
     final (:container, adaptador: _) = _montar(revisarStatus: 404);
