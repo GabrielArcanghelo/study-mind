@@ -208,8 +208,22 @@ class _SecaoDominio extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Domínio por matéria', style: tema.textTheme.titleLarge),
-        const SizedBox(height: 2),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Domínio por matéria',
+                style: tema.textTheme.titleLarge,
+              ),
+            ),
+            // Link de texto, no lugar do "Ver tudo" do design (03-Inicio).
+            TextButton.icon(
+              onPressed: () => context.go(Rotas.desempenho()),
+              icon: const Icon(AppIcones.desempenho, size: 18),
+              label: const Text('Ver desempenho'),
+            ),
+          ],
+        ),
         Text(
           'Começando pelo que mais precisa de estudo.',
           style: tema.textTheme.bodySmall,

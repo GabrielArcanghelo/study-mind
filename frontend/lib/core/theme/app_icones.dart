@@ -22,6 +22,7 @@ abstract final class AppIcones {
   static const IconData assunto = LucideIcons.bookmark;
   static const IconData dominio = LucideIcons.chartLine;
   static const IconData dominioCaindo = LucideIcons.trendingDown;
+  static const IconData desempenho = LucideIcons.chartColumn;
   static const IconData virarCartao = LucideIcons.repeat;
   static const IconData revisar = LucideIcons.rotateCcw;
 

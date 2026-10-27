@@ -43,6 +43,14 @@ abstract final class Rotas {
   /// Detalhamento do domínio de uma matéria (aninhada na aba Início).
   static String dominioMateria(int materiaId) => '$inicio/materias/$materiaId';
 
+  /// Desempenho × tempo de resposta (aninhada na aba Início). Os [filtros]
+  /// (`semanas`, `materia`, `tipo`, `dificuldade`) vão na URL e sobrevivem
+  /// à recarga da página; sem eles, vale "8 semanas, tudo".
+  static String desempenho([Map<String, String> filtros = const {}]) => Uri(
+    path: '$inicio/desempenho',
+    queryParameters: filtros.isEmpty ? null : filtros,
+  ).toString();
+
   // Rotas aninhadas da aba Estudar. Os ids na URL permitem reconstruir a tela
   // após recarregar a página no navegador.
   static String materia(int materiaId) => '$estudar/materias/$materiaId';

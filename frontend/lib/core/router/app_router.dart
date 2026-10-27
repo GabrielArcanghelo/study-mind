@@ -11,6 +11,8 @@ import '../../features/auth/providers/auth_provider.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/dashboard/presentation/screens/dominio_materia_screen.dart';
 import '../../features/dashboard/presentation/screens/inicio_screen.dart';
+import '../../features/desempenho/data/models/filtro_desempenho.dart';
+import '../../features/desempenho/presentation/screens/desempenho_screen.dart';
 import '../../features/anotacoes/presentation/screens/anotacao_detalhe_screen.dart';
 import '../../features/anotacoes/presentation/screens/anotacao_form_screen.dart';
 import '../../features/flashcards/presentation/screens/revisao_screen.dart';
@@ -104,6 +106,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'notificacoes',
                 builder: (_, _) => const NotificacoesScreen(),
+              ),
+              GoRoute(
+                path: 'desempenho',
+                builder: (_, estado) => DesempenhoScreen(
+                  filtro: FiltroDesempenho.daQuery(estado.uri.queryParameters),
+                ),
               ),
             ],
           ),
