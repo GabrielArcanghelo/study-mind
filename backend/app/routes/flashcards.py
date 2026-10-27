@@ -18,8 +18,10 @@ from ..models import Materia, Assunto, Flashcard, RevisaoFlashcard
 from ..services.gemini_service import gerar_flashcards, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
+from ..utils import datas
 from ..utils.datas import hoje_aluno
 from ..utils.dificuldade import validar_dificuldade
+from ..utils.tempo_resposta import validar_tempo_resposta
 flashcards_bp = Blueprint(
     "flashcards", __name__, url_prefix="/materias/<int:id_materia>/assuntos/<int:id_assunto>/flashcards"
 )
@@ -170,6 +172,10 @@ def revisar_flashcard(id_flashcard):
     O aluno, depois de tentar lembrar a resposta, se autoavalia de 0 a 5
     (0 = esqueci completamente, 5 = lembrei na hora, sem esforço). É essa
     nota que alimenta o SM-2 e decide quando o flashcard volta a aparecer.
+
+    tempo_resposta_segundos (opcional, 0 a 600) é o tempo de LEMBRAR: da
+    pergunta na tela até o aluno tocar em "Mostrar resposta". O tempo lendo a
+    resposta e escolhendo a nota não entra.
     """
     id_usuario = int(get_jwt_identity())
 
@@ -182,6 +188,10 @@ def revisar_flashcard(id_flashcard):
 
     if qualidade is None or not isinstance(qualidade, int) or not (0 <= qualidade <= 5):
         return jsonify({"erro": "O campo qualidade é obrigatório e deve ser um inteiro de 0 a 5."}), 400
+
+    tempo_resposta, erro = validar_tempo_resposta(dados.get("tempo_resposta_segundos"))
+    if erro:
+        return jsonify({"erro": erro}), 400
 
     # ---- Algoritmo SM-2 ----
     #
@@ -225,7 +235,10 @@ def revisar_flashcard(id_flashcard):
     revisao = RevisaoFlashcard(
         id_flashcard=flashcard.id,
         qualidade=qualidade,
-        tempo_resposta_segundos=dados.get("tempo_resposta_segundos"),
+        tempo_resposta_segundos=tempo_resposta,
+        # Explícito (e não o default do model) para seguir o relógio único,
+        # que os testes conseguem simular.
+        revisado_em=datas.agora_utc(),
     )
     db.session.add(revisao)
     db.session.flush()  # grava a revisão na transação para o cálculo já enxergá-la

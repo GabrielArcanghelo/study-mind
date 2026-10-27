@@ -38,6 +38,7 @@ def create_app(config_class=Config):
     from .routes.chat import chat_bp
     from .routes.metas import metas_bp
     from .routes.perfil import perfil_bp
+    from .routes.desempenho import desempenho_bp
     from .erros import registrar_tratadores_de_erro
     from .services.tokens_service import registrar_verificacao_de_senha
     app.register_blueprint(auth_bp)
@@ -57,6 +58,7 @@ def create_app(config_class=Config):
     app.register_blueprint(chat_bp)
     app.register_blueprint(metas_bp)
     app.register_blueprint(perfil_bp)
+    app.register_blueprint(desempenho_bp)
 
     # Erros sempre em JSON ({"erro": "..."}), inclusive os do JWT.
     registrar_tratadores_de_erro(app)

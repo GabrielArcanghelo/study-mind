@@ -155,8 +155,11 @@ class RevisaoFlashcard(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_flashcard = db.Column(db.Integer, db.ForeignKey("flashcards.id", ondelete="CASCADE"), nullable=False)
-    revisado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    # index: a tela de desempenho (Bloco 16) filtra as revisões por período.
+    revisado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
     qualidade = db.Column(db.SmallInteger, nullable=False)
+    # Tempo de lembrar: da pergunta na tela até "Mostrar resposta" (0 a 600 s).
+    # NULL = revisão sem tempo, que fica fora da tela de desempenho.
     tempo_resposta_segundos = db.Column(db.Integer, nullable=True)
 
 
@@ -194,6 +197,8 @@ class QuestaoQuestionario(db.Model):
 
 class TentativaQuestionario(db.Model):
     __tablename__ = "tentativas_questionario"
+    # A tela de desempenho (Bloco 16) busca as tentativas do aluno por período.
+    __table_args__ = (db.Index("ix_tentativas_usuario_concluido", "id_usuario", "concluido_em"),)
 
     id = db.Column(db.Integer, primary_key=True)
     id_questionario = db.Column(db.Integer, db.ForeignKey("questionarios.id", ondelete="CASCADE"), nullable=False)
@@ -212,6 +217,9 @@ class RespostaQuestionario(db.Model):
     id_questao = db.Column(db.Integer, db.ForeignKey("questoes_questionario.id", ondelete="CASCADE"), nullable=False)
     alternativa_selecionada = db.Column(db.String(255), nullable=False)
     correta = db.Column(db.Boolean, nullable=False)
+    # Tempo em foco na questão até a última escolha de alternativa (0 a 600 s).
+    # NULL = resposta anterior ao Bloco 16, que fica fora da tela de desempenho.
+    tempo_resposta_segundos = db.Column(db.Integer, nullable=True)
 
 
 # ---------------------------------------------------------------------------

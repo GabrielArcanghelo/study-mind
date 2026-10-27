@@ -18,7 +18,9 @@ from ..models import (
 from ..services.gemini_service import gerar_questionario, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
+from ..utils import datas
 from ..utils.dificuldade import validar_dificuldade
+from ..utils.tempo_resposta import validar_tempo_resposta
 
 questionarios_bp = Blueprint(
     "questionarios", __name__, url_prefix="/materias/<int:id_materia>/assuntos/<int:id_assunto>/questionarios"
@@ -152,15 +154,21 @@ def responder_questionario(id_questionario):
     Corpo esperado:
     {
       "respostas": [
-        {"id_questao": 1, "alternativa_selecionada": "Texto da alternativa escolhida"},
+        {"id_questao": 1, "alternativa_selecionada": "Texto da alternativa escolhida",
+         "tempo_resposta_segundos": 25},
         ...
       ]
     }
+    tempo_resposta_segundos é opcional (0 a 600): tempo em foco na questão até
+    a última escolha de alternativa. Sem ele, a resposta fica fora da tela de
+    desempenho, mas a correção é a mesma.
+
     No máximo uma entrada por questão. Questões do questionário que não
     aparecerem aqui são tratadas como não respondidas (contam como erradas).
 
     Responde 400, sem gravar nada, se algum item não for objeto, se um
-    id_questao não pertencer a este questionário ou se aparecer repetido.
+    id_questao não pertencer a este questionário, se aparecer repetido ou se
+    o tempo for inválido.
     """
     id_usuario = int(get_jwt_identity())
 
@@ -182,6 +190,7 @@ def responder_questionario(id_questionario):
     # (pontuação acima de 100) e uma questão de outro questionário não deve
     # ser aceita. Recusar a requisição inteira é mais claro que ignorar em silêncio.
     ids_vistos = set()
+    tempos = {}
     for item in respostas_enviadas:
         if not isinstance(item, dict):
             return jsonify({"erro": "Cada item de respostas deve ser um objeto com id_questao e alternativa_selecionada."}), 400
@@ -194,11 +203,15 @@ def responder_questionario(id_questionario):
         if id_questao in ids_vistos:
             return jsonify({"erro": f"A questão {id_questao} foi respondida mais de uma vez."}), 400
         ids_vistos.add(id_questao)
+        tempos[id_questao], erro = validar_tempo_resposta(item.get("tempo_resposta_segundos"))
+        if erro:
+            return jsonify({"erro": f"Questão {id_questao}: {erro}"}), 400
 
     tentativa = TentativaQuestionario(
         id_questionario=questionario.id,
         id_usuario=id_usuario,
         pontuacao=0,  # calculado abaixo, depois de conferir todas as respostas
+        concluido_em=datas.agora_utc(),  # relógio único (simulável nos testes)
     )
     db.session.add(tentativa)
     db.session.flush()  # garante tentativa.id antes de criar as respostas vinculadas
@@ -219,6 +232,7 @@ def responder_questionario(id_questionario):
             id_questao=questao.id,
             alternativa_selecionada=alternativa_selecionada or "",
             correta=correta,
+            tempo_resposta_segundos=tempos[questao.id],
         ))
 
         detalhes.append({
