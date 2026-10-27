@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_providers.dart';
+import '../../../core/theme/dificuldade.dart';
 import '../../../shared/providers/acao_controller.dart';
 import '../../materias/data/models/assunto.dart';
 import '../data/models/questionario.dart';
@@ -43,6 +44,7 @@ class GerarQuestionarioController extends AcaoController {
   Future<Questionario?> gerar({
     required AssuntoRef assunto,
     required int quantidade,
+    Dificuldade dificuldade = Dificuldade.padrao,
   }) async {
     Questionario? criado;
     await executar(() async {
@@ -53,6 +55,7 @@ class GerarQuestionarioController extends AcaoController {
               materiaId: assunto.materiaId,
               assuntoId: assunto.assuntoId,
               quantidade: quantidade,
+              dificuldade: dificuldade,
             );
       } finally {
         // Também no erro: no tempo esgotado o back-end pode ter salvo mesmo assim.

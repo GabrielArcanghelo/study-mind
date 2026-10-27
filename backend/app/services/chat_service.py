@@ -33,6 +33,7 @@ from .metas_service import detalhar_progresso, obter_progresso_metas
 from .streak_service import obter_sequencia
 from ..utils import datas
 from ..utils.datas import agora_aluno, hoje_aluno, para_horario_aluno
+from ..utils.dificuldade import validar_dificuldade
 
 MAX_MENSAGENS_HISTORICO = 20   # só as últimas N mensagens vão para a IA (controla custo e tamanho)
 QUANTIDADE_PADRAO_QUESTOES = 10
@@ -55,6 +56,14 @@ DECLARACOES_FUNCOES = [
             "properties": {
                 "tema": {"type": "string", "description": "O assunto das questões, como o aluno pediu."},
                 "quantidade": {"type": "integer", "description": "Número de questões, de 1 a 20. Padrão: 10."},
+                "dificuldade": {
+                    "type": "string",
+                    "enum": ["facil", "medio", "dificil"],
+                    "description": (
+                        "Nível de dificuldade, só se o aluno pedir: facil (lembrar e compreender), "
+                        "medio (aplicar) ou dificil (analisar e avaliar). Omita para usar medio."
+                    ),
+                },
             },
             "required": ["tema"],
         },
@@ -78,6 +87,14 @@ DECLARACOES_FUNCOES = [
             "properties": {
                 "tema": {"type": "string", "description": "O tema dos flashcards, como o aluno pediu."},
                 "quantidade": {"type": "integer", "description": "Número de flashcards, de 1 a 30. Padrão: 10."},
+                "dificuldade": {
+                    "type": "string",
+                    "enum": ["facil", "medio", "dificil"],
+                    "description": (
+                        "Nível de dificuldade, só se o aluno pedir: facil (lembrar e compreender), "
+                        "medio (aplicar) ou dificil (analisar e avaliar). Omita para usar medio."
+                    ),
+                },
                 "id_assunto": {
                     "type": "integer",
                     "description": "Id do assunto do aluno onde salvar (obtido em listar_assuntos). Opcional se a conversa já tem um assunto.",
@@ -128,8 +145,11 @@ def _fn_gerar_questionario(args, ctx):
     except (TypeError, ValueError):
         quantidade = QUANTIDADE_PADRAO_QUESTOES
     quantidade = max(1, min(20, quantidade))
+    dificuldade, erro = validar_dificuldade(args.get("dificuldade"))
+    if erro:
+        return {"erro": erro}
 
-    itens = gerar_questionario(tema, None, quantidade)
+    itens = gerar_questionario(tema, None, quantidade, dificuldade)
     validos = [
         i for i in itens
         if isinstance(i, dict) and i.get("enunciado") and i.get("alternativas") and i.get("alternativa_correta")
@@ -143,7 +163,9 @@ def _fn_gerar_questionario(args, ctx):
     id_questionario = None
     id_assunto = ctx["conversa"].id_assunto
     if id_assunto:
-        questionario = Questionario(id_assunto=id_assunto, origem=OrigemQuestionario.ia)
+        questionario = Questionario(
+            id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade,
+        )
         db.session.add(questionario)
         db.session.flush()
         for item in validos:
@@ -159,6 +181,7 @@ def _fn_gerar_questionario(args, ctx):
 
     return {
         "tema": tema,
+        "dificuldade": dificuldade,
         "salvo": id_questionario is not None,
         "id_questionario": id_questionario,
         "questoes": validos,
@@ -202,6 +225,9 @@ def _fn_gerar_flashcards(args, ctx):
     except (TypeError, ValueError):
         quantidade = QUANTIDADE_PADRAO_QUESTOES
     quantidade = max(1, min(30, quantidade))
+    dificuldade, erro = validar_dificuldade(args.get("dificuldade"))
+    if erro:
+        return {"erro": erro}
 
     # Onde salvar: o assunto que a IA indicou (conferido contra os dados do
     # aluno, nunca confiamos cegamente no id) ou, se não indicou, o da conversa.
@@ -218,7 +244,7 @@ def _fn_gerar_flashcards(args, ctx):
     elif ctx["conversa"].id_assunto:
         id_assunto = ctx["conversa"].id_assunto
 
-    itens = gerar_flashcards(tema, None, quantidade)
+    itens = gerar_flashcards(tema, None, quantidade, dificuldade)
     validos = [i for i in itens if isinstance(i, dict) and i.get("pergunta") and i.get("resposta")]
     if not validos:
         return {"erro": "Não foi possível montar flashcards válidos para esse tema."}
@@ -230,11 +256,13 @@ def _fn_gerar_flashcards(args, ctx):
                 pergunta=item["pergunta"],
                 resposta=item["resposta"],
                 proxima_revisao=hoje_aluno(),
+                dificuldade=dificuldade,
             ))
         ctx["flashcards_criados"] += len(validos)
 
     resultado = {
         "tema": tema,
+        "dificuldade": dificuldade,
         "salvo": id_assunto is not None,
         "id_assunto": id_assunto,
         "total": len(validos),
@@ -359,6 +387,9 @@ REGRAS
 - Quando o aluno pedir questões, perguntas de prova, simulado ou quiz, SEMPRE use a função gerar_questionario.
 - Quando o aluno pedir flashcards ou cartões de estudo, SEMPRE use a função gerar_flashcards. Se a conversa não tiver
   assunto e o aluno indicar um dos assuntos dele, use listar_assuntos para achar o id e salve nesse assunto.
+- Se o aluno pedir um nível de dificuldade (ex.: "5 questões difíceis"), passe o parâmetro dificuldade: facil para
+  fácil/simples/básico, medio para médio/intermediário e dificil para difícil/desafiador/avançado. Sem pedido,
+  omita o parâmetro (o padrão é medio).
 - Você NÃO consegue criar matérias nem assuntos. Se o aluno quiser salvar os flashcards e ainda não tiver um assunto
   adequado, peça que ele crie o assunto no app e depois peça de novo, ou use listar_assuntos para sugerir um dos
   assuntos que ele já tem.

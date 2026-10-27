@@ -139,6 +139,15 @@ A paleta antiga (`paletaCoresMateria` em `seletor_cor.dart`) tem cores saturadas
 
 🆕 O intervalo embaixo do rótulo ("amanhã", "2 dias"…) só deve aparecer se o app tiver como calcular a próxima data. Se não tiver, mostre apenas o rótulo.
 
+**Nível de dificuldade** (Bloco 15; `Dificuldade` em `core/theme/dificuldade.dart`), etiqueta nas listas de flashcards e questionários:
+
+| Nível | Fundo | Texto |
+|---|---|---|
+| Fácil | `sucessoSuave` | `sucessoForte` |
+| Médio | `chamaSuave` | `chamaTexto` |
+| Difícil | `erroSuave` | `erroTexto` |
+| Não informada (itens antigos) | `trilho` | `textoSuave` |
+
 **Questões no resultado:** correta = `sucessoSuave`/`sucessoForte` + ícone ✓; errada = `erroSuave`/`erroTexto` + ícone ✕; em branco = `trilho`/`texto2` + ícone —.
 
 ## 3. Tipografia
@@ -255,7 +264,7 @@ Abra a imagem antes de cada tela. "🆕" = exige lógica nova: pergunte antes.
 | `14..16-Assunto*.png` | `assunto_screen.dart`, `flashcards_aba.dart`, `item_flashcard.dart`, `questionarios_aba.dart`, `anotacoes_aba.dart` | Abas segmentadas na ordem Anotações · Flashcards · Questionários; FAB violeta para gerar |
 | `17-AnotacaoDetalhe.png`, `18-AnotacaoForm.png` | `anotacao_detalhe_screen.dart`, `anotacao_form_screen.dart` | Leitura confortável (16/1.7); Salvar no topo |
 | `19-DominioMateria.png` | `dominio_materia_screen.dart`, `item_dominio_assunto.dart` | Anel com domínio médio; aviso laranja "Domínio caindo" |
-| `20-GerarQuantidade.png` | `shared/widgets/dialogo_quantidade.dart` | Folha inferior com seletor −/+ e atalhos (5/10/20/máx). Mínimo e máximo vêm do código atual |
+| `20-GerarQuantidade.png` | `shared/widgets/dialogo_quantidade.dart` | Folha inferior com seletor −/+ e atalhos (5/10/20/máx). Mínimo e máximo vêm do código atual. Bloco 15: abaixo, seção "Nível de dificuldade" com 3 botões no mesmo estilo dos atalhos (selecionado em `iaSuave`/`iaTexto`, borda `ia`; padrão Médio) e uma linha de descrição (Taxonomia de Bloom) do nível escolhido |
 | `21-GerandoIA.png` | `shared/widgets/carregando_ia.dart` | Mesmo texto atual, visual violeta |
 | `23-RevisaoConcluida.png` | `resumo_revisao.dart` | Contadores lembrou / voltam amanhã. 🆕 faixa da sequência |
 | `24-Questionario.png` | `responder_questionario_screen.dart`, `cartao_questao.dart` | Alternativas como cartões A–D; barra inferior fixa com progresso + Enviar |

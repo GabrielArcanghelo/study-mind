@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_mind/core/theme/dificuldade.dart';
 import 'package:study_mind/core/api/api_client.dart';
 import 'package:study_mind/features/questionarios/data/models/questionario.dart';
 import 'package:study_mind/features/questionarios/data/questionarios_repository.dart';
@@ -58,9 +59,32 @@ void main() {
 
     final requisicao = cenario.adaptador.requisicoes.single;
     expect(requisicao.path, '/materias/2/assuntos/5/questionarios/gerar');
-    expect(requisicao.data, {'quantidade': 20});
+    expect(requisicao.data, {'quantidade': 20, 'dificuldade': 'medio'});
     expect(requisicao.receiveTimeout, const Duration(seconds: 120));
     expect(questionario.id, 7);
+  });
+
+  test('gerar envia o nível de dificuldade escolhido', () async {
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(201, {
+        'id': 7,
+        'dificuldade': 'facil',
+        'questoes': [],
+      }),
+    );
+
+    final questionario = await cenario.repositorio.gerar(
+      materiaId: 2,
+      assuntoId: 5,
+      quantidade: 5,
+      dificuldade: Dificuldade.facil,
+    );
+
+    expect(cenario.adaptador.requisicoes.single.data, {
+      'quantidade': 5,
+      'dificuldade': 'facil',
+    });
+    expect(questionario.dificuldade, Dificuldade.facil);
   });
 
   test('listar e buscar usam os caminhos corretos', () async {

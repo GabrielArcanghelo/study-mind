@@ -1,3 +1,4 @@
+import '../../../../core/theme/dificuldade.dart';
 import '../../../../core/utils/datas.dart';
 
 /// Item da listagem `GET .../assuntos/<id>/questionarios`.
@@ -8,6 +9,7 @@ class QuestionarioResumo {
     required this.totalQuestoes,
     this.origem,
     this.criadoEm,
+    this.dificuldade,
   });
 
   factory QuestionarioResumo.fromJson(Map<String, dynamic> json) =>
@@ -16,6 +18,7 @@ class QuestionarioResumo {
         totalQuestoes: json['total_questoes'] as int,
         origem: json['origem'] as String?,
         criadoEm: Datas.lerDaApi(json['criado_em']),
+        dificuldade: Dificuldade.daApi(json['dificuldade'] as String?),
       );
 
   final int id;
@@ -27,10 +30,14 @@ class QuestionarioResumo {
   /// Instante em UTC (exibido em UTC-3 por [Datas]).
   final DateTime? criadoEm;
 
+  /// `null` nos questionários criados antes do Bloco 15 ("não informada").
+  final Dificuldade? dificuldade;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'origem': origem,
     'criado_em': criadoEm?.toUtc().toIso8601String(),
     'total_questoes': totalQuestoes,
+    'dificuldade': ?dificuldade?.valorApi,
   };
 }

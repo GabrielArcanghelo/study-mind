@@ -64,7 +64,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 ### Flashcards (SM-2)
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/materias/<id>/assuntos/<id_assunto>/flashcards/gerar` | Gera flashcards com IA |
+| POST | `/materias/<id>/assuntos/<id_assunto>/flashcards/gerar` | Gera flashcards com IA (corpo: `quantidade` e `dificuldade` — `facil`, `medio` ou `dificil`; padrão `medio`; inválida → 400) |
 | GET | `/materias/<id>/assuntos/<id_assunto>/flashcards` | Lista os flashcards do assunto |
 | GET | `/flashcards/revisao` | Cartões que vencem hoje |
 | POST | `/flashcards/<id>/revisar` | Registra a qualidade da revisão |
@@ -72,7 +72,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 ### Questionários
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/materias/<id>/assuntos/<id_assunto>/questionarios/gerar` | Gera questionário com IA |
+| POST | `/materias/<id>/assuntos/<id_assunto>/questionarios/gerar` | Gera questionário com IA (corpo: `quantidade` e `dificuldade` — `facil`, `medio` ou `dificil`; padrão `medio`; inválida → 400) |
 | GET | `/materias/<id>/assuntos/<id_assunto>/questionarios` | Lista os questionários do assunto |
 | GET | `/questionarios/<id>` | Detalha um questionário |
 | POST | `/questionarios/<id>/responder` | Envia respostas e recebe a correção (cada questão no máximo uma vez; questão repetida ou de outro questionário → 400) |

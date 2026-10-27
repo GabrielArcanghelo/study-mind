@@ -15,6 +15,8 @@ from contextlib import contextmanager
 import requests
 from flask import current_app
 
+from app.utils.dificuldade import DESCRICAO_BLOOM, DIFICULDADE_PADRAO
+
 # Códigos de erro que valem a pena tentar de novo — são sinais de
 # instabilidade TEMPORÁRIA do lado do Google, não de algo errado na nossa
 # requisição. 503 = servidor sobrecarregado; 429 = limite de taxa atingido.
@@ -163,12 +165,15 @@ def _chamar_gemini(prompt: str):
         raise ErroGeracaoIA("A IA não devolveu um JSON válido.") from exc
 
 
-def gerar_flashcards(nome_assunto: str, descricao_assunto, quantidade: int) -> list[dict]:
+def gerar_flashcards(nome_assunto: str, descricao_assunto, quantidade: int,
+                     dificuldade: str = DIFICULDADE_PADRAO) -> list[dict]:
     contexto = f', descrito como: "{descricao_assunto}"' if descricao_assunto else ""
 
     prompt = f"""Você é um assistente educacional especializado em criar material de estudo.
 
 Gere exatamente {quantidade} flashcards sobre o assunto "{nome_assunto}"{contexto}.
+
+Nível de dificuldade: {DESCRICAO_BLOOM[dificuldade]}
 
 Cada flashcard deve ter uma pergunta objetiva (testando um conceito específico) e uma
 resposta correta, direta e completa o suficiente para estudar sozinho.
@@ -186,12 +191,15 @@ Responda APENAS com um JSON no formato abaixo, sem nenhum texto antes ou depois:
     return resultado
 
 
-def gerar_questionario(nome_assunto: str, descricao_assunto, quantidade: int) -> list[dict]:
+def gerar_questionario(nome_assunto: str, descricao_assunto, quantidade: int,
+                       dificuldade: str = DIFICULDADE_PADRAO) -> list[dict]:
     contexto = f', descrito como: "{descricao_assunto}"' if descricao_assunto else ""
 
     prompt = f"""Você é um assistente educacional especializado em criar material de estudo.
 
 Gere exatamente {quantidade} questões de múltipla escolha sobre o assunto "{nome_assunto}"{contexto}.
+
+Nível de dificuldade: {DESCRICAO_BLOOM[dificuldade]}
 
 Cada questão deve ter exatamente 4 alternativas, sendo apenas uma correta, e uma breve
 explicação de por que a alternativa correta está certa.

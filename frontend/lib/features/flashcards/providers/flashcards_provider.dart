@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_providers.dart';
+import '../../../core/theme/dificuldade.dart';
 import '../../../shared/providers/acao_controller.dart';
 import '../../materias/data/models/assunto.dart';
 import '../data/flashcards_repository.dart';
@@ -36,6 +37,7 @@ class GerarFlashcardsController extends AcaoController {
   Future<int?> gerar({
     required AssuntoRef assunto,
     required int quantidade,
+    Dificuldade dificuldade = Dificuldade.padrao,
   }) async {
     var criados = 0;
     final concluiu = await executar(() async {
@@ -46,6 +48,7 @@ class GerarFlashcardsController extends AcaoController {
               materiaId: assunto.materiaId,
               assuntoId: assunto.assuntoId,
               quantidade: quantidade,
+              dificuldade: dificuldade,
             );
         criados = novos.length;
       } finally {

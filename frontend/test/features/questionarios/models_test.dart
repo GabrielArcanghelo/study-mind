@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_mind/core/theme/dificuldade.dart';
 import 'package:study_mind/features/questionarios/data/models/questionario.dart';
 import 'package:study_mind/features/questionarios/data/models/questionario_resumo.dart';
 import 'package:study_mind/features/questionarios/data/models/resultado_questionario.dart';
@@ -16,6 +17,25 @@ void main() {
     expect(resumo.criadoEm, DateTime.utc(2026, 10, 13, 15, 4, 5));
     expect(resumo.totalQuestoes, 10);
     expect(resumo.toJson()['criado_em'], '2026-10-13T15:04:05.000Z');
+  });
+
+  test('QuestionarioResumo: dificuldade da API e nula nos antigos', () {
+    final base = {
+      'id': 7,
+      'origem': 'ia',
+      'criado_em': '2026-10-13T15:04:05Z',
+      'total_questoes': 10,
+    };
+    final comNivel = QuestionarioResumo.fromJson({
+      ...base,
+      'dificuldade': 'medio',
+    });
+    expect(comNivel.dificuldade, Dificuldade.medio);
+    expect(comNivel.toJson()['dificuldade'], 'medio');
+
+    final antigo = QuestionarioResumo.fromJson({...base, 'dificuldade': null});
+    expect(antigo.dificuldade, isNull);
+    expect(antigo.toJson().containsKey('dificuldade'), isFalse);
   });
 
   test('Questionario.fromJson / toJson (sem gabarito)', () {

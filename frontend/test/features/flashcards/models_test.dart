@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study_mind/core/theme/dificuldade.dart';
 import 'package:study_mind/core/utils/datas.dart';
 import 'package:study_mind/features/flashcards/data/models/cartao_revisao.dart';
 import 'package:study_mind/features/flashcards/data/models/flashcard.dart';
@@ -20,6 +21,23 @@ void main() {
       expect(card.proximaRevisao, const DataCalendario(2026, 10, 14));
       expect(card.repeticoes, 2);
       expect(card.toJson(), json);
+    });
+
+    test('dificuldade: lida da API, devolvida no toJson e nula nos antigos', () {
+      final json = {
+        'id': 1,
+        'pergunta': 'P?',
+        'resposta': 'R',
+        'proxima_revisao': '2026-10-13',
+        'repeticoes': 0,
+      };
+      final comNivel = Flashcard.fromJson({...json, 'dificuldade': 'dificil'});
+      expect(comNivel.dificuldade, Dificuldade.dificil);
+      expect(comNivel.toJson()['dificuldade'], 'dificil');
+
+      final antigo = Flashcard.fromJson({...json, 'dificuldade': null});
+      expect(antigo.dificuldade, isNull);
+      expect(antigo.toJson().containsKey('dificuldade'), isFalse);
     });
 
     test('resposta do /gerar (sem repeticoes) assume 0', () {

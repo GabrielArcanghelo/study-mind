@@ -144,6 +144,8 @@ class Flashcard(db.Model):
     intervalo_dias = db.Column(db.Integer, default=1, nullable=False)
     repeticoes = db.Column(db.Integer, default=0, nullable=False)
     proxima_revisao = db.Column(db.Date, nullable=False, index=True)
+    # facil | medio | dificil; NULL = "não informada" (criados antes do Bloco 15)
+    dificuldade = db.Column(db.String(10), nullable=True)
 
     revisoes = db.relationship("RevisaoFlashcard", backref="flashcard", cascade="all, delete-orphan")
 
@@ -169,6 +171,8 @@ class Questionario(db.Model):
     id_assunto = db.Column(db.Integer, db.ForeignKey("assuntos.id", ondelete="CASCADE"), nullable=False)
     origem = db.Column(db.Enum(OrigemQuestionario), nullable=False, default=OrigemQuestionario.manual)
     criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    # facil | medio | dificil; NULL = "não informada" (criados antes do Bloco 15)
+    dificuldade = db.Column(db.String(10), nullable=True)
 
     questoes = db.relationship("QuestaoQuestionario", backref="questionario", cascade="all, delete-orphan")
     tentativas = db.relationship("TentativaQuestionario", backref="questionario", cascade="all, delete-orphan")

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_icones.dart';
 import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/utils/datas.dart';
+import '../../../../shared/widgets/etiqueta_dificuldade.dart';
 import '../../data/models/flashcard.dart';
 
 /// Flashcard na lista do assunto: mostra a pergunta e a situação da revisão
@@ -61,6 +62,8 @@ class ItemFlashcard extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
+              EtiquetaDificuldade(dificuldade: flashcard.dificuldade),
             ],
           ),
         ),

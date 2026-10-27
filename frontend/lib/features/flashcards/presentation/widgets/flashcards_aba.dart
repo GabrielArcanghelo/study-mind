@@ -36,19 +36,23 @@ class FlashcardsAba extends ConsumerWidget {
   }
 
   Future<void> _gerar(BuildContext context, WidgetRef ref) async {
-    final quantidade = await pedirQuantidade(
+    final config = await pedirGeracao(
       context,
       titulo: 'Gerar flashcards com IA',
       rotulo: 'Quantos flashcards?',
       maximo: FlashcardsRepository.quantidadeMaxima,
     );
-    if (quantidade == null) return;
+    if (config == null) return;
 
     if (!context.mounted) return;
     final controller = ref.read(gerarFlashcardsControllerProvider.notifier);
     final criados = await gerarComIa(
       context,
-      gerar: () => controller.gerar(assunto: assunto, quantidade: quantidade),
+      gerar: () => controller.gerar(
+        assunto: assunto,
+        quantidade: config.quantidade,
+        dificuldade: config.dificuldade,
+      ),
       erroAtual: () => ref.read(gerarFlashcardsControllerProvider).error,
     );
     if (criados != null && context.mounted) {

@@ -1,3 +1,4 @@
+import '../../../../core/theme/dificuldade.dart';
 import '../../../../core/utils/datas.dart';
 
 /// Flashcard de um assunto, como vem em `GET .../flashcards` e
@@ -9,6 +10,7 @@ class Flashcard {
     required this.resposta,
     required this.proximaRevisao,
     required this.repeticoes,
+    this.dificuldade,
   });
 
   /// A resposta de `/gerar` não traz `repeticoes`: o back-end cria todo card
@@ -19,6 +21,7 @@ class Flashcard {
     resposta: json['resposta'] as String,
     proximaRevisao: DataCalendario.daApi(json['proxima_revisao'] as String),
     repeticoes: json['repeticoes'] as int? ?? 0,
+    dificuldade: Dificuldade.daApi(json['dificuldade'] as String?),
   );
 
   final int id;
@@ -29,6 +32,9 @@ class Flashcard {
   final DataCalendario proximaRevisao;
   final int repeticoes;
 
+  /// `null` nos cards criados antes do Bloco 15 ("não informada").
+  final Dificuldade? dificuldade;
+
   /// Está na fila de hoje (inclui os atrasados), como em `GET /flashcards/revisao`.
   bool pendenteEm(DataCalendario hoje) => !proximaRevisao.depoisDe(hoje);
 
@@ -38,5 +44,6 @@ class Flashcard {
     'resposta': resposta,
     'proxima_revisao': proximaRevisao.paraApi(),
     'repeticoes': repeticoes,
+    'dificuldade': ?dificuldade?.valorApi,
   };
 }

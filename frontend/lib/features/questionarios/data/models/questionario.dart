@@ -1,24 +1,35 @@
+import '../../../../core/theme/dificuldade.dart';
+
 /// Questionário com as questões, como vem de `POST .../questionarios/gerar`
 /// e `GET /questionarios/<id>`.
 ///
 /// O gabarito e a explicação nunca vêm aqui: só aparecem na correção
 /// (`ResultadoQuestionario`), depois de responder.
 class Questionario {
-  const Questionario({required this.id, required this.questoes});
+  const Questionario({
+    required this.id,
+    required this.questoes,
+    this.dificuldade,
+  });
 
   factory Questionario.fromJson(Map<String, dynamic> json) => Questionario(
     id: json['id'] as int,
     questoes: (json['questoes'] as List<dynamic>)
         .map((item) => Questao.fromJson(item as Map<String, dynamic>))
         .toList(),
+    dificuldade: Dificuldade.daApi(json['dificuldade'] as String?),
   );
 
   final int id;
   final List<Questao> questoes;
 
+  /// `null` nos questionários criados antes do Bloco 15.
+  final Dificuldade? dificuldade;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'questoes': questoes.map((questao) => questao.toJson()).toList(),
+    'dificuldade': ?dificuldade?.valorApi,
   };
 }
 

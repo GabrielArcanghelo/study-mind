@@ -18,6 +18,7 @@ from ..models import (
 from ..services.gemini_service import gerar_questionario, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
+from ..utils.dificuldade import validar_dificuldade
 
 questionarios_bp = Blueprint(
     "questionarios", __name__, url_prefix="/materias/<int:id_materia>/assuntos/<int:id_assunto>/questionarios"
@@ -62,12 +63,16 @@ def gerar_questionario_ia(id_materia, id_assunto):
     if not isinstance(quantidade, int) or not (1 <= quantidade <= 20):
         return jsonify({"erro": "O campo quantidade deve ser um inteiro entre 1 e 20."}), 400
 
+    dificuldade, erro = validar_dificuldade(dados.get("dificuldade"))
+    if erro:
+        return jsonify({"erro": erro}), 400
+
     try:
-        questoes_geradas = gerar_questionario(assunto.nome, assunto.descricao, quantidade)
+        questoes_geradas = gerar_questionario(assunto.nome, assunto.descricao, quantidade, dificuldade)
     except ErroGeracaoIA as exc:
         return jsonify({"erro": registrar_falha_ia("questionário", exc)}), 502
 
-    questionario = Questionario(id_assunto=id_assunto, origem=OrigemQuestionario.ia)
+    questionario = Questionario(id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade)
     db.session.add(questionario)
     db.session.flush()  # garante que questionario.id já existe, sem precisar commitar ainda
 
@@ -90,6 +95,7 @@ def gerar_questionario_ia(id_materia, id_assunto):
 
     return jsonify({
         "id": questionario.id,
+        "dificuldade": questionario.dificuldade,
         "questoes": [
             {
                 "id": q.id,
@@ -114,7 +120,8 @@ def listar_questionarios(id_materia, id_assunto):
         return jsonify({"erro": "Assunto não encontrado."}), 404
 
     return jsonify([
-        {"id": q.id, "origem": q.origem.value, "criado_em": q.criado_em.isoformat() + "Z", "total_questoes": len(q.questoes)}
+        {"id": q.id, "origem": q.origem.value, "criado_em": q.criado_em.isoformat() + "Z", "total_questoes": len(q.questoes),
+         "dificuldade": q.dificuldade}
         for q in assunto.questionarios
     ]), 200
 
@@ -130,6 +137,7 @@ def obter_questionario(id_questionario):
 
     return jsonify({
         "id": questionario.id,
+        "dificuldade": questionario.dificuldade,
         "questoes": [
             {"id": q.id, "enunciado": q.enunciado, "alternativas": q.alternativas}
             for q in questionario.questoes

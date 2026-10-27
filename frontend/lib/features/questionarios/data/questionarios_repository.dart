@@ -1,4 +1,5 @@
 import '../../../core/api/api_client.dart';
+import '../../../core/theme/dificuldade.dart';
 import 'models/questionario.dart';
 import 'models/questionario_resumo.dart';
 import 'models/resultado_questionario.dart';
@@ -35,10 +36,11 @@ class QuestionariosRepository {
     required int materiaId,
     required int assuntoId,
     required int quantidade,
+    Dificuldade dificuldade = Dificuldade.padrao,
   }) async {
     final dados = await _api.post(
       '${_base(materiaId, assuntoId)}/gerar',
-      dados: {'quantidade': quantidade},
+      dados: {'quantidade': quantidade, 'dificuldade': dificuldade.valorApi},
       rotaDeIa: true,
     ) as Map<String, dynamic>;
     return Questionario.fromJson(dados);

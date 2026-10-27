@@ -19,6 +19,7 @@ from ..services.gemini_service import gerar_flashcards, ErroGeracaoIA, registrar
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
 from ..utils.datas import hoje_aluno
+from ..utils.dificuldade import validar_dificuldade
 flashcards_bp = Blueprint(
     "flashcards", __name__, url_prefix="/materias/<int:id_materia>/assuntos/<int:id_assunto>/flashcards"
 )
@@ -54,7 +55,8 @@ def _buscar_flashcard_do_usuario(id_flashcard, id_usuario):
 def gerar_flashcards_ia(id_materia, id_assunto):
     """
     Pede pro Gemini gerar N flashcards sobre o assunto e já salva todos no
-    banco. O aluno não digita pergunta/resposta — só escolhe a quantidade.
+    banco. O aluno não digita pergunta/resposta — só escolhe a quantidade e o
+    nível de dificuldade (facil, medio ou dificil; padrão medio).
     """
     id_usuario = int(get_jwt_identity())
 
@@ -68,8 +70,12 @@ def gerar_flashcards_ia(id_materia, id_assunto):
     if not isinstance(quantidade, int) or not (1 <= quantidade <= 30):
         return jsonify({"erro": "O campo quantidade deve ser um inteiro entre 1 e 30."}), 400
 
+    dificuldade, erro = validar_dificuldade(dados.get("dificuldade"))
+    if erro:
+        return jsonify({"erro": erro}), 400
+
     try:
-        gerados = gerar_flashcards(assunto.nome, assunto.descricao, quantidade)
+        gerados = gerar_flashcards(assunto.nome, assunto.descricao, quantidade, dificuldade)
     except ErroGeracaoIA as exc:
         # 502 Bad Gateway: o erro não é do nosso servidor, é de um serviço
         # externo (a API do Gemini) que não respondeu como esperado.
@@ -87,6 +93,7 @@ def gerar_flashcards_ia(id_materia, id_assunto):
             pergunta=item["pergunta"],
             resposta=item["resposta"],
             proxima_revisao=hoje_aluno(),
+            dificuldade=dificuldade,
         )
         db.session.add(flashcard)
         flashcards_criados.append(flashcard)
@@ -99,6 +106,7 @@ def gerar_flashcards_ia(id_materia, id_assunto):
             "pergunta": f.pergunta,
             "resposta": f.resposta,
             "proxima_revisao": f.proxima_revisao.isoformat(),
+            "dificuldade": f.dificuldade,
         }
         for f in flashcards_criados
     ]), 201
@@ -120,6 +128,7 @@ def listar_flashcards(id_materia, id_assunto):
             "resposta": f.resposta,
             "proxima_revisao": f.proxima_revisao.isoformat(),
             "repeticoes": f.repeticoes,
+            "dificuldade": f.dificuldade,
         }
         for f in assunto.flashcards
     ]), 200

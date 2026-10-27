@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mind/core/api/api_client.dart';
 import 'package:study_mind/core/api/api_exception.dart';
+import 'package:study_mind/core/theme/dificuldade.dart';
 import 'package:study_mind/features/flashcards/data/flashcards_repository.dart';
 import 'package:study_mind/features/flashcards/data/models/qualidade_revisao.dart';
 
@@ -41,10 +42,37 @@ void main() {
     final requisicao = cenario.adaptador.requisicoes.single;
     expect(requisicao.method, 'POST');
     expect(requisicao.path, '/materias/2/assuntos/5/flashcards/gerar');
-    expect(requisicao.data, {'quantidade': 7});
+    expect(requisicao.data, {'quantidade': 7, 'dificuldade': 'medio'});
     expect(requisicao.receiveTimeout, const Duration(seconds: 120));
     expect(ApiClient.timeoutIa, const Duration(seconds: 120));
     expect(criados.single.repeticoes, 0);
+  });
+
+  test('gerar envia o nível de dificuldade escolhido', () async {
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(201, [
+        {
+          'id': 1,
+          'pergunta': 'P?',
+          'resposta': 'R',
+          'proxima_revisao': '2026-10-13',
+          'dificuldade': 'dificil',
+        },
+      ]),
+    );
+
+    final criados = await cenario.repositorio.gerar(
+      materiaId: 2,
+      assuntoId: 5,
+      quantidade: 3,
+      dificuldade: Dificuldade.dificil,
+    );
+
+    expect(cenario.adaptador.requisicoes.single.data, {
+      'quantidade': 3,
+      'dificuldade': 'dificil',
+    });
+    expect(criados.single.dificuldade, Dificuldade.dificil);
   });
 
   test('listar usa o timeout padrão (não é rota de IA)', () async {

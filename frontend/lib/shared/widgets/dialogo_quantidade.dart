@@ -4,15 +4,25 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_icones.dart';
 import '../../core/theme/app_medidas.dart';
 import '../../core/theme/cores_study_mind.dart';
+import '../../core/theme/dificuldade.dart';
 import '../../core/utils/validadores.dart';
 import 'botao_principal.dart';
 import 'folha_inferior.dart';
 
-/// Pergunta quantos itens gerar com IA, numa folha inferior com o seletor
-/// −/+ e atalhos (5, 10, 20, máximo). Devolve `null` se o aluno cancelar.
+/// Escolha do aluno na folha de geração com IA.
+class ConfigGeracao {
+  const ConfigGeracao({required this.quantidade, required this.dificuldade});
+
+  final int quantidade;
+  final Dificuldade dificuldade;
+}
+
+/// Pergunta quantos itens gerar com IA e em qual nível de dificuldade, numa
+/// folha inferior com o seletor −/+, atalhos (5, 10, 20, máximo) e os três
+/// níveis (padrão: médio). Devolve `null` se o aluno cancelar.
 ///
 /// Os limites seguem o back-end: flashcards de 1 a 30, questões de 1 a 20.
-Future<int?> pedirQuantidade(
+Future<ConfigGeracao?> pedirGeracao(
   BuildContext context, {
   required String titulo,
   required String rotulo,
@@ -20,7 +30,7 @@ Future<int?> pedirQuantidade(
   int minimo = 1,
   int padrao = 10,
 }) {
-  return mostrarFolhaInferior<int>(
+  return mostrarFolhaInferior<ConfigGeracao>(
     context,
     builder: (_) => _FolhaQuantidade(
       titulo: titulo,
@@ -56,6 +66,7 @@ class _FolhaQuantidadeState extends State<_FolhaQuantidade> {
   late final TextEditingController _quantidade = TextEditingController(
     text: '${widget.padrao}',
   );
+  Dificuldade _dificuldade = Dificuldade.padrao;
 
   int? get _valor => int.tryParse(_quantidade.text.trim());
 
@@ -79,7 +90,13 @@ class _FolhaQuantidadeState extends State<_FolhaQuantidade> {
 
   void _confirmar() {
     if (!_formulario.currentState!.validate()) return;
-    Navigator.pop(context, int.parse(_quantidade.text.trim()));
+    Navigator.pop(
+      context,
+      ConfigGeracao(
+        quantidade: int.parse(_quantidade.text.trim()),
+        dificuldade: _dificuldade,
+      ),
+    );
   }
 
   @override
@@ -181,7 +198,7 @@ class _FolhaQuantidadeState extends State<_FolhaQuantidade> {
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: _Atalho(
-                    valor: atalho,
+                    rotulo: '$atalho',
                     selecionado: valor == atalho,
                     aoTocar: () => _definir(atalho),
                   ),
@@ -194,6 +211,28 @@ class _FolhaQuantidadeState extends State<_FolhaQuantidade> {
             'De ${widget.minimo} a ${widget.maximo}',
             style: tema.textTheme.bodySmall,
           ),
+          const SizedBox(height: 18),
+          Text(
+            'Nível de dificuldade',
+            style: tema.textTheme.titleSmall?.copyWith(color: c.texto2),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (i, nivel) in Dificuldade.values.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: _Atalho(
+                    rotulo: nivel.rotulo,
+                    selecionado: _dificuldade == nivel,
+                    aoTocar: () => setState(() => _dificuldade = nivel),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(_dificuldade.descricao, style: tema.textTheme.bodySmall),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -254,12 +293,12 @@ class _BotaoPasso extends StatelessWidget {
 
 class _Atalho extends StatelessWidget {
   const _Atalho({
-    required this.valor,
+    required this.rotulo,
     required this.selecionado,
     required this.aoTocar,
   });
 
-  final int valor;
+  final String rotulo;
   final bool selecionado;
   final VoidCallback aoTocar;
 
@@ -278,7 +317,7 @@ class _Atalho extends StatelessWidget {
         ),
       ),
       onPressed: aoTocar,
-      child: Text('$valor'),
+      child: Text(rotulo),
     );
   }
 }
