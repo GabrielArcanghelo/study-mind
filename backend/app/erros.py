@@ -14,6 +14,7 @@ MENSAGENS_HTTP = {
     400: "Requisição inválida.",
     404: "Recurso não encontrado.",
     405: "Método não permitido para esta rota.",
+    413: "O arquivo deve ter no máximo 10 MB.",
     415: "Envie o corpo da requisição como JSON.",
     429: "Muitas requisições. Tente novamente em instantes.",
 }

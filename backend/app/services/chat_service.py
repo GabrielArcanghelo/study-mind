@@ -1,5 +1,6 @@
 """
-Chat livre com a IA: histórico, funções disponíveis (function calling) e limite diário.
+Chat livre com a IA: histórico e funções disponíveis (function calling).
+O limite diário de uso fica em uso_ia_service (dividido com a leitura de PDF).
 
 PAPEL DE CADA PEÇA
   gemini_service.conversar  -> fala com o Gemini e cuida do "vai-e-volta" das funções
@@ -25,12 +26,13 @@ from datetime import timedelta
 from ..extensions import db
 from ..models import (
     Materia, Assunto, DominioAssunto, Flashcard, Questionario, QuestaoQuestionario, OrigemQuestionario,
-    SessaoEstudo, StatusSessao, ConversaIA, MensagemIA, UsoIA, PapelMensagem, IntencaoMensagem,
+    SessaoEstudo, StatusSessao, ConversaIA, MensagemIA, PapelMensagem, IntencaoMensagem,
 )
 from .dominio_service import aplicar_decaimento
 from .gemini_service import conversar, gerar_flashcards, gerar_questionario
 from .metas_service import detalhar_progresso, obter_progresso_metas
 from .streak_service import obter_sequencia
+from .uso_ia_service import registrar_uso
 from ..utils import datas
 from ..utils.datas import agora_aluno, hoje_aluno, para_horario_aluno
 from ..utils.dificuldade import validar_dificuldade
@@ -421,25 +423,6 @@ REGRAS
 
 
 # ---------------------------------------------------------------------------
-# Limite diário de uso
-# ---------------------------------------------------------------------------
-
-def uso_de_hoje(id_usuario):
-    registro = UsoIA.query.filter_by(id_usuario=id_usuario, data=hoje_aluno()).first()
-    return registro.total_requisicoes if registro else 0
-
-
-def _registrar_uso(id_usuario, tokens):
-    hoje = hoje_aluno()
-    registro = UsoIA.query.filter_by(id_usuario=id_usuario, data=hoje).first()
-    if registro is None:
-        registro = UsoIA(id_usuario=id_usuario, data=hoje, total_requisicoes=0, tokens_utilizados=0)
-        db.session.add(registro)
-    registro.total_requisicoes = (registro.total_requisicoes or 0) + 1
-    registro.tokens_utilizados = (registro.tokens_utilizados or 0) + (tokens or 0)
-
-
-# ---------------------------------------------------------------------------
 # Orquestração de uma mensagem
 # ---------------------------------------------------------------------------
 
@@ -512,7 +495,7 @@ def responder(conversa, texto_usuario, id_usuario):
         conversa.titulo = texto_usuario.strip().replace("\n", " ")[:60]
     conversa.atualizado_em = datas.agora_utc()
 
-    _registrar_uso(id_usuario, tokens)
+    registrar_uso(id_usuario, tokens)
     db.session.flush()
 
     return resposta, contexto["id_questionario"], contexto["flashcards_criados"]

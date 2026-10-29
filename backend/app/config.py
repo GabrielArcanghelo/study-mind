@@ -10,6 +10,8 @@ LIMITE_DIARIO_IA_PADRAO = 30
 # O `flutter run -d chrome` sobe em uma porta aleatória, por isso a expressão
 # aceita qualquer porta em localhost.
 CORS_ORIGENS_PADRAO = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
+# Maior PDF aceito para sugerir assuntos (Bloco 17).
+TAMANHO_MAXIMO_PDF = 10 * 1024 * 1024
 
 
 class ConfigBase:
@@ -24,6 +26,12 @@ class ConfigBase:
     # Rede de segurança: qualquer erro de JWT que não tenha tratador próprio em
     # erros.py também sai com a chave "erro" (o padrão da biblioteca é "msg").
     JWT_ERROR_MESSAGE_KEY = "erro"
+
+    # Teto do corpo de QUALQUER requisição: o PDF de até 10 MB mais uma folga
+    # para o envelope do multipart (boundary, cabeçalhos da parte). Acima disso
+    # o Flask recusa com 413 antes de ler o corpo (erros.py devolve o JSON).
+    # A checagem exata dos 10 MB do arquivo fica em pdf_assuntos_service.
+    MAX_CONTENT_LENGTH = TAMANHO_MAXIMO_PDF + 64 * 1024
 
 
 class Config(ConfigBase):

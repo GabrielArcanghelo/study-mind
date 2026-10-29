@@ -14,7 +14,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from ..extensions import db
 from ..models import Materia, Assunto, ConversaIA, MensagemIA
 from ..services.gemini_service import ErroGeracaoIA, registrar_falha_ia
-from ..services.chat_service import responder, uso_de_hoje
+from ..services.chat_service import responder
+from ..services.uso_ia_service import uso_de_hoje
 
 chat_bp = Blueprint("chat", __name__, url_prefix="/chat/conversas")
 

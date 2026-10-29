@@ -1,12 +1,29 @@
-from flask import Flask
+from io import BytesIO
+
+from flask import Flask, Request
 
 from .config import Config
 from .extensions import db, jwt, cors
 
 
+class RequisicaoEmMemoria(Request):
+    """
+    Mantém os arquivos enviados (multipart) SEMPRE na memória.
+
+    Por padrão o Werkzeug grava em um arquivo temporário no disco todo upload
+    acima de 500 KB. O PDF do aluno não pode tocar o disco, então trocamos o
+    destino por um BytesIO. A memória continua limitada pelo
+    MAX_CONTENT_LENGTH (config.py): acima dele a requisição nem é lida.
+    """
+
+    def _get_file_stream(self, total_content_length, content_type, filename=None, content_length=None):
+        return BytesIO()
+
+
 def create_app(config_class=Config):
     """Fábrica do app. Os testes passam TestConfig; o run.py usa a Config padrão."""
     app = Flask(__name__)
+    app.request_class = RequisicaoEmMemoria
     app.config.from_object(config_class)
 
     db.init_app(app)

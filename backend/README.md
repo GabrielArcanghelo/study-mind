@@ -60,6 +60,8 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 | GET / PUT / DELETE | `/materias/<id>` | Detalha / edita / remove |
 | POST / GET | `/materias/<id>/assuntos` | Cria / lista assuntos |
 | PUT / DELETE | `/materias/<id>/assuntos/<id_assunto>` | Edita / remove |
+| POST | `/materias/<id>/assuntos/sugerir-pdf` | Multipart, campo `arquivo` (PDF até 10 MB, conferido pelo conteúdo `%PDF-`). A IA sugere até 30 assuntos `{nome, descricao, ja_existe}`; **nada é salvo** e o PDF fica só na memória. Conta 1 uso no limite diário da IA (o mesmo do chat). Erros: 400 (sem arquivo, vazio, não é PDF, com senha, ilegível), 413 (> 10 MB), 422 (nenhum assunto), 429 (limite), 502 (IA) |
+| POST | `/materias/<id>/assuntos/lote` | `{"assuntos": [{nome, descricao}]}` (1 a 30): cria todos numa transação. Item inválido → 400; nome que já existe na matéria ou repetido no lote (ignora maiúsculas, acentos e espaços) → 409; nesses casos nada é criado |
 
 ### Flashcards (SM-2)
 | Método | Rota | Descrição |
