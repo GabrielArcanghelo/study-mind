@@ -9,7 +9,11 @@ import 'icone_em_quadrado.dart';
 ///
 /// No 502 a mensagem é a amigável de [ApiException.mensagemParaIa], nunca o
 /// `erro` cru do back-end. A falha da IA não desloga o aluno.
-Future<bool> perguntarTentarNovamente(BuildContext context, Object erro) async {
+Future<bool> perguntarTentarNovamente(
+  BuildContext context,
+  Object erro, {
+  String titulo = 'Não foi possível gerar',
+}) async {
   final tentar = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
@@ -18,7 +22,7 @@ Future<bool> perguntarTentarNovamente(BuildContext context, Object erro) async {
         tom: TomFuncao.ia,
         tamanho: 52,
       ),
-      title: const Text('Não foi possível gerar'),
+      title: Text(titulo),
       content: Text(ApiException.mensagemParaIa(erro)),
       actions: [
         TextButton(

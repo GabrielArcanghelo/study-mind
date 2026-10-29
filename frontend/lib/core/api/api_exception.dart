@@ -63,12 +63,18 @@ class ApiException implements Exception {
   bool get semConexao => statusCode == null;
   bool get naoAutorizado => statusCode == 401;
 
-  /// Limite diário de mensagens do chat com IA atingido.
+  /// Limite diário de uso da IA atingido (chat e leitura de PDF dividem o
+  /// mesmo limite).
   bool get limiteDiarioAtingido => statusCode == 429;
 
   /// Falha do Gemini nas rotas de IA. A mensagem crua tem detalhes técnicos
   /// e não deve ser mostrada ao aluno.
   bool get falhaDaIa => statusCode == 502;
+
+  /// Falhas que podem passar sozinhas (IA instável, rede, tempo esgotado):
+  /// vale oferecer "Tentar novamente". Um arquivo recusado (400, 413), por
+  /// exemplo, falharia igual na segunda vez.
+  bool get falhaPassageira => falhaDaIa || semConexao;
 
   @override
   String toString() => mensagem;

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mind/features/anotacoes/data/models/anotacao.dart';
 import 'package:study_mind/features/materias/data/models/assunto.dart';
 import 'package:study_mind/features/materias/data/models/materia.dart';
+import 'package:study_mind/features/materias/data/models/sugestao_assunto.dart';
 
 void main() {
   group('Materia', () {
@@ -110,6 +111,34 @@ void main() {
 
       expect(resumo.titulo, 'Aula 1');
       expect(resumo.atualizadoEm, DateTime.utc(2026, 10, 13, 14, 30));
+    });
+  });
+
+  group('SugestaoAssunto', () {
+    test('fromJson com ja_existe e toJsonLote só com nome e descrição', () {
+      final sugestao = SugestaoAssunto.fromJson({
+        'nome': 'Frações',
+        'descricao': 'Partes de um todo.',
+        'ja_existe': true,
+      });
+
+      expect(sugestao.nome, 'Frações');
+      expect(sugestao.descricao, 'Partes de um todo.');
+      expect(sugestao.jaExiste, isTrue);
+      expect(sugestao.toJsonLote(), {
+        'nome': 'Frações',
+        'descricao': 'Partes de um todo.',
+      });
+    });
+
+    test('descrição nula e ja_existe ausente viram null e false', () {
+      final sugestao = SugestaoAssunto.fromJson({
+        'nome': 'Porcentagem',
+        'descricao': null,
+      });
+
+      expect(sugestao.descricao, isNull);
+      expect(sugestao.jaExiste, isFalse);
     });
   });
 }

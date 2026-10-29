@@ -306,4 +306,32 @@ void main() {
     expect(ia.receiveTimeout, ApiClient.timeoutIa);
     expect(comum.receiveTimeout, ApiClient.timeoutPadrao);
   });
+
+  test('upload (FormData) é repetido com uma cópia após o refresh', () async {
+    final cenario = _Cenario(
+      storage: TokenStorageFalso(
+        tokenAcesso: 'velho',
+        tokenAtualizacao: 'refresh-ok',
+      ),
+      servidor: _servidor(),
+    );
+
+    // Sem a cópia, o dio recusaria reenviar o FormData já enviado.
+    final resposta = await cenario.api.enviarArquivo(
+      _rotaProtegida,
+      campo: 'arquivo',
+      bytes: [37, 80, 68, 70, 45],
+      nomeArquivo: 'aula.pdf',
+      tipo: 'application/pdf',
+      rotaDeIa: true,
+    );
+
+    expect(resposta, {'ok': true});
+    expect(cenario.refreshes, 1);
+    final [original, _, repetida] = cenario.adaptador.requisicoes;
+    expect(repetida.extra[AuthInterceptor.chaveRepetida], isTrue);
+    expect(repetida.data, isA<FormData>());
+    expect(identical(repetida.data, original.data), isFalse);
+    expect(repetida.receiveTimeout, ApiClient.timeoutIa);
+  });
 }

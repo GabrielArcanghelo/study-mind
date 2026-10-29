@@ -110,8 +110,13 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
   }
 
   /// Repete a requisição original uma única vez, marcada como repetida.
+  ///
+  /// Um [FormData] (upload do PDF) só pode ser enviado uma vez: a repetição
+  /// leva uma cópia dele, senão o dio recusaria o envio.
   Future<Response<dynamic>> _repetir(RequestOptions opcoes, String token) {
+    final dados = opcoes.data;
     final novasOpcoes = opcoes.copyWith(
+      data: dados is FormData ? dados.clone() : dados,
       headers: {...opcoes.headers, 'Authorization': 'Bearer $token'},
       extra: {...opcoes.extra, chaveRepetida: true},
     );

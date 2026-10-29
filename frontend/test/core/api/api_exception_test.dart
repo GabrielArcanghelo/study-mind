@@ -99,4 +99,31 @@ void main() {
       expect(ApiException.mensagemParaIa(excecao), 'Assunto não encontrado.');
     });
   });
+
+  group('Erros do PDF → assuntos', () {
+    test('arquivo recusado, sem assuntos e limite não são passageiros', () {
+      for (final status in [400, 413, 422, 429]) {
+        final excecao = ApiException.deDioException(
+          _erroComResposta(status, {'erro': 'Mensagem $status'}),
+        );
+        expect(excecao.statusCode, status);
+        expect(excecao.mensagem, 'Mensagem $status');
+        expect(excecao.falhaPassageira, isFalse, reason: 'status $status');
+      }
+    });
+
+    test('429 é o limite diário da IA', () {
+      final excecao = ApiException.deDioException(
+        _erroComResposta(429, {
+          'erro': 'Você atingiu o limite de 30 usos da IA por dia.',
+        }),
+      );
+      expect(excecao.limiteDiarioAtingido, isTrue);
+    });
+
+    test('IA fora do ar e falta de conexão oferecem tentar de novo', () {
+      expect(const ApiException('x', statusCode: 502).falhaPassageira, isTrue);
+      expect(const ApiException('x').falhaPassageira, isTrue);
+    });
+  });
 }

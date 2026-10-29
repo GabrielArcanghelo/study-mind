@@ -25,6 +25,7 @@ abstract final class AppIcones {
   static const IconData desempenho = LucideIcons.chartColumn;
   static const IconData virarCartao = LucideIcons.repeat;
   static const IconData revisar = LucideIcons.rotateCcw;
+  static const IconData importarPdf = LucideIcons.fileUp;
 
   // Motivação e progresso
   static const IconData sequencia = LucideIcons.flame;
@@ -99,5 +100,7 @@ abstract final class AppIcones {
   static const IconData emBranco = LucideIcons.circleMinus;
   static const IconData naoMarcado = LucideIcons.circle;
   static const IconData marcado = LucideIcons.circleDot;
+  static const IconData caixaMarcada = LucideIcons.squareCheckBig;
+  static const IconData caixaVazia = LucideIcons.square;
   static const IconData ponto = LucideIcons.dot;
 }

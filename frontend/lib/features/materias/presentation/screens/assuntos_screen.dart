@@ -24,10 +24,12 @@ import '../../../../shared/widgets/lista_assincrona.dart';
 import '../../data/models/assunto.dart';
 import '../../data/models/materia.dart';
 import '../../providers/assuntos_provider.dart';
+import '../../providers/importar_pdf_provider.dart';
 import '../../providers/materias_provider.dart';
 import '../widgets/assunto_form_dialog.dart';
+import '../widgets/importar_pdf.dart';
 
-/// Assuntos de uma matéria, com criar, editar e excluir.
+/// Assuntos de uma matéria, com criar, editar, excluir e importar de um PDF.
 /// Tocar num assunto abre as anotações dele.
 class AssuntosScreen extends ConsumerWidget {
   const AssuntosScreen({super.key, required this.materiaId});
@@ -47,6 +49,16 @@ class AssuntosScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (_) => AssuntoFormDialog(materiaId: materiaId, assunto: assunto),
+    );
+  }
+
+  void _importarPdf(BuildContext context, WidgetRef ref) {
+    final existentes = ref.read(assuntosProvider(materiaId)).value ?? const [];
+    importarAssuntosDePdf(
+      context,
+      ref,
+      materiaId: materiaId,
+      nomesExistentes: [for (final assunto in existentes) assunto.nome],
     );
   }
 
@@ -92,6 +104,8 @@ class AssuntosScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final assuntos = ref.watch(assuntosProvider(materiaId));
     final excluindo = ref.watch(excluirAssuntoControllerProvider).isLoading;
+    // Mantém o provider vivo enquanto a IA lê o PDF (ele é autoDispose).
+    ref.watch(sugerirAssuntosPdfControllerProvider);
     final materia = ref.watch(materiaProvider(materiaId)).value;
     // O domínio vem do dashboard (não há rota própria). Sem ele, a tela
     // funciona igual, só sem os percentuais.
@@ -101,6 +115,12 @@ class AssuntosScreen extends ConsumerWidget {
       appBar: CabecalhoTela(
         titulo: 'Assuntos',
         acoes: [
+          BotaoIcone(
+            icone: AppIcones.importarPdf,
+            dica: 'Importar assuntos de um PDF',
+            aoPressionar: () => _importarPdf(context, ref),
+          ),
+          const SizedBox(width: 8),
           BotaoIcone(
             icone: AppIcones.historico,
             dica: 'Ver histórico de sessões',
@@ -135,12 +155,29 @@ class AssuntosScreen extends ConsumerWidget {
                 titulo: 'Nenhum assunto ainda',
                 mensagem:
                     'Divida a matéria em assuntos para guardar suas '
-                    'anotações.',
-                acao: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => _abrirFormulario(context),
-                  icon: const Icon(AppIcones.adicionar, size: 20),
-                  label: const Text('Criar assunto'),
+                    'anotações, ou deixe a IA sugerir a partir de um PDF.',
+                acao: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                      onPressed: () => _abrirFormulario(context),
+                      icon: const Icon(AppIcones.adicionar, size: 20),
+                      label: const Text('Criar assunto'),
+                    ),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                      onPressed: () => _importarPdf(context, ref),
+                      icon: const Icon(AppIcones.importarPdf, size: 20),
+                      label: const Text('Importar de PDF'),
+                    ),
+                  ],
                 ),
               ),
               itemBuilder: (context, assunto) {

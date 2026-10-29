@@ -20,6 +20,11 @@ class ApiClient {
   /// recebe a resposta dele (sucesso ou 502) antes de desistir.
   static const timeoutIa = Duration(seconds: 120);
 
+  /// Tempo máximo para terminar de ENVIAR um arquivo (um PDF de até 10 MB
+  /// numa rede lenta). Conta separado do [timeoutIa], que só começa a valer
+  /// depois do envio.
+  static const timeoutEnvioArquivo = Duration(seconds: 60);
+
   /// Opções comuns às instâncias do dio (com e sem interceptor de auth).
   static BaseOptions opcoesBase(String urlBase) => BaseOptions(
     baseUrl: urlBase,
@@ -53,6 +58,37 @@ class ApiClient {
   Future<dynamic> put(String caminho, {Object? dados, bool rotaDeIa = false}) {
     return _executar(
       () => _dio.put<dynamic>(caminho, data: dados, options: _opcoes(rotaDeIa)),
+    );
+  }
+
+  /// Envia um arquivo como `multipart/form-data` no campo [campo].
+  ///
+  /// O dio troca o `Content-Type` JSON padrão pelo do multipart (com o
+  /// `boundary`) ao ver um [FormData].
+  Future<dynamic> enviarArquivo(
+    String caminho, {
+    required String campo,
+    required List<int> bytes,
+    required String nomeArquivo,
+    required String tipo,
+    bool rotaDeIa = false,
+  }) {
+    final formulario = FormData.fromMap({
+      campo: MultipartFile.fromBytes(
+        bytes,
+        filename: nomeArquivo,
+        contentType: DioMediaType.parse(tipo),
+      ),
+    });
+    return _executar(
+      () => _dio.post<dynamic>(
+        caminho,
+        data: formulario,
+        options: Options(
+          sendTimeout: timeoutEnvioArquivo,
+          receiveTimeout: rotaDeIa ? timeoutIa : null,
+        ),
+      ),
     );
   }
 

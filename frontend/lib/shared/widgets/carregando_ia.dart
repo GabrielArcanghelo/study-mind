@@ -9,17 +9,21 @@ import '../../core/theme/cores_study_mind.dart';
 /// O diálogo não pode ser fechado pelo aluno (nem tocando fora, nem pelo
 /// botão voltar): a geração com IA leva até um minuto, e sair no meio não
 /// cancelaria a requisição no servidor.
+///
+/// [titulo] e [mensagem] trocam os textos padrão (ex.: "Lendo seu PDF…").
 Future<T> executarComCarregandoIa<T>(
   BuildContext context,
-  Future<T> Function() acao,
-) async {
+  Future<T> Function() acao, {
+  String titulo = 'Gerando com IA…',
+  String mensagem = 'Isso pode levar até um minuto. Não feche esta tela.',
+}) async {
   // Guardamos a rota do diálogo para removê-la exatamente, mesmo que a ação
   // termine antes de o diálogo ser desenhado (erro imediato de conexão).
   final navegador = Navigator.of(context, rootNavigator: true);
   final rota = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const _DialogoCarregandoIa(),
+    builder: (_) => _DialogoCarregandoIa(titulo: titulo, mensagem: mensagem),
   );
   navegador.push(rota);
   try {
@@ -30,7 +34,10 @@ Future<T> executarComCarregandoIa<T>(
 }
 
 class _DialogoCarregandoIa extends StatelessWidget {
-  const _DialogoCarregandoIa();
+  const _DialogoCarregandoIa({required this.titulo, required this.mensagem});
+
+  final String titulo;
+  final String mensagem;
 
   @override
   Widget build(BuildContext context) {
@@ -50,13 +57,13 @@ class _DialogoCarregandoIa extends StatelessWidget {
                 const _SeloIa(),
                 const SizedBox(height: 20),
                 Text(
-                  'Gerando com IA…',
+                  titulo,
                   style: tema.textTheme.headlineSmall,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Isso pode levar até um minuto. Não feche esta tela.',
+                  mensagem,
                   textAlign: TextAlign.center,
                   style: tema.textTheme.bodyMedium?.copyWith(color: c.texto2),
                 ),

@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import 'models/assunto.dart';
 import 'models/materia.dart';
+import 'models/sugestao_assunto.dart';
 
 /// Único ponto que chama as rotas `/materias` e `/materias/<id>/assuntos`.
 ///
@@ -87,6 +88,51 @@ class MateriasRepository {
 
   Future<void> excluirAssunto({required int materiaId, required int id}) =>
       _api.delete('/materias/$materiaId/assuntos/$id');
+
+  // ---- PDF → assuntos ------------------------------------------------------
+
+  /// Envia o PDF para a IA sugerir assuntos. Nada é salvo no servidor.
+  ///
+  /// Erros esperados: 400 (não é PDF, vazio, com senha, ilegível), 413
+  /// (mais de 10 MB), 422 (nenhum assunto), 429 (limite diário) e 502 (IA).
+  Future<List<SugestaoAssunto>> sugerirAssuntosDePdf({
+    required int materiaId,
+    required List<int> bytes,
+    required String nomeArquivo,
+  }) async {
+    final dados =
+        await _api.enviarArquivo(
+              '/materias/$materiaId/assuntos/sugerir-pdf',
+              campo: 'arquivo',
+              bytes: bytes,
+              nomeArquivo: nomeArquivo,
+              tipo: 'application/pdf',
+              rotaDeIa: true,
+            )
+            as Map<String, dynamic>;
+    return (dados['sugestoes'] as List<dynamic>)
+        .map((item) => SugestaoAssunto.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Cria os assuntos confirmados numa única transação: ou todos, ou nenhum
+  /// (item inválido → 400; nome repetido → 409).
+  Future<List<Assunto>> criarAssuntosEmLote({
+    required int materiaId,
+    required List<SugestaoAssunto> assuntos,
+  }) async {
+    final dados =
+        await _api.post(
+              '/materias/$materiaId/assuntos/lote',
+              dados: {
+                'assuntos': [for (final a in assuntos) a.toJsonLote()],
+              },
+            )
+            as List<dynamic>;
+    return dados
+        .map((item) => Assunto.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
 
   /// Texto vazio vira `null`, que é como o back-end guarda "sem descrição".
   String? _textoOuNulo(String? texto) {
