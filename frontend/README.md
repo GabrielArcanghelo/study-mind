@@ -1,17 +1,39 @@
-# study_mind
+# Study Mind: front-end
 
-A new Flutter project.
+App Flutter (web e Android) do Study Mind. A API fica em `../backend`.
 
-## Getting Started
+## Rodar
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run -d chrome
+```
 
-A few resources to get you started if this is your first Flutter project:
+Por padrão o app usa `http://localhost:5000` no web. Para outra URL, use
+`--dart-define=API_URL=...`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Push no web
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+O app funciona sem esta configuração, só não recebe push.
+
+1. Copie `web/firebase-config.exemplo.js` para `web/firebase-config.js` (fora do
+   Git) e preencha com os dados do app Web e a chave VAPID do Console do Firebase.
+2. No back-end, use `PUSH_MODO=fcm` e `FIREBASE_CREDENCIAIS` (veja `../backend/README.md`).
+3. Rode com **porta fixa** e abra `http://localhost:8080` no navegador:
+
+   ```
+   flutter run -d web-server --web-port=8080
+   ```
+
+Cada porta é uma origem diferente, com permissão, service worker e registro
+próprios. Por isso `flutter run -d chrome`, que sorteia a porta e abre um perfil
+temporário, não serve para testar push.
+
+O push no Android ainda não foi configurado (veja `../PENDENCIAS.md`).
+
+## Validar
+
+```
+flutter analyze
+flutter test
+```

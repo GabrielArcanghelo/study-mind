@@ -144,6 +144,7 @@ app/
 ## Limitações conhecidas
 
 - Com `PUSH_MODO=simulado` (padrão), o push só aparece no terminal (`[PUSH SIMULADO]`). Com `PUSH_MODO=fcm`, vai para todos os dispositivos do aluno; registros que o Firebase recusa como inválidos são removidos. Sem dispositivo, a notificação continua `enviada` e visível no app; ela só vira `falhou` se havia dispositivos e todos os envios falharam.
-- O arquivo da conta de serviço do Firebase fica em `backend/segredos/` (fora do Git), e `FIREBASE_CREDENCIAIS` aponta para ele.
+- O arquivo da conta de serviço do Firebase fica fora do Git (`backend/segredos/` já é ignorado, ou uma pasta fora do repositório), e `FIREBASE_CREDENCIAIS` aponta para ele.
 - Com `EMAIL_MODO=simulado` (padrão), o código de redefinição de senha aparece no terminal (`[E-MAIL SIMULADO]`).
+- Para medir o envio real contra o RNF10: `python -m scripts.medir_envio_email <e-mail de uma conta cadastrada>`. Cada rodada troca o código de redefinição dessa conta. O resultado mais recente está no `PENDENCIAS.md`.
 - O limite de mensagens do chat (`LIMITE_DIARIO_IA`) protege a cota gratuita do Gemini.
