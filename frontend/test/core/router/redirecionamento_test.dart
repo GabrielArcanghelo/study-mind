@@ -55,6 +55,50 @@ void main() {
     expect(redirecionarPorAuth(autenticado, Rotas.agenda), isNull);
   });
 
+  group('toque no push com o app fechado', () {
+    final destino = Rotas.sessao(12);
+
+    test('espera na Splash enquanto verifica', () {
+      expect(
+        redirecionarPorAuth(
+          const AuthVerificando(),
+          Rotas.splash,
+          destinoDoPush: destino,
+        ),
+        isNull,
+      );
+    });
+
+    test('logado, sai da Splash para o destino', () {
+      expect(
+        redirecionarPorAuth(autenticado, Rotas.splash, destinoDoPush: destino),
+        destino,
+      );
+    });
+
+    test('sem login, vai para o login', () {
+      expect(
+        redirecionarPorAuth(
+          const AuthNaoAutenticado(),
+          Rotas.splash,
+          destinoDoPush: destino,
+        ),
+        Rotas.login,
+      );
+    });
+
+    test('o destino só vale na Splash', () {
+      expect(
+        redirecionarPorAuth(autenticado, Rotas.agenda, destinoDoPush: destino),
+        isNull,
+      );
+      expect(
+        redirecionarPorAuth(autenticado, Rotas.login, destinoDoPush: destino),
+        Rotas.inicio,
+      );
+    });
+  });
+
   test('o Perfil exige login; logado, abre normalmente', () {
     const deslogado = AuthNaoAutenticado();
     expect(redirecionarPorAuth(deslogado, Rotas.perfil), Rotas.login);

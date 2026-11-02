@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_providers.dart';
+import '../data/cliente_fcm.dart';
 import '../data/dispositivos_repository.dart';
 import '../data/models/notificacao.dart';
 import '../data/notificacoes_repository.dart';
@@ -16,7 +17,8 @@ final dispositivosRepositoryProvider = Provider<DispositivosRepository>(
   (ref) => DispositivosRepository(ref.watch(apiClientProvider)),
 );
 
-/// Troque por uma implementação com `firebase_messaging` na etapa do FCM.
+/// O `main()` sobrescreve com o provedor real. O padrão, sem Firebase, é o
+/// que os testes usam.
 final provedorTokenPushProvider = Provider<ProvedorTokenPush>(
   (ref) => const ProvedorTokenPushNulo(),
 );
@@ -26,6 +28,31 @@ final registroDispositivoProvider = Provider<RegistroDispositivo>(
     repositorio: ref.watch(dispositivosRepositoryProvider),
     provedor: ref.watch(provedorTokenPushProvider),
   ),
+);
+
+/// Permissão de notificações neste aparelho.
+final permissaoPushProvider = FutureProvider.autoDispose<PermissaoPush>(
+  (ref) => ref.watch(provedorTokenPushProvider).permissao(),
+  retry: _semRetry,
+);
+
+/// Abre o pedido de permissão e, se concedida, registra o aparelho. Deve vir
+/// de um toque do aluno em "Ativar": nunca sozinho, ao abrir o app.
+final ativarPushProvider = Provider<Future<PermissaoPush> Function()>(
+  (ref) => () async {
+    final permissao = await ref
+        .read(provedorTokenPushProvider)
+        .pedirPermissao();
+    ref.invalidate(permissaoPushProvider);
+    if (permissao == PermissaoPush.concedida) {
+      try {
+        await ref.read(registroDispositivoProvider).sincronizar();
+      } on Object {
+        // A próxima abertura do app tenta de novo; nada a mostrar ao aluno.
+      }
+    }
+    return permissao;
+  },
 );
 
 /// De quanto em quanto tempo a lista se atualiza sozinha. Os jobs do

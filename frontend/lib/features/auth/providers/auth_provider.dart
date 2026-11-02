@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_providers.dart';
+import '../../notificacoes/providers/notificacoes_provider.dart';
 import '../data/auth_repository.dart';
 import '../data/models/usuario.dart';
 
@@ -102,7 +103,11 @@ class AuthNotifier extends Notifier<EstadoAuth> {
     }
   }
 
+  /// O aparelho sai do servidor **antes** de limpar a sessão, porque o
+  /// `DELETE /dispositivos` precisa do token de acesso. Falha ou demora nessa
+  /// etapa não impede a saída.
   Future<void> sair() async {
+    await ref.read(registroDispositivoProvider).removerDoAparelho();
     await _repository.sair();
     state = const AuthNaoAutenticado();
   }

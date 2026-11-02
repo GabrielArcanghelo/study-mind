@@ -19,6 +19,7 @@ import '../../features/flashcards/presentation/screens/revisao_screen.dart';
 import '../../features/materias/presentation/screens/assunto_screen.dart';
 import '../../features/materias/presentation/screens/assuntos_screen.dart';
 import '../../features/materias/presentation/screens/estudar_screen.dart';
+import '../../features/notificacoes/data/models/mensagem_push.dart';
 import '../../features/notificacoes/presentation/screens/notificacoes_screen.dart';
 import '../../features/perfil/presentation/screens/alterar_senha_screen.dart';
 import '../../features/perfil/presentation/screens/perfil_screen.dart';
@@ -33,15 +34,24 @@ import 'rotas.dart';
 /// Decide para onde mandar o usuário conforme o estado de autenticação.
 /// Devolve `null` quando ele pode ficar onde está.
 ///
+/// [destinoDoPush] é a tela pedida pelo toque no push que abriu o app.
+///
 /// Função pura (sem widgets nem providers) para poder ser testada isoladamente.
-String? redirecionarPorAuth(EstadoAuth estado, String localAtual) {
+String? redirecionarPorAuth(
+  EstadoAuth estado,
+  String localAtual, {
+  String? destinoDoPush,
+}) {
   final naSplash = localAtual == Rotas.splash;
   final emRotaPublica = Rotas.publicas.contains(localAtual);
 
   return switch (estado) {
     AuthVerificando() => naSplash ? null : Rotas.splash,
     AuthNaoAutenticado() => emRotaPublica ? null : Rotas.login,
-    AuthAutenticado() => (naSplash || emRotaPublica) ? Rotas.inicio : null,
+    AuthAutenticado() =>
+      naSplash
+          ? destinoDoPush ?? Rotas.inicio
+          : (emRotaPublica ? Rotas.inicio : null),
   };
 }
 
@@ -54,8 +64,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: Rotas.splash,
     refreshListenable: estadoAuth,
-    redirect: (context, state) =>
-        redirecionarPorAuth(estadoAuth.value, state.matchedLocation),
+    redirect: (context, state) => redirecionarPorAuth(
+      estadoAuth.value,
+      state.matchedLocation,
+      destinoDoPush: destinoDaUrlDaSplash(state.uri.queryParameters),
+    ),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => Rotas.inicio),
       GoRoute(path: Rotas.splash, builder: (_, _) => const SplashScreen()),

@@ -1,6 +1,11 @@
 /// Caminhos das rotas do app, num só lugar para evitar textos soltos.
 abstract final class Rotas {
   static const splash = '/splash';
+
+  // A Splash recebe estes parâmetros quando o toque no push abre o app.
+  static const parametroPushTipo = 'tipo';
+  static const parametroPushSessao = 'id_sessao';
+
   static const login = '/login';
   static const cadastro = '/cadastro';
 
