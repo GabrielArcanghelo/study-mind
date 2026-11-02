@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/api/api_exception.dart';
-import '../../../../core/router/rotas.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
 import '../../../../shared/widgets/pagina_atualizavel.dart';
+import '../../data/models/mensagem_push.dart';
 import '../../data/models/notificacao.dart';
 import '../../providers/notificacoes_provider.dart';
 import '../widgets/cartao_notificacao.dart';
+import '../widgets/permissao_push.dart';
 import '../../../../core/theme/app_icones.dart';
 import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/theme/nivel_dominio.dart';
@@ -55,9 +56,8 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
   /// meta, o Início (onde fica o card de metas). `null` = não leva a nada.
   VoidCallback? _destino(BuildContext context, Notificacao notificacao) {
     final idSessao = notificacao.idSessaoEstudo;
-    if (idSessao != null) return () => context.go(Rotas.sessao(idSessao));
-    if (notificacao.ehDeMeta) return () => context.go(Rotas.inicio);
-    return null;
+    if (idSessao == null && !notificacao.ehDeMeta) return null;
+    return () => context.go(destinoDaNotificacao(notificacao.tipo, idSessao));
   }
 
   Future<void> _atualizar() async {
@@ -89,47 +89,55 @@ class _NotificacoesScreenState extends ConsumerState<NotificacoesScreen> {
             ),
         ],
       ),
-      body: lista.when(
-        // Mantém a lista na tela enquanto recarrega sozinha.
-        skipLoadingOnReload: true,
-        loading: () => PaginaAtualizavel.centralizada(
-          aoAtualizar: _atualizar,
-          centralizado: const Carregando(),
-        ),
-        error: (erro, _) => PaginaAtualizavel.centralizada(
-          aoAtualizar: _atualizar,
-          centralizado: MensagemErro(
-            mensagem: ApiException.mensagemDe(erro),
-            aoTentarNovamente: _atualizar,
-          ),
-        ),
-        data: (notificacoes) {
-          if (notificacoes.isEmpty) {
-            return PaginaAtualizavel.centralizada(
-              aoAtualizar: _atualizar,
-              centralizado: const EstadoVazio(
-                icone: AppIcones.notificacoes,
-                titulo: 'Nenhuma notificação ainda',
-                mensagem:
-                    'Lembretes de sessões e avisos da sua sequência '
-                    'e das suas metas aparecem aqui.',
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AvisoPermissaoPush(),
+          Expanded(
+            child: lista.when(
+              // Mantém a lista na tela enquanto recarrega sozinha.
+              skipLoadingOnReload: true,
+              loading: () => PaginaAtualizavel.centralizada(
+                aoAtualizar: _atualizar,
+                centralizado: const Carregando(),
               ),
-            );
-          }
-          return PaginaAtualizavel(
-            aoAtualizar: _atualizar,
-            filhos: [
-              for (final notificacao in notificacoes) ...[
-                CartaoNotificacao(
-                  notificacao: notificacao,
-                  nova: _novas.contains(notificacao.id),
-                  aoTocar: _destino(context, notificacao),
+              error: (erro, _) => PaginaAtualizavel.centralizada(
+                aoAtualizar: _atualizar,
+                centralizado: MensagemErro(
+                  mensagem: ApiException.mensagemDe(erro),
+                  aoTentarNovamente: _atualizar,
                 ),
-                const SizedBox(height: 10),
-              ],
-            ],
-          );
-        },
+              ),
+              data: (notificacoes) {
+                if (notificacoes.isEmpty) {
+                  return PaginaAtualizavel.centralizada(
+                    aoAtualizar: _atualizar,
+                    centralizado: const EstadoVazio(
+                      icone: AppIcones.notificacoes,
+                      titulo: 'Nenhuma notificação ainda',
+                      mensagem:
+                          'Lembretes de sessões e avisos da sua sequência '
+                          'e das suas metas aparecem aqui.',
+                    ),
+                  );
+                }
+                return PaginaAtualizavel(
+                  aoAtualizar: _atualizar,
+                  filhos: [
+                    for (final notificacao in notificacoes) ...[
+                      CartaoNotificacao(
+                        notificacao: notificacao,
+                        nova: _novas.contains(notificacao.id),
+                        aoTocar: _destino(context, notificacao),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

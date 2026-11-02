@@ -10,6 +10,7 @@ import '../../../../shared/widgets/largura_limitada.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
 import '../../../auth/data/models/usuario.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../notificacoes/presentation/widgets/permissao_push.dart';
 import '../../providers/perfil_provider.dart';
 import '../widgets/cabecalho_perfil.dart';
 import '../widgets/dialogo_excluir_conta.dart';
@@ -96,7 +97,8 @@ class _Conteudo extends StatelessWidget {
   }
 }
 
-/// Segurança e saída: alterar senha, sair e excluir a conta.
+/// Notificações, segurança e saída: permissão de push (quando disponível),
+/// alterar senha, sair e excluir a conta.
 class _AcoesDaConta extends ConsumerWidget {
   const _AcoesDaConta();
 
@@ -123,6 +125,7 @@ class _AcoesDaConta extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const LinhaNotificacoesAparelho(espaco: espaco),
           ListTile(
             contentPadding: espaco,
             leading: const IconeEmQuadrado(icone: AppIcones.senha, tamanho: 44),

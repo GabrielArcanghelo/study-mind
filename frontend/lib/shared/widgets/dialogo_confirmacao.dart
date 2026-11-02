@@ -14,6 +14,7 @@ Future<bool> confirmarAcao(
   required String titulo,
   required String mensagem,
   required String rotuloConfirmar,
+  String rotuloCancelar = 'Cancelar',
   bool destrutiva = false,
 }) async {
   final confirmou = await showDialog<bool>(
@@ -34,7 +35,7 @@ Future<bool> confirmarAcao(
           TextButton(
             style: TextButton.styleFrom(foregroundColor: c.texto2),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(rotuloCancelar),
           ),
           FilledButton(
             style: FilledButton.styleFrom(

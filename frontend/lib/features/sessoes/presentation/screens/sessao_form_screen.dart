@@ -11,6 +11,7 @@ import '../../../../shared/widgets/botao_principal.dart';
 import '../../../../shared/widgets/carregando.dart';
 import '../../../../shared/widgets/estado_vazio.dart';
 import '../../../../shared/widgets/mensagem_erro.dart';
+import '../../../notificacoes/presentation/widgets/permissao_push.dart';
 import '../../data/regras_sessao.dart';
 import '../../providers/acoes_sessao_provider.dart';
 import '../../providers/sessoes_provider.dart';
@@ -173,6 +174,8 @@ class _FormularioState extends ConsumerState<_Formulario> {
 
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Sessão agendada.')));
+    await convidarParaLembretes(context, ref);
+    if (!mounted) return;
     context.go(Rotas.agenda);
   }
 
