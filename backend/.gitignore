@@ -4,8 +4,10 @@
 !.env.example
 *.pem
 *.key
-firebase-adminsdk*.json
+# O Console do Firebase baixa como <projeto>-firebase-adminsdk-<id>.json
+*firebase-adminsdk*.json
 serviceAccount*.json
+segredos/
 
 # Ambiente virtual
 venv/

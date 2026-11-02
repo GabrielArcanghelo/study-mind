@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Configuração do Firebase (NUNCA versionar; o modelo é web/firebase-config.exemplo.js)
+/web/firebase-config.js
+google-services.json
+GoogleService-Info.plist
