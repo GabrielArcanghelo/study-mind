@@ -45,6 +45,8 @@ class AppDeTesteTest(TesteComBanco):
         self.assertIsNone(config["GEMINI_MODEL"])
         self.assertFalse(config["ATIVAR_AGENDADOR"])
         self.assertEqual(config["EMAIL_MODO"], "simulado")
+        self.assertEqual(config["PUSH_MODO"], "simulado")
+        self.assertIsNone(config["FIREBASE_CREDENCIAIS"])
         self.assertFalse(config["PROCESSAR_EM_SEGUNDO_PLANO"])
 
     def test_agendador_nao_e_iniciado(self):

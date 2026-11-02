@@ -2,6 +2,7 @@
 Dispositivos (tokens do Firebase) e histórico de notificações.
 
 POST   /dispositivos          -> registra (ou atualiza) o token FCM deste aparelho
+                                 (o campo token_fcm leva o FID, ver push_service.py)
 DELETE /dispositivos          -> remove o token (ex.: no logout)
 GET    /notificacoes          -> últimas 50 notificações do aluno (com "lida")
 POST   /notificacoes/lidas    -> marca como lidas as notificações de `ids`

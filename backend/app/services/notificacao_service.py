@@ -12,8 +12,9 @@ NÃO REPETIR: cada notificação automática tem uma `chave` única
 job simplesmente ignora, então rodar o job de minuto em minuto nunca manda
 a mesma mensagem duas vezes.
 
-ENVIO: por enquanto SIMULADO (imprime no console). Para ligar o Firebase,
-só a função enviar_push precisa mudar — o resto do sistema continua igual.
+ENVIO: PUSH_MODO no .env escolhe entre simulado e FCM (ver push_service.py).
+Sem dispositivo, a notificação continua "enviada": ela segue visível no app.
+Só vira "falhou" se havia dispositivos e todos os envios falharam.
 
 AVISOS DA NOITE (sequência e meta diária), no máximo 2 por aluno:
   20h  sequência em risco (se a meta diária também estiver pendente, UM aviso combinado)
@@ -33,7 +34,7 @@ from ..extensions import db
 from ..models import (
     Dispositivo, MetaEstudo, Notificacao, StatusNotificacao, SessaoEstudo, StatusSessao, SequenciaEstudo,
 )
-from . import mensagens_notificacao as msg
+from . import mensagens_notificacao as msg, push_service
 from .metas_service import detalhar_progresso, obter_progresso_metas
 from ..utils import datas
 
@@ -53,14 +54,35 @@ JANELA_NOTIFICAR_PERDIDA_MIN = 30  # se o servidor ficou fora do ar, não manda 
 # Envio
 # ---------------------------------------------------------------------------
 
-def enviar_push(id_usuario, titulo, corpo):
+def _dados_do_push(notificacao):
+    """O que o app precisa para abrir a tela certa. O FCM só aceita textos, sem None."""
+    dados = {"id_notificacao": str(notificacao.id), "tipo": notificacao.tipo}
+    if notificacao.id_sessao_estudo is not None:
+        dados["id_sessao"] = str(notificacao.id_sessao_estudo)
+    return dados
+
+
+def enviar_push(id_usuario, titulo, corpo, dados):
     """
-    ENVIO SIMULADO. Troque o corpo desta função pelo envio real via Firebase
-    Cloud Messaging quando as credenciais estiverem configuradas.
-    Deve lançar exceção se o envio falhar (o chamador marca como "falhou").
+    Entrega a todos os dispositivos do aluno e remove os tokens que o Firebase
+    disse que não valem mais. Lança exceção se todos os envios falharem
+    (o chamador marca como "falhou").
     """
     tokens = [d.token_fcm for d in Dispositivo.query.filter_by(id_usuario=id_usuario).all()]
-    print(f"[PUSH SIMULADO] usuario={id_usuario} dispositivos={len(tokens)} | {titulo} — {corpo}", flush=True)
+    if not push_service.modo_real():
+        print(f"[PUSH SIMULADO] usuario={id_usuario} dispositivos={len(tokens)} | {titulo} — {corpo}", flush=True)
+        return
+    if not tokens:
+        return
+
+    resultado = push_service.enviar(tokens, titulo, corpo, dados)
+    if resultado.invalidos:
+        Dispositivo.query.filter(
+            Dispositivo.id_usuario == id_usuario,
+            Dispositivo.token_fcm.in_(resultado.invalidos),
+        ).delete(synchronize_session=False)
+    if resultado.enviados == 0:
+        raise push_service.ErroEnvioPush(f"nenhum dos {len(tokens)} envios funcionou")
 
 
 def criar_e_enviar(id_usuario, tipo, titulo, corpo, chave=None, id_sessao=None):
@@ -84,13 +106,16 @@ def criar_e_enviar(id_usuario, tipo, titulo, corpo, chave=None, id_sessao=None):
     db.session.add(notificacao)
 
     try:
-        db.session.flush()  # a UNIQUE da chave protege contra duas execuções simultâneas
+        # Grava antes de chamar a rede: o banco não fica preso esperando o
+        # Firebase e a notificação já aparece no app mesmo se o envio demorar.
+        # A UNIQUE da chave protege contra duas execuções simultâneas.
+        db.session.commit()
     except IntegrityError:
         db.session.rollback()
         return None
 
     try:
-        enviar_push(id_usuario, titulo, corpo)
+        enviar_push(id_usuario, titulo, corpo, _dados_do_push(notificacao))
         notificacao.status = StatusNotificacao.enviada
         notificacao.enviado_em = datas.agora_utc()
     except Exception as exc:  # noqa: BLE001 - qualquer falha de envio vira "falhou"

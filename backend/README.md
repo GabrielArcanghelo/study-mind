@@ -8,7 +8,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 - MySQL 8 (PyMySQL)
 - Google Gemini API (geração de conteúdo e chat com *function calling*)
 - APScheduler (lembretes e cobranças em segundo plano)
-- Firebase Cloud Messaging (push — atualmente simulado no terminal)
+- Firebase Cloud Messaging (push pela API HTTP v1, com modo simulado no terminal)
 
 ## Como rodar
 
@@ -28,6 +28,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
    LIMITE_DIARIO_IA=30
    ATIVAR_AGENDADOR=1
    EMAIL_MODO=simulado   # ou smtp (veja o .env.example)
+   PUSH_MODO=simulado    # ou fcm (exige FIREBASE_CREDENCIAIS, veja o .env.example)
 ```
 4. **Subir a API:**
 ```
@@ -142,6 +143,7 @@ app/
 
 ## Limitações conhecidas
 
-- O envio de push é simulado (`[PUSH SIMULADO]` no terminal) até a integração com o FCM.
+- Com `PUSH_MODO=simulado` (padrão), o push só aparece no terminal (`[PUSH SIMULADO]`). Com `PUSH_MODO=fcm`, vai para todos os dispositivos do aluno; registros que o Firebase recusa como inválidos são removidos. Sem dispositivo, a notificação continua `enviada` e visível no app; ela só vira `falhou` se havia dispositivos e todos os envios falharam.
+- O arquivo da conta de serviço do Firebase fica em `backend/segredos/` (fora do Git), e `FIREBASE_CREDENCIAIS` aponta para ele.
 - Com `EMAIL_MODO=simulado` (padrão), o código de redefinição de senha aparece no terminal (`[E-MAIL SIMULADO]`).
 - O limite de mensagens do chat (`LIMITE_DIARIO_IA`) protege a cota gratuita do Gemini.

@@ -62,6 +62,10 @@ class Config(ConfigBase):
     SMTP_SENHA = os.getenv("SMTP_SENHA")  # no Gmail, uma "senha de app", não a senha da conta
     EMAIL_REMETENTE = os.getenv("EMAIL_REMETENTE")  # vazio = usa o SMTP_USUARIO
 
+    # Push: "simulado" imprime no terminal; "fcm" envia pelo Firebase.
+    PUSH_MODO = os.getenv("PUSH_MODO", "simulado")
+    FIREBASE_CREDENCIAIS = os.getenv("FIREBASE_CREDENCIAIS")  # caminho do JSON da conta de serviço
+
     # O pedido de código roda numa thread, para o tempo de resposta não revelar se a conta existe.
     PROCESSAR_EM_SEGUNDO_PLANO = True
 
@@ -87,5 +91,7 @@ class TestConfig(ConfigBase):
     SMTP_USUARIO = None
     SMTP_SENHA = None
     EMAIL_REMETENTE = None
+    PUSH_MODO = "simulado"  # nenhum teste pode chamar o Firebase de verdade
+    FIREBASE_CREDENCIAIS = None
     # Síncrono: o teste confere o resultado logo após a requisição, sem esperar thread.
     PROCESSAR_EM_SEGUNDO_PLANO = False
