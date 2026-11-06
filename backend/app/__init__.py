@@ -3,7 +3,7 @@ from io import BytesIO
 from flask import Flask, Request
 
 from .config import Config
-from .extensions import db, jwt, cors
+from .extensions import db, jwt, cors, limiter
 
 
 class RequisicaoEmMemoria(Request):
@@ -28,6 +28,7 @@ def create_app(config_class=Config):
 
     db.init_app(app)
     jwt.init_app(app)
+    limiter.init_app(app)
     # Libera o Flutter Web (outra origem) a chamar a API enviando o header Authorization.
     cors.init_app(
         app,

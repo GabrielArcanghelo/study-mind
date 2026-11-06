@@ -13,6 +13,16 @@ CORS_ORIGENS_PADRAO = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 # Maior PDF aceito para sugerir assuntos (Bloco 17).
 TAMANHO_MAXIMO_PDF = 10 * 1024 * 1024
 
+# Limites por IP (flask-limiter) nas rotas que um atacante usaria para testar
+# senhas ou e-mails em massa. Folgados para o uso normal: vários alunos na mesma
+# rede (laboratório, Wi-Fi da faculdade) saem pelo mesmo IP.
+LIMITE_LOGIN = "10 per minute"
+LIMITE_REGISTRAR = "10 per hour"
+LIMITE_ESQUECI_SENHA = "5 per minute"
+LIMITE_REDEFINIR_SENHA = "10 per minute"
+LIMITE_ALTERAR_SENHA = "5 per minute"
+LIMITE_EXCLUIR_CONTA = "5 per minute"
+
 
 class ConfigBase:
     """Só constantes. NUNCA leia variáveis de ambiente aqui: a TestConfig herda desta classe."""
@@ -32,6 +42,10 @@ class ConfigBase:
     # o Flask recusa com 413 antes de ler o corpo (erros.py devolve o JSON).
     # A checagem exata dos 10 MB do arquivo fica em pdf_assuntos_service.
     MAX_CONTENT_LENGTH = TAMANHO_MAXIMO_PDF + 64 * 1024
+
+    # Contagem do limite por IP em memória: basta para um servidor só (o caso do
+    # TCC). Com vários servidores, trocar por um Redis compartilhado.
+    RATELIMIT_STORAGE_URI = "memory://"
 
 
 class Config(ConfigBase):
@@ -78,6 +92,9 @@ class TestConfig(ConfigBase):
     """
 
     TESTING = True
+    # Os testes fazem muitos logins seguidos do mesmo "IP". O limite é ligado só
+    # nos testes dele (tests/test_limite_requisicoes.py).
+    RATELIMIT_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     JWT_SECRET_KEY = "chave-apenas-para-testes-com-32-bytes!"
     GEMINI_API_KEY = None  # nenhum teste pode chamar o Gemini de verdade

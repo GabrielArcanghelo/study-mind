@@ -15,11 +15,11 @@ A penalidade por abandono é aplicada na hora de LER (dashboard), porque o
 tempo passa mesmo quando ninguém faz requisição.
 """
 
-from datetime import datetime
 
 from sqlalchemy import func
 
 from ..extensions import db
+from ..utils import datas as utils_datas
 from ..models import (
     Flashcard, RevisaoFlashcard, Questionario,
     TentativaQuestionario, RespostaQuestionario, DominioAssunto,
@@ -34,7 +34,7 @@ def aplicar_decaimento(coeficiente, ultima_vez_estudado, agora=None):
     if ultima_vez_estudado is None:
         return 0.0
 
-    agora = agora or datetime.utcnow()
+    agora = agora or utils_datas.agora_utc()
     dias_parado = max(0, (agora - ultima_vez_estudado).days)
     fator = max(0.0, 1 - dias_parado / DIAS_PARA_ZERAR)
 
@@ -107,7 +107,7 @@ def atualizar_dominio(id_usuario, id_assunto):
     coeficiente = round(sum(taxas) / len(taxas) * 100, 2)
 
     datas = [d for d in (ultima_revisao, ultima_tentativa) if d is not None]
-    ultima_vez = max(datas) if datas else datetime.utcnow()
+    ultima_vez = max(datas) if datas else utils_datas.agora_utc()
 
     # ---- Upsert: cria a linha na primeira vez, atualiza nas seguintes ----
     registro = DominioAssunto.query.filter_by(id_usuario=id_usuario, id_assunto=id_assunto).first()

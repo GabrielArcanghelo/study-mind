@@ -21,7 +21,8 @@ from flask_jwt_extended import (
     jwt_required,
 )
 
-from ..extensions import db
+from .. import config
+from ..extensions import db, limiter
 from ..models import Usuario
 from ..services import redefinicao_senha_service as redefinicao
 from ..services.tokens_service import claims_do_usuario
@@ -83,6 +84,7 @@ def emitir_tokens(usuario):
 
 
 @auth_bp.post("/registrar")
+@limiter.limit(config.LIMITE_REGISTRAR)
 def registrar():
     dados = request.get_json(silent=True) or {}
 
@@ -132,6 +134,7 @@ def registrar():
 
 
 @auth_bp.post("/login")
+@limiter.limit(config.LIMITE_LOGIN)
 def login():
     dados = request.get_json(silent=True) or {}
 
@@ -167,6 +170,7 @@ def refresh():
 
 
 @auth_bp.post("/esqueci-senha")
+@limiter.limit(config.LIMITE_ESQUECI_SENHA)
 def esqueci_senha():
     dados = request.get_json(silent=True) or {}
     email = dados.get("email")
@@ -187,6 +191,7 @@ def esqueci_senha():
 
 
 @auth_bp.post("/redefinir-senha")
+@limiter.limit(config.LIMITE_REDEFINIR_SENHA)
 def redefinir_senha():
     dados = request.get_json(silent=True) or {}
     email = dados.get("email")

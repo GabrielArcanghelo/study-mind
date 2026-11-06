@@ -7,9 +7,10 @@ DELETE /dispositivos          -> remove o token (ex.: no logout)
 GET    /notificacoes          -> últimas 50 notificações do aluno (com "lida")
 POST   /notificacoes/lidas    -> marca como lidas as notificações de `ids`
 POST   /notificacoes/teste    -> manda uma notificação de teste para o próprio aluno
+                                 (só em desenvolvimento: fora do modo debug, responde 404)
 """
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, current_app, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from ..extensions import db
@@ -149,6 +150,11 @@ def marcar_como_lidas():
 @notificacoes_bp.post("/teste")
 @jwt_required()
 def notificacao_de_teste():
+    # O debug só é ligado no app.run() do run.py, depois do create_app: por isso a
+    # checagem é feita a cada requisição, e não no registro da rota.
+    if not current_app.debug:
+        return jsonify({"erro": "Rota disponível só em desenvolvimento."}), 404
+
     id_usuario = int(get_jwt_identity())
 
     titulo, corpo = msg.teste()

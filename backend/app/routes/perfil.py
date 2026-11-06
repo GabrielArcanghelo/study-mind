@@ -14,7 +14,8 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import current_user, jwt_required
 from werkzeug.security import check_password_hash
 
-from ..extensions import db
+from .. import config
+from ..extensions import db, limiter
 from ..services.tokens_service import registrar_troca_de_senha
 from ..utils.validacao import ler_corpo_json
 from .auth import emitir_tokens, usuario_para_json, validar_nome, validar_nova_senha
@@ -45,6 +46,7 @@ def alterar_nome():
 
 
 @perfil_bp.put("/senha")
+@limiter.limit(config.LIMITE_ALTERAR_SENHA)
 @jwt_required()
 def alterar_senha():
     dados, erro = ler_corpo_json(request)
@@ -80,6 +82,7 @@ def alterar_senha():
 
 
 @perfil_bp.delete("")
+@limiter.limit(config.LIMITE_EXCLUIR_CONTA)
 @jwt_required()
 def excluir_conta():
     dados, erro = ler_corpo_json(request)

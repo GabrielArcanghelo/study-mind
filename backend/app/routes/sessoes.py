@@ -231,7 +231,7 @@ def criar_sessao():
     if campos["fim_previsto"] <= campos["inicio_previsto"]:
         return jsonify({"erro": "fim_previsto deve ser depois de inicio_previsto."}), 400
 
-    if campos["inicio_previsto"] < datetime.utcnow():
+    if campos["inicio_previsto"] < datas.agora_utc():
         return jsonify({"erro": "Não é possível agendar uma sessão no passado."}), 400
 
     if _existe_conflito(id_usuario, campos["inicio_previsto"], campos["fim_previsto"]):
@@ -447,7 +447,7 @@ def iniciar_sessao(id_sessao):
 
     # O job marca como "perdida" a cada minuto; até lá (ou com o agendador
     # desligado) a sessão vencida ainda estaria "pendente".
-    if sessao.fim_previsto <= datetime.utcnow():
+    if sessao.fim_previsto <= datas.agora_utc():
         return jsonify({"erro": "O horário desta sessão já terminou. Agende uma nova."}), 409
 
     ja_em_andamento = _sessao_em_andamento(id_usuario)
@@ -455,7 +455,7 @@ def iniciar_sessao(id_sessao):
         return _erro_ja_em_andamento(ja_em_andamento)
 
     sessao.status = StatusSessao.em_andamento
-    sessao.iniciada_em = datetime.utcnow()
+    sessao.iniciada_em = datas.agora_utc()
     db.session.commit()
 
     # A DURAÇÃO do timer é a duração planejada (fim_previsto - inicio_previsto),

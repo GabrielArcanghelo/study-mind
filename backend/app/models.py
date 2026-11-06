@@ -8,13 +8,19 @@ divergência de nome vira uma migração tentando "consertar" algo que já está
 correto.
 """
 
-from datetime import datetime
 import enum
 
 from sqlalchemy import UniqueConstraint
 
 from .extensions import db
+from .utils import datas
 from .utils.datas import hoje_aluno
+
+
+def _agora():
+    """Default das colunas de data. Chama pelo módulo, e não guarda a função,
+    para que o patch de `app.utils.datas.agora_utc` nos testes também valha aqui."""
+    return datas.agora_utc()
 
 
 # ---------------------------------------------------------------------------
@@ -77,7 +83,7 @@ class Usuario(db.Model):
     email = db.Column(db.String(150), unique=True, nullable=False, index=True)
     senha_hash = db.Column(db.String(255), nullable=False)
     token = db.Column(db.String(255), nullable=True)
-    dt_cadastro = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    dt_cadastro = db.Column(db.DateTime, default=_agora, nullable=False)
     # Última troca de senha (UTC, sem frações de segundo). O valor vai dentro de
     # cada token; um token com valor diferente do atual é recusado (sessão antiga).
     senha_alterada_em = db.Column(db.DateTime, nullable=True)
@@ -108,7 +114,7 @@ class Materia(db.Model):
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False)
     nome = db.Column(db.String(100), nullable=False)
     cor = db.Column(db.String(7), nullable=True)
-    dt_cadastro = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    dt_cadastro = db.Column(db.DateTime, default=_agora, nullable=False)
 
     assuntos = db.relationship("Assunto", backref="materia", cascade="all, delete-orphan")
 
@@ -120,7 +126,7 @@ class Assunto(db.Model):
     materias_id = db.Column(db.Integer, db.ForeignKey("materias.id", ondelete="CASCADE"), nullable=False)
     nome = db.Column(db.String(150), nullable=False)
     descricao = db.Column(db.Text, nullable=True)
-    dt_cadastro = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    dt_cadastro = db.Column(db.DateTime, default=_agora, nullable=False)
     flashcards = db.relationship("Flashcard", backref="assunto", cascade="all, delete-orphan")
     questionarios = db.relationship("Questionario", backref="assunto", cascade="all, delete-orphan")
     anotacoes = db.relationship("Anotacao", backref="assunto", cascade="all, delete-orphan")
@@ -156,7 +162,7 @@ class RevisaoFlashcard(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     id_flashcard = db.Column(db.Integer, db.ForeignKey("flashcards.id", ondelete="CASCADE"), nullable=False)
     # index: a tela de desempenho (Bloco 16) filtra as revisões por período.
-    revisado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    revisado_em = db.Column(db.DateTime, default=_agora, nullable=False, index=True)
     qualidade = db.Column(db.SmallInteger, nullable=False)
     # Tempo de lembrar: da pergunta na tela até "Mostrar resposta" (0 a 600 s).
     # NULL = revisão sem tempo, que fica fora da tela de desempenho.
@@ -173,7 +179,7 @@ class Questionario(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     id_assunto = db.Column(db.Integer, db.ForeignKey("assuntos.id", ondelete="CASCADE"), nullable=False)
     origem = db.Column(db.Enum(OrigemQuestionario), nullable=False, default=OrigemQuestionario.manual)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
     # facil | medio | dificil; NULL = "não informada" (criados antes do Bloco 15)
     dificuldade = db.Column(db.String(10), nullable=True)
 
@@ -204,7 +210,7 @@ class TentativaQuestionario(db.Model):
     id_questionario = db.Column(db.Integer, db.ForeignKey("questionarios.id", ondelete="CASCADE"), nullable=False)
     id_usuario = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False)
     pontuacao = db.Column(db.Float, nullable=False)
-    concluido_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    concluido_em = db.Column(db.DateTime, default=_agora, nullable=False)
 
     respostas = db.relationship("RespostaQuestionario", backref="tentativa", cascade="all, delete-orphan")
 
@@ -234,8 +240,8 @@ class Anotacao(db.Model):
     titulo = db.Column(db.String(150), nullable=False)
     conteudo = db.Column(db.Text, nullable=False)
     origem = db.Column(db.Enum(OrigemAnotacao), nullable=False, default=OrigemAnotacao.usuario)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    atualizado_em = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
+    atualizado_em = db.Column(db.DateTime, default=_agora, onupdate=_agora, nullable=False)
 
 
 # ---------------------------------------------------------------------------
@@ -253,7 +259,7 @@ class DominioAssunto(db.Model):
     total_interacoes = db.Column(db.Integer, default=0, nullable=False)
     interacoes_corretas = db.Column(db.Integer, default=0, nullable=False)
     ultima_vez_estudado = db.Column(db.DateTime, nullable=True)
-    atualizado_em = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    atualizado_em = db.Column(db.DateTime, default=_agora, onupdate=_agora, nullable=False)
 
 
 # ---------------------------------------------------------------------------
@@ -281,7 +287,7 @@ class SessaoEstudo(db.Model):
     status = db.Column(db.Enum(StatusSessao), nullable=False, default=StatusSessao.pendente)
     iniciada_em = db.Column(db.DateTime, nullable=True)
     concluida_em = db.Column(db.DateTime, nullable=True)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
 
     notificacoes = db.relationship("Notificacao", backref="sessao_estudo", cascade="all, delete-orphan")
 
@@ -293,7 +299,7 @@ class SequenciaEstudo(db.Model):
     sequencia_atual = db.Column(db.Integer, nullable=False, default=0)
     maior_sequencia = db.Column(db.Integer, nullable=False, default=0)
     ultimo_dia_estudado = db.Column(db.Date, nullable=True)
-    atualizado_em = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    atualizado_em = db.Column(db.DateTime, default=_agora, onupdate=_agora, nullable=False)
 
 
 class MetaEstudo(db.Model):
@@ -332,7 +338,7 @@ class Dispositivo(db.Model):
     id_usuario = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False)
     token_fcm = db.Column(db.String(255), nullable=False, unique=True)
     plataforma = db.Column(db.String(20), nullable=True)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
 
 
 # ---------------------------------------------------------------------------
@@ -346,8 +352,8 @@ class ConversaIA(db.Model):
     id_usuario = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False)
     id_assunto = db.Column(db.Integer, db.ForeignKey("assuntos.id", ondelete="SET NULL"), nullable=True)
     titulo = db.Column(db.String(150), nullable=True)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    atualizado_em = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
+    atualizado_em = db.Column(db.DateTime, default=_agora, onupdate=_agora, nullable=False)
 
     mensagens = db.relationship(
         "MensagemIA",
@@ -370,7 +376,7 @@ class MensagemIA(db.Model):
     id_questionario_gerado = db.Column(db.Integer, db.ForeignKey("questionarios.id", ondelete="SET NULL"), nullable=True)
     id_anotacao_gerada = db.Column(db.Integer, db.ForeignKey("anotacoes.id", ondelete="SET NULL"), nullable=True)
     tokens_utilizados = db.Column(db.Integer, nullable=True)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
 
     questionario_gerado = db.relationship("Questionario")
     anotacao_gerada = db.relationship("Anotacao")

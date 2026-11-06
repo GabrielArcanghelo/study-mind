@@ -177,3 +177,26 @@ class MarcarComoLidasTest(TesteNotificacoes):
         resposta = self.cliente.post("/notificacoes/lidas", json={"ids": [1]})
         self.assertEqual(resposta.status_code, 401)
         self.assertIn("erro", resposta.get_json())
+
+
+class TesteNotificacaoDeTeste(TesteComBanco):
+    """POST /notificacoes/teste só existe em desenvolvimento (modo debug)."""
+
+    def setUp(self):
+        super().setUp()
+        self.id_ana, self.headers_ana = self.criar_usuario_logado("ana@teste.com")
+
+    def test_fora_do_debug_responde_404_e_nao_cria_notificacao(self):
+        self.app.debug = False
+        resposta = self.cliente.post("/notificacoes/teste", headers=self.headers_ana)
+        self.assertEqual(resposta.status_code, 404)
+        self.assertIn("erro", resposta.get_json())
+        self.assertEqual(Notificacao.query.count(), 0)
+
+    def test_em_debug_cria_a_notificacao_de_teste(self):
+        self.app.debug = True
+        resposta = self.cliente.post("/notificacoes/teste", headers=self.headers_ana)
+        self.assertEqual(resposta.status_code, 201)
+        notificacao = Notificacao.query.one()
+        self.assertEqual(notificacao.id_usuario, self.id_ana)
+        self.assertEqual(notificacao.tipo, "teste")
