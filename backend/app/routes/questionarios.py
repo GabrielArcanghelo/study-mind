@@ -19,6 +19,7 @@ from ..services.gemini_service import gerar_questionario, ErroGeracaoIA, registr
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
 from ..utils import datas
+from ..utils.banca import filtrar_questoes_validas, validar_estilo
 from ..utils.dificuldade import validar_dificuldade
 from ..utils.tempo_resposta import validar_tempo_resposta
 
@@ -69,21 +70,26 @@ def gerar_questionario_ia(id_materia, id_assunto):
     if erro:
         return jsonify({"erro": erro}), 400
 
+    banca, formato, erro = validar_estilo(dados.get("banca"), dados.get("formato_alternativas"))
+    if erro:
+        return jsonify({"erro": erro}), 400
+
     try:
-        questoes_geradas = gerar_questionario(assunto.nome, assunto.descricao, quantidade, dificuldade)
+        questoes_geradas = gerar_questionario(
+            assunto.nome, assunto.descricao, quantidade, dificuldade, banca=banca, formato=formato,
+        )
     except ErroGeracaoIA as exc:
         return jsonify({"erro": registrar_falha_ia("questionário", exc)}), 502
 
-    questionario = Questionario(id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade)
+    questionario = Questionario(
+        id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade, banca=banca,
+    )
     db.session.add(questionario)
     db.session.flush()  # garante que questionario.id já existe, sem precisar commitar ainda
 
-    for item in questoes_geradas:
-        # Validação defensiva, mesmo raciocínio dos flashcards: um item mal
-        # formado não derruba a geração inteira, só é ignorado.
-        if not item.get("enunciado") or not item.get("alternativas") or not item.get("alternativa_correta"):
-            continue
-
+    # Validação defensiva, mesmo raciocínio dos flashcards: um item mal
+    # formado (ou fora do formato pedido) não derruba a geração inteira, só é ignorado.
+    for item in filtrar_questoes_validas(questoes_geradas, formato):
         questao = QuestaoQuestionario(
             id_questionario=questionario.id,
             enunciado=item["enunciado"],
@@ -98,6 +104,7 @@ def gerar_questionario_ia(id_materia, id_assunto):
     return jsonify({
         "id": questionario.id,
         "dificuldade": questionario.dificuldade,
+        "banca": questionario.banca,
         "questoes": [
             {
                 "id": q.id,
@@ -123,7 +130,7 @@ def listar_questionarios(id_materia, id_assunto):
 
     return jsonify([
         {"id": q.id, "origem": q.origem.value, "criado_em": q.criado_em.isoformat() + "Z", "total_questoes": len(q.questoes),
-         "dificuldade": q.dificuldade}
+         "dificuldade": q.dificuldade, "banca": q.banca}
         for q in assunto.questionarios
     ]), 200
 
@@ -140,6 +147,7 @@ def obter_questionario(id_questionario):
     return jsonify({
         "id": questionario.id,
         "dificuldade": questionario.dificuldade,
+        "banca": questionario.banca,
         "questoes": [
             {"id": q.id, "enunciado": q.enunciado, "alternativas": q.alternativas}
             for q in questionario.questoes

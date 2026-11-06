@@ -16,6 +16,9 @@ from contextlib import contextmanager
 import requests
 from flask import current_app
 
+from app.utils.banca import (
+    FORMATO_CERTO_ERRADO, FORMATO_GENERICO, QUANTIDADE_DE_ALTERNATIVAS, instrucao_de_banca, instrucao_de_formato,
+)
 from app.utils.dificuldade import DESCRICAO_BLOOM, DIFICULDADE_PADRAO
 
 # Códigos de erro que valem a pena tentar de novo — são sinais de
@@ -200,23 +203,36 @@ Responda APENAS com um JSON no formato abaixo, sem nenhum texto antes ou depois:
 
 
 def gerar_questionario(nome_assunto: str, descricao_assunto, quantidade: int,
-                       dificuldade: str = DIFICULDADE_PADRAO) -> list[dict]:
+                       dificuldade: str = DIFICULDADE_PADRAO, banca: str | None = None,
+                       formato: str = FORMATO_GENERICO) -> list[dict]:
+    """
+    Sem banca, o prompt é o genérico (4 alternativas, só a dificuldade).
+    Com banca, entra a instrução de estilo e o formato das alternativas dela.
+    banca e formato chegam já validados por utils.banca.validar_estilo.
+    """
     contexto = f', descrito como: "{descricao_assunto}"' if descricao_assunto else ""
+    estilo = f"\n{instrucao_de_banca(banca)}\n" if banca else ""
+    tipo = "" if formato == FORMATO_CERTO_ERRADO else " de múltipla escolha"
+    # O exemplo de JSON mostra o mesmo número de alternativas pedido no texto,
+    # para não puxar o modelo de volta às 4 alternativas.
+    exemplo_alternativas = (
+        '"Certo", "Errado"' if formato == FORMATO_CERTO_ERRADO
+        else ", ".join(['"..."'] * QUANTIDADE_DE_ALTERNATIVAS[formato])
+    )
 
     prompt = f"""Você é um assistente educacional especializado em criar material de estudo.
 
-Gere exatamente {quantidade} questões de múltipla escolha sobre o assunto "{nome_assunto}"{contexto}.
+Gere exatamente {quantidade} questões{tipo} sobre o assunto "{nome_assunto}"{contexto}.
 
 Nível de dificuldade: {DESCRICAO_BLOOM[dificuldade]}
-
-Cada questão deve ter exatamente 4 alternativas, sendo apenas uma correta, e uma breve
-explicação de por que a alternativa correta está certa.
+{estilo}
+{instrucao_de_formato(formato)}
 
 Responda APENAS com um JSON no formato abaixo, sem nenhum texto antes ou depois:
 [
   {{
     "enunciado": "...",
-    "alternativas": ["...", "...", "...", "..."],
+    "alternativas": [{exemplo_alternativas}],
     "alternativa_correta": "...",
     "explicacao": "..."
   }}

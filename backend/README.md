@@ -75,7 +75,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 ### Questionários
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/materias/<id>/assuntos/<id_assunto>/questionarios/gerar` | Gera questionário com IA (corpo: `quantidade` e `dificuldade` — `facil`, `medio` ou `dificil`; padrão `medio`; inválida → 400) |
+| POST | `/materias/<id>/assuntos/<id_assunto>/questionarios/gerar` | Gera questionário com IA (corpo: `quantidade` e `dificuldade` — `facil`, `medio` ou `dificil`; padrão `medio`; inválida → 400. Opcionais: `banca` — até 100 caracteres, sem ano; Cebraspe, FGV, FCC, Vunesp, Cesgranrio e INEP/ENEM têm formato próprio — e `formato_alternativas` — `quatro`, `cinco` ou `certo_errado`, usado só para outras bancas, padrão `cinco`. Sem banca: genérico com 4 alternativas. A resposta, a listagem e o detalhe trazem `banca`) |
 | GET | `/materias/<id>/assuntos/<id_assunto>/questionarios` | Lista os questionários do assunto |
 | GET | `/questionarios/<id>` | Detalha um questionário |
 | POST | `/questionarios/<id>/responder` | Envia respostas e recebe a correção (cada questão no máximo uma vez; questão repetida ou de outro questionário → 400) |

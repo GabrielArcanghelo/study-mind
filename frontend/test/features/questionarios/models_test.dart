@@ -19,6 +19,32 @@ void main() {
     expect(resumo.toJson()['criado_em'], '2026-10-13T15:04:05.000Z');
   });
 
+  test('Questionario e QuestionarioResumo: banca da API e nula no genérico', () {
+    final comBanca = Questionario.fromJson({
+      'id': 7,
+      'banca': 'FGV',
+      'questoes': [],
+    });
+    expect(comBanca.banca, 'FGV');
+    expect(comBanca.toJson()['banca'], 'FGV');
+
+    final generico = Questionario.fromJson({
+      'id': 8,
+      'banca': null,
+      'questoes': [],
+    });
+    expect(generico.banca, isNull);
+    expect(generico.toJson().containsKey('banca'), isFalse);
+
+    final resumo = QuestionarioResumo.fromJson({
+      'id': 7,
+      'total_questoes': 5,
+      'banca': 'Cebraspe',
+    });
+    expect(resumo.banca, 'Cebraspe');
+    expect(QuestionarioResumo.fromJson({'id': 8, 'total_questoes': 5}).banca, isNull);
+  });
+
   test('QuestionarioResumo: dificuldade da API e nula nos antigos', () {
     final base = {
       'id': 7,

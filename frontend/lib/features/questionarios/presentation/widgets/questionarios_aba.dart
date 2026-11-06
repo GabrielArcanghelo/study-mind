@@ -45,6 +45,7 @@ class QuestionariosAba extends ConsumerWidget {
       titulo: 'Gerar questionário com IA',
       rotulo: 'Quantas questões?',
       maximo: QuestionariosRepository.quantidadeMaxima,
+      comEstiloDeBanca: true,
     );
     if (config == null || !context.mounted) return;
 
@@ -55,6 +56,7 @@ class QuestionariosAba extends ConsumerWidget {
         assunto: assunto,
         quantidade: config.quantidade,
         dificuldade: config.dificuldade,
+        estilo: config.estilo,
       ),
       erroAtual: () => ref.read(gerarQuestionarioControllerProvider).error,
     );
@@ -94,7 +96,8 @@ class QuestionariosAba extends ConsumerWidget {
           titulo: 'Nenhum questionário ainda',
           mensagem:
               'A IA cria questões de múltipla escolha sobre este '
-              'assunto, com correção e explicação de cada resposta.',
+              'assunto, se quiser no estilo de uma banca, com correção e '
+              'explicação de cada resposta.',
           acao: BotaoPrincipal(
             ia: true,
             icone: AppIcones.ia,
@@ -104,11 +107,7 @@ class QuestionariosAba extends ConsumerWidget {
         ),
         itemBuilder: (context, questionario) => CartaoItem(
           titulo: _titulo(questionario),
-          subtitulo: switch (questionario.totalQuestoes) {
-            0 => 'Sem questões',
-            1 => '1 questão',
-            final total => '$total questões',
-          },
+          subtitulo: _subtitulo(questionario),
           inicio: const IconeEmQuadrado(
             icone: AppIcones.questionario,
             tom: TomFuncao.ia,
@@ -119,6 +118,17 @@ class QuestionariosAba extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// "10 questões" ou, com banca, "10 questões · estilo Cebraspe".
+  String _subtitulo(QuestionarioResumo questionario) {
+    final total = switch (questionario.totalQuestoes) {
+      0 => 'Sem questões',
+      1 => '1 questão',
+      final total => '$total questões',
+    };
+    final banca = questionario.banca;
+    return banca == null ? total : '$total · estilo $banca';
   }
 
   String _titulo(QuestionarioResumo questionario) {

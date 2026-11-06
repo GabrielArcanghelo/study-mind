@@ -140,6 +140,24 @@ abstract final class Validadores {
     };
   }
 
+  /// Nome da banca no campo "Outra", opcional: em branco o questionário é
+  /// genérico. Mesma regra do back-end: até 100 caracteres e sem ano
+  /// (quatro dígitos seguidos, como em "FGV 2019").
+  static String? nomeDaBanca(String? valor) {
+    final texto = valor?.trim() ?? '';
+    if (texto.isEmpty) return null;
+    if (texto.length > tamanhoMaximoBanca) {
+      return 'Use no máximo $tamanhoMaximoBanca caracteres.';
+    }
+    if (_ano.hasMatch(texto)) {
+      return 'Informe só o nome da banca, sem ano ou edição.';
+    }
+    return null;
+  }
+
+  static const tamanhoMaximoBanca = 100;
+  static final _ano = RegExp(r'\d{4}');
+
   /// Meta em minutos, opcional: em branco significa "sem meta".
   static String? Function(String?) metaMinutos(int maximo) {
     return (valor) {

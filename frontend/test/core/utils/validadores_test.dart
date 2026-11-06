@@ -2,6 +2,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mind/core/utils/validadores.dart';
 
 void main() {
+  group('nomeDaBanca (campo "Outra" da geração de questionário)', () {
+    test('em branco é válido (questionário genérico)', () {
+      expect(Validadores.nomeDaBanca(null), isNull);
+      expect(Validadores.nomeDaBanca('   '), isNull);
+    });
+
+    test('aceita o nome da banca até 100 caracteres', () {
+      expect(Validadores.nomeDaBanca('IBFC'), isNull);
+      expect(Validadores.nomeDaBanca('x' * 100), isNull);
+      expect(
+        Validadores.nomeDaBanca('x' * 101),
+        'Use no máximo 100 caracteres.',
+      );
+    });
+
+    test('recusa ano ou edição', () {
+      for (final valor in ['FGV 2019', 'IBFC2023', 'Cebraspe - 2024']) {
+        expect(
+          Validadores.nomeDaBanca(valor),
+          'Informe só o nome da banca, sem ano ou edição.',
+        );
+      }
+    });
+  });
+
   group('quantidadeEntre (limites da geração com IA)', () {
     final flashcards = Validadores.quantidadeEntre(1, 30);
     final questoes = Validadores.quantidadeEntre(1, 20);

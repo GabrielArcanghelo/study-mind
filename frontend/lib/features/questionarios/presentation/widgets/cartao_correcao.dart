@@ -4,10 +4,10 @@ import '../../../../core/theme/app_icones.dart';
 import '../../../../core/theme/app_medidas.dart';
 import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../core/theme/nivel_dominio.dart';
+import '../../../../core/utils/banca.dart';
 import '../../../../shared/widgets/etiqueta_status.dart';
 import '../../data/models/questionario.dart';
 import '../../data/models/resultado_questionario.dart';
-import 'cartao_questao.dart';
 
 /// Uma questão já corrigida: a alternativa certa em verde, a escolha errada
 /// do aluno em coral e a explicação da IA em violeta.
@@ -79,7 +79,7 @@ class CartaoCorrecao extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: _Alternativa(
-                      letra: letraDaAlternativa(i),
+                      letra: letraDaAlternativa(questao.alternativas, i),
                       texto: alternativa,
                       correta: alternativa == detalhe?.alternativaCorreta,
                       escolhida: alternativa == escolhida,

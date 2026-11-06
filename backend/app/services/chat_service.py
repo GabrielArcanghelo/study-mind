@@ -35,6 +35,7 @@ from .streak_service import obter_sequencia
 from .uso_ia_service import registrar_uso
 from ..utils import datas
 from ..utils.datas import agora_aluno, hoje_aluno, para_horario_aluno
+from ..utils.banca import filtrar_questoes_validas, validar_estilo
 from ..utils.dificuldade import validar_dificuldade
 
 MAX_MENSAGENS_HISTORICO = 20   # só as últimas N mensagens vão para a IA (controla custo e tamanho)
@@ -50,7 +51,7 @@ DECLARACOES_FUNCOES = [
     {
         "name": "gerar_questionario",
         "description": (
-            "Gera um questionário de múltipla escolha sobre qualquer tema pedido pelo aluno. "
+            "Gera um questionário (múltipla escolha ou Certo/Errado) sobre qualquer tema pedido pelo aluno. "
             "Use sempre que o aluno pedir questões, perguntas de prova, exercícios, simulado ou quiz."
         ),
         "parameters": {
@@ -64,6 +65,23 @@ DECLARACOES_FUNCOES = [
                     "description": (
                         "Nível de dificuldade, só se o aluno pedir: facil (lembrar e compreender), "
                         "medio (aplicar) ou dificil (analisar e avaliar). Omita para usar medio."
+                    ),
+                },
+                "banca": {
+                    "type": "string",
+                    "description": (
+                        "Só se o aluno pedir questões no estilo de uma banca de concurso ou vestibular "
+                        "(ex.: Cebraspe, FGV, FCC, Vunesp, Cesgranrio, ENEM). Passe só o nome da banca, "
+                        "sem ano nem edição. Omita para questões genéricas."
+                    ),
+                },
+                "formato_alternativas": {
+                    "type": "string",
+                    "enum": ["quatro", "cinco", "certo_errado"],
+                    "description": (
+                        "Só para banca que não seja Cebraspe, FGV, FCC, Vunesp, Cesgranrio ou INEP/ENEM "
+                        "(essas já têm formato próprio): quatro (A a D), cinco (A a E) ou certo_errado. "
+                        "Omita se o aluno não disser; o padrão para outras bancas é cinco."
                     ),
                 },
             },
@@ -150,12 +168,14 @@ def _fn_gerar_questionario(args, ctx):
     dificuldade, erro = validar_dificuldade(args.get("dificuldade"))
     if erro:
         return {"erro": erro}
+    # Mesma validação da rota: se a IA mandar "FGV 2019", recebe o erro e
+    # corrige na rodada seguinte do function calling.
+    banca, formato, erro = validar_estilo(args.get("banca"), args.get("formato_alternativas"))
+    if erro:
+        return {"erro": erro}
 
-    itens = gerar_questionario(tema, None, quantidade, dificuldade)
-    validos = [
-        i for i in itens
-        if isinstance(i, dict) and i.get("enunciado") and i.get("alternativas") and i.get("alternativa_correta")
-    ]
+    itens = gerar_questionario(tema, None, quantidade, dificuldade, banca=banca, formato=formato)
+    validos = filtrar_questoes_validas(itens, formato)
     if not validos:
         return {"erro": "Não foi possível montar questões válidas para esse tema."}
 
@@ -166,7 +186,7 @@ def _fn_gerar_questionario(args, ctx):
     id_assunto = ctx["conversa"].id_assunto
     if id_assunto:
         questionario = Questionario(
-            id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade,
+            id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade, banca=banca,
         )
         db.session.add(questionario)
         db.session.flush()
@@ -184,6 +204,7 @@ def _fn_gerar_questionario(args, ctx):
     return {
         "tema": tema,
         "dificuldade": dificuldade,
+        "banca": banca,
         "salvo": id_questionario is not None,
         "id_questionario": id_questionario,
         "questoes": validos,
@@ -392,6 +413,10 @@ REGRAS
 - Se o aluno pedir um nível de dificuldade (ex.: "5 questões difíceis"), passe o parâmetro dificuldade: facil para
   fácil/simples/básico, medio para médio/intermediário e dificil para difícil/desafiador/avançado. Sem pedido,
   omita o parâmetro (o padrão é medio).
+- Se o aluno pedir questões no estilo de uma banca (ex.: "questões estilo Cebraspe", "simulado da FGV"), passe
+  o parâmetro banca só com o nome dela, sem ano nem edição. Sem pedido, omita banca. Nunca diga que as questões
+  caíram numa prova real: elas são inéditas, apenas no estilo da banca.
+- Questões Certo/Errado: mostre a afirmação e as opções Certo e Errado, sem letras.
 - Você NÃO consegue criar matérias nem assuntos. Se o aluno quiser salvar os flashcards e ainda não tiver um assunto
   adequado, peça que ele crie o assunto no app e depois peça de novo, ou use listar_assuntos para sugerir um dos
   assuntos que ele já tem.

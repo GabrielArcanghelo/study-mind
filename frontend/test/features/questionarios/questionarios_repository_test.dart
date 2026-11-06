@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_mind/core/theme/dificuldade.dart';
 import 'package:study_mind/core/api/api_client.dart';
+import 'package:study_mind/core/utils/banca.dart';
 import 'package:study_mind/features/questionarios/data/models/questionario.dart';
 import 'package:study_mind/features/questionarios/data/questionarios_repository.dart';
 
@@ -85,6 +86,60 @@ void main() {
       'dificuldade': 'facil',
     });
     expect(questionario.dificuldade, Dificuldade.facil);
+  });
+
+  test('gerar envia a banca conhecida sem formato', () async {
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(201, {
+        'id': 7,
+        'banca': 'Cebraspe',
+        'questoes': [
+          {
+            'id': 31,
+            'enunciado': 'Afirmação',
+            'alternativas': ['Certo', 'Errado'],
+          },
+        ],
+      }),
+    );
+
+    final questionario = await cenario.repositorio.gerar(
+      materiaId: 2,
+      assuntoId: 5,
+      quantidade: 5,
+      estilo: const EstiloBanca(banca: 'Cebraspe'),
+    );
+
+    expect(cenario.adaptador.requisicoes.single.data, {
+      'quantidade': 5,
+      'dificuldade': 'medio',
+      'banca': 'Cebraspe',
+    });
+    expect(questionario.banca, 'Cebraspe');
+    expect(questionario.questoes.single.alternativas, ['Certo', 'Errado']);
+  });
+
+  test('gerar envia outra banca com o formato escolhido', () async {
+    final cenario = _montar(
+      (_) async => const RespostaFalsa(201, {'id': 7, 'questoes': []}),
+    );
+
+    await cenario.repositorio.gerar(
+      materiaId: 2,
+      assuntoId: 5,
+      quantidade: 5,
+      estilo: const EstiloBanca(
+        banca: 'IBFC',
+        formato: FormatoAlternativas.quatro,
+      ),
+    );
+
+    expect(cenario.adaptador.requisicoes.single.data, {
+      'quantidade': 5,
+      'dificuldade': 'medio',
+      'banca': 'IBFC',
+      'formato_alternativas': 'quatro',
+    });
   });
 
   test('listar e buscar usam os caminhos corretos', () async {

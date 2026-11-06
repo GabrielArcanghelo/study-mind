@@ -182,6 +182,8 @@ class Questionario(db.Model):
     criado_em = db.Column(db.DateTime, default=_agora, nullable=False)
     # facil | medio | dificil; NULL = "não informada" (criados antes do Bloco 15)
     dificuldade = db.Column(db.String(10), nullable=True)
+    # Estilo de banca pedido na geração (ex.: "Cebraspe", "FGV"); NULL = genérico
+    banca = db.Column(db.String(100), nullable=True)
 
     questoes = db.relationship("QuestaoQuestionario", backref="questionario", cascade="all, delete-orphan")
     tentativas = db.relationship("TentativaQuestionario", backref="questionario", cascade="all, delete-orphan")
@@ -194,7 +196,9 @@ class QuestaoQuestionario(db.Model):
     id_questionario = db.Column(db.Integer, db.ForeignKey("questionarios.id", ondelete="CASCADE"), nullable=False)
     enunciado = db.Column(db.Text, nullable=False)
     alternativas = db.Column(db.JSON, nullable=False)
-    alternativa_correta = db.Column(db.String(255), nullable=False)
+    # TEXT, e não VARCHAR(255): alternativas no estilo FGV/FCC podem ser longas,
+    # e um texto maior que a coluna derrubaria o salvamento do questionário.
+    alternativa_correta = db.Column(db.Text, nullable=False)
     explicacao = db.Column(db.Text, nullable=True)
 
     # Garante que o ORM apaga as respostas antes da questão (senão a FK seria violada).
@@ -221,7 +225,7 @@ class RespostaQuestionario(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     id_tentativa = db.Column(db.Integer, db.ForeignKey("tentativas_questionario.id", ondelete="CASCADE"), nullable=False)
     id_questao = db.Column(db.Integer, db.ForeignKey("questoes_questionario.id", ondelete="CASCADE"), nullable=False)
-    alternativa_selecionada = db.Column(db.String(255), nullable=False)
+    alternativa_selecionada = db.Column(db.Text, nullable=False)  # mesmo tamanho da alternativa_correta
     correta = db.Column(db.Boolean, nullable=False)
     # Tempo em foco na questão até a última escolha de alternativa (0 a 600 s).
     # NULL = resposta anterior ao Bloco 16, que fica fora da tela de desempenho.

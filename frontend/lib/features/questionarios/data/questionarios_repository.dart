@@ -1,5 +1,6 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/theme/dificuldade.dart';
+import '../../../core/utils/banca.dart';
 import 'models/questionario.dart';
 import 'models/questionario_resumo.dart';
 import 'models/resultado_questionario.dart';
@@ -31,16 +32,22 @@ class QuestionariosRepository {
   }
 
   /// Gera com IA. Pode vir com menos questões que [quantidade], ou nenhuma:
-  /// o back-end descarta o que a IA devolver malformado.
+  /// o back-end descarta o que a IA devolver malformado ou fora do formato
+  /// da banca. Sem [estilo], o questionário é genérico (4 alternativas).
   Future<Questionario> gerar({
     required int materiaId,
     required int assuntoId,
     required int quantidade,
     Dificuldade dificuldade = Dificuldade.padrao,
+    EstiloBanca estilo = EstiloBanca.generico,
   }) async {
     final dados = await _api.post(
       '${_base(materiaId, assuntoId)}/gerar',
-      dados: {'quantidade': quantidade, 'dificuldade': dificuldade.valorApi},
+      dados: {
+        'quantidade': quantidade,
+        'dificuldade': dificuldade.valorApi,
+        ...estilo.paraApi(),
+      },
       rotaDeIa: true,
     ) as Map<String, dynamic>;
     return Questionario.fromJson(dados);

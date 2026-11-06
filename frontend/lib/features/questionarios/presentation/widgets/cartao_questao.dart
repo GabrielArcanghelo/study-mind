@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_medidas.dart';
 import '../../../../core/theme/cores_study_mind.dart';
+import '../../../../core/utils/banca.dart';
 import '../../data/models/questionario.dart';
 
-/// Letra da alternativa: A, B, C...
-String letraDaAlternativa(int indice) => String.fromCharCode(65 + indice);
-
 /// Uma questão para responder: "QUESTÃO N", o enunciado e as alternativas
-/// como cartões A–D (escolha única).
+/// como cartões A, B, C... ou C/E no Certo/Errado (escolha única).
 class CartaoQuestao extends StatelessWidget {
   const CartaoQuestao({
     super.key,
@@ -61,7 +59,7 @@ class CartaoQuestao extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _Alternativa(
-                        letra: letraDaAlternativa(i),
+                        letra: letraDaAlternativa(questao.alternativas, i),
                         texto: alternativa,
                         selecionada: alternativa == escolhida,
                         habilitado: habilitado,
