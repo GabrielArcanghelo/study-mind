@@ -25,7 +25,10 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
    JWT_SECRET_KEY=<gere com: python -c "import secrets; print(secrets.token_hex(32))">
    GEMINI_API_KEY=<sua chave>
    GEMINI_MODEL=gemini-3.1-flash-lite
-   LIMITE_DIARIO_IA=30
+   LIMITE_DIARIO_IA=30                         # usos da IA por aluno por dia
+   LIMITE_IA_POR_MINUTO_ALUNO=5 per minute     # rajada de um aluno
+   LIMITE_IA_POR_MINUTO_GLOBAL=15 per minute   # soma de todos (abaixo da cota do Google)
+   LIMITE_GLOBAL_DIARIO_IA=                    # teto diário do servidor; vazio = desligado
    ATIVAR_AGENDADOR=1
    EMAIL_MODO=simulado   # ou smtp (veja o .env.example)
    PUSH_MODO=simulado    # ou fcm (exige FIREBASE_CREDENCIAIS, veja o .env.example)
@@ -61,7 +64,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 | GET / PUT / DELETE | `/materias/<id>` | Detalha / edita / remove |
 | POST / GET | `/materias/<id>/assuntos` | Cria / lista assuntos |
 | PUT / DELETE | `/materias/<id>/assuntos/<id_assunto>` | Edita / remove |
-| POST | `/materias/<id>/assuntos/sugerir-pdf` | Multipart, campo `arquivo` (PDF até 10 MB, conferido pelo conteúdo `%PDF-`). A IA sugere até 30 assuntos `{nome, descricao, ja_existe}`; **nada é salvo** e o PDF fica só na memória. Conta 1 uso no limite diário da IA (o mesmo do chat). Erros: 400 (sem arquivo, vazio, não é PDF, com senha, ilegível), 413 (> 10 MB), 422 (nenhum assunto), 429 (limite), 502 (IA) |
+| POST | `/materias/<id>/assuntos/sugerir-pdf` | Multipart, campo `arquivo` (PDF até 10 MB, conferido pelo conteúdo `%PDF-`). A IA sugere até 30 assuntos `{nome, descricao, ja_existe}`; **nada é salvo** e o PDF fica só na memória. Conta 1 uso da cota diária da IA (ver "Cota de uso da IA"). Erros: 400 (sem arquivo, vazio, não é PDF, com senha, ilegível), 413 (> 10 MB), 422 (nenhum assunto), 429 (limite diário), 502 (IA), 503 (limite por minuto ou teto do servidor) |
 | POST | `/materias/<id>/assuntos/lote` | `{"assuntos": [{nome, descricao}]}` (1 a 30): cria todos numa transação. Item inválido → 400; nome que já existe na matéria ou repetido no lote (ignora maiúsculas, acentos e espaços) → 409; nesses casos nada é criado |
 
 ### Flashcards (SM-2)
@@ -141,10 +144,35 @@ app/
   services/          # regras de negócio (SM-2, domínio, streak, Gemini, chat, notificações)
 ```
 
+## Cota de uso da IA
+
+A chave do Gemini fica só no servidor e é a mesma para todos os alunos; para o
+Google, a cota (requisições por minuto, tokens por minuto e requisições por dia)
+é do projeto inteiro. Para um aluno não esgotar a IA dos outros, as **quatro
+rotas de IA** (mensagem do chat, PDF → assuntos, gerar flashcards e gerar
+questionário) passam pelas mesmas regras (`services/uso_ia_service.py` e
+`utils/limite_ia.py`):
+
+| Regra | Configuração | Resposta |
+|---|---|---|
+| Cota diária por aluno, no dia do aluno (UTC-3). Cada ação conta 1 uso; as quatro rotas somam no mesmo contador (tabela `uso_ia`) | `LIMITE_DIARIO_IA` (padrão 30) | 429 `Você atingiu o limite de N usos da IA por dia. Volte amanhã!` |
+| Rajada por aluno (chave = id do JWT, não o IP) | `LIMITE_IA_POR_MINUTO_ALUNO` (padrão `5 per minute`) | 503 |
+| Rajada somando todos os alunos | `LIMITE_IA_POR_MINUTO_GLOBAL` (padrão `15 per minute`) | 503 |
+| Teto diário do servidor (controle de custo) | `LIMITE_GLOBAL_DIARIO_IA` (vazio = desligado) | 503 |
+
+- O uso é **reservado antes** de chamar o Gemini, com um `UPDATE` condicional e
+  atômico: duas requisições simultâneas no último uso não passam as duas.
+- Se a IA falhar (502) ou acontecer qualquer erro, o uso é **devolvido**.
+- Os tokens de todas as chamadas ao Gemini da ação (inclusive as gerações
+  internas do chat) são somados em `uso_ia.tokens_utilizados`, para estimar o custo.
+- Pedidos inválidos (400/404) não gastam a cota diária, mas contam na rajada.
+- 503, e não 429, nos limites temporários: no app, 429 significa "bloqueado até
+  amanhã".
+
 ## Limitações conhecidas
 
 - Com `PUSH_MODO=simulado` (padrão), o push só aparece no terminal (`[PUSH SIMULADO]`). Com `PUSH_MODO=fcm`, vai para todos os dispositivos do aluno; registros que o Firebase recusa como inválidos são removidos. Sem dispositivo, a notificação continua `enviada` e visível no app; ela só vira `falhou` se havia dispositivos e todos os envios falharam.
 - O arquivo da conta de serviço do Firebase fica fora do Git (`backend/segredos/` já é ignorado, ou uma pasta fora do repositório), e `FIREBASE_CREDENCIAIS` aponta para ele.
 - Com `EMAIL_MODO=simulado` (padrão), o código de redefinição de senha aparece no terminal (`[E-MAIL SIMULADO]`).
 - Para medir o envio real contra o RNF10: `python -m scripts.medir_envio_email <e-mail de uma conta cadastrada>`. Cada rodada troca o código de redefinição dessa conta. O resultado mais recente está no `PENDENCIAS.md`.
-- O limite de mensagens do chat (`LIMITE_DIARIO_IA`) protege a cota gratuita do Gemini.
+- A chave do Gemini é única e a cota do Google é do projeto inteiro; a divisão justa entre os alunos é feita pela cota de uso da IA (abaixo).

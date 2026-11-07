@@ -125,5 +125,20 @@ void main() {
       expect(const ApiException('x', statusCode: 502).falhaPassageira, isTrue);
       expect(const ApiException('x').falhaPassageira, isTrue);
     });
+
+    test('503 é IA ocupada: passageira, com a mensagem do back-end', () {
+      final excecao = ApiException.deDioException(
+        _erroComResposta(503, {
+          'erro': 'Muitos alunos estão usando a IA agora. Tente novamente em instantes.',
+        }),
+      );
+      expect(excecao.iaOcupada, isTrue);
+      expect(excecao.falhaPassageira, isTrue);
+      expect(excecao.limiteDiarioAtingido, isFalse);
+      expect(
+        ApiException.mensagemParaIa(excecao),
+        'Muitos alunos estão usando a IA agora. Tente novamente em instantes.',
+      );
+    });
   });
 }

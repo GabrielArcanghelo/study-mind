@@ -18,9 +18,11 @@ from ..models import Materia, Assunto, Flashcard, RevisaoFlashcard
 from ..services.gemini_service import gerar_flashcards, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
+from ..services.uso_ia_service import uso_da_ia
 from ..utils import datas
 from ..utils.datas import hoje_aluno
 from ..utils.dificuldade import validar_dificuldade
+from ..utils.limite_ia import limite_ia
 from ..utils.tempo_resposta import validar_tempo_resposta
 flashcards_bp = Blueprint(
     "flashcards", __name__, url_prefix="/materias/<int:id_materia>/assuntos/<int:id_assunto>/flashcards"
@@ -52,8 +54,31 @@ def _buscar_flashcard_do_usuario(id_flashcard, id_usuario):
     )
 
 
+def _salvar_flashcards(gerados, id_assunto, dificuldade):
+    flashcards_criados = []
+    for item in gerados:
+        # Validação defensiva: a IA pode eventualmente devolver um item
+        # incompleto. Pulamos esse item em vez de quebrar a geração inteira.
+        if not item.get("pergunta") or not item.get("resposta"):
+            continue
+
+        flashcard = Flashcard(
+            id_assunto=id_assunto,
+            pergunta=item["pergunta"],
+            resposta=item["resposta"],
+            proxima_revisao=hoje_aluno(),
+            dificuldade=dificuldade,
+        )
+        db.session.add(flashcard)
+        flashcards_criados.append(flashcard)
+
+    db.session.commit()
+    return flashcards_criados
+
+
 @flashcards_bp.post("/gerar")
 @jwt_required()
+@limite_ia
 def gerar_flashcards_ia(id_materia, id_assunto):
     """
     Pede pro Gemini gerar N flashcards sobre o assunto e já salva todos no
@@ -76,31 +101,15 @@ def gerar_flashcards_ia(id_materia, id_assunto):
     if erro:
         return jsonify({"erro": erro}), 400
 
+    # Conta 1 uso da cota diária do aluno (devolvido se a IA falhar).
     try:
-        gerados = gerar_flashcards(assunto.nome, assunto.descricao, quantidade, dificuldade)
+        with uso_da_ia(id_usuario):
+            gerados = gerar_flashcards(assunto.nome, assunto.descricao, quantidade, dificuldade)
+            flashcards_criados = _salvar_flashcards(gerados, id_assunto, dificuldade)
     except ErroGeracaoIA as exc:
         # 502 Bad Gateway: o erro não é do nosso servidor, é de um serviço
         # externo (a API do Gemini) que não respondeu como esperado.
         return jsonify({"erro": registrar_falha_ia("flashcards", exc)}), 502
-
-    flashcards_criados = []
-    for item in gerados:
-        # Validação defensiva: a IA pode eventualmente devolver um item
-        # incompleto. Pulamos esse item em vez de quebrar a geração inteira.
-        if not item.get("pergunta") or not item.get("resposta"):
-            continue
-
-        flashcard = Flashcard(
-            id_assunto=id_assunto,
-            pergunta=item["pergunta"],
-            resposta=item["resposta"],
-            proxima_revisao=hoje_aluno(),
-            dificuldade=dificuldade,
-        )
-        db.session.add(flashcard)
-        flashcards_criados.append(flashcard)
-
-    db.session.commit()
 
     return jsonify([
         {

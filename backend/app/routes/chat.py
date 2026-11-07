@@ -8,14 +8,15 @@ DELETE /chat/conversas/<id>                  -> apaga a conversa
 POST   /chat/conversas/<id>/mensagens        -> envia uma mensagem e recebe a resposta da IA
 """
 
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from ..extensions import db
 from ..models import Materia, Assunto, ConversaIA, MensagemIA
 from ..services.gemini_service import ErroGeracaoIA, registrar_falha_ia
 from ..services.chat_service import responder
-from ..services.uso_ia_service import uso_de_hoje
+from ..services.uso_ia_service import limite_diario, uso_da_ia
+from ..utils.limite_ia import limite_ia
 
 chat_bp = Blueprint("chat", __name__, url_prefix="/chat/conversas")
 
@@ -123,6 +124,7 @@ def excluir_conversa(id_conversa):
 
 @chat_bp.post("/<int:id_conversa>/mensagens")
 @jwt_required()
+@limite_ia
 def enviar_mensagem(id_conversa):
     id_usuario = int(get_jwt_identity())
 
@@ -138,22 +140,19 @@ def enviar_mensagem(id_conversa):
     if len(texto) > TAMANHO_MAXIMO_MENSAGEM:
         return jsonify({"erro": f"A mensagem pode ter no máximo {TAMANHO_MAXIMO_MENSAGEM} caracteres."}), 400
 
-    # Limite diário: protege a cota da IA e evita abuso.
-    limite = current_app.config["LIMITE_DIARIO_IA"]
-    usadas = uso_de_hoje(id_usuario)
-    if usadas >= limite:
-        return jsonify({"erro": f"Você atingiu o limite de {limite} mensagens por dia. Volte amanhã!"}), 429
-
+    # Cota diária do aluno (dividida com PDF, flashcards e questionários):
+    # reserva 1 uso, ou 429 sem chamar a IA. Se a IA falhar, o uso é devolvido.
     try:
-        resposta, id_questionario, flashcards_criados = responder(conversa, texto, id_usuario)
-        db.session.commit()
+        with uso_da_ia(id_usuario) as reserva:
+            resposta, id_questionario, flashcards_criados = responder(conversa, texto, id_usuario)
+            db.session.commit()
     except ErroGeracaoIA as exc:
-        db.session.rollback()  # desfaz tudo (inclusive questionário criado no meio do caminho)
+        # uso_da_ia já desfez tudo (inclusive questionário criado no meio do caminho).
         return jsonify({"erro": registrar_falha_ia(f"chat, conversa {id_conversa}", exc)}), 502
 
     return jsonify({
         "mensagem": _serializar_mensagem(resposta),
         "id_questionario": id_questionario,
         "flashcards_criados": flashcards_criados,
-        "uso": {"mensagens_hoje": usadas + 1, "limite_diario": limite},
+        "uso": {"mensagens_hoje": reserva.usos, "limite_diario": limite_diario()},
     }), 201

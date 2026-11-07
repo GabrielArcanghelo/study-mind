@@ -167,7 +167,7 @@ void main() {
 
   test('429 bloqueia o envio até o fim do dia do aluno', () async {
     const aviso =
-        'Você atingiu o limite de 30 mensagens por dia. Volte amanhã!';
+        'Você atingiu o limite de 30 usos da IA por dia. Volte amanhã!';
     final servidor = _Servidor(
       conversas: [_conversa(7)],
       aoEnviar: (_, _) async => const RespostaFalsa(429, {'erro': aviso}),
@@ -208,7 +208,7 @@ void main() {
     final estado = _estado(container);
     expect(estado.mensagens, hasLength(2));
     expect(estado.limiteAtingido(_agora), isTrue);
-    expect(estado.avisoLimite, contains('limite de 30 mensagens'));
+    expect(estado.avisoLimite, contains('limite de 30 usos da IA'));
   });
 
   test('502 guarda o erro, não bloqueia e permite tentar de novo', () async {

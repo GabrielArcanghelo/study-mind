@@ -3,7 +3,8 @@ import 'package:dio/dio.dart';
 /// Erro padronizado de qualquer chamada à API.
 ///
 /// Guarda o [statusCode] para que providers e telas decidam o que fazer
-/// (ex.: 429 no chat, 502 nas rotas de IA) sem depender do texto da mensagem.
+/// (ex.: 429 e 503 nas rotas de IA, 502 na falha do Gemini) sem depender do
+/// texto da mensagem.
 class ApiException implements Exception {
   const ApiException(this.mensagem, {this.statusCode});
 
@@ -63,18 +64,22 @@ class ApiException implements Exception {
   bool get semConexao => statusCode == null;
   bool get naoAutorizado => statusCode == 401;
 
-  /// Limite diário de uso da IA atingido (chat e leitura de PDF dividem o
-  /// mesmo limite).
+  /// Cota diária de uso da IA atingida. Chat, leitura de PDF, flashcards e
+  /// questionários dividem a mesma cota; só volta no dia seguinte.
   bool get limiteDiarioAtingido => statusCode == 429;
+
+  /// IA ocupada AGORA (muitos pedidos no minuto, do aluno ou de todos, ou o
+  /// teto do servidor). A mensagem do back-end já é amigável e passa sozinha.
+  bool get iaOcupada => statusCode == 503;
 
   /// Falha do Gemini nas rotas de IA. A mensagem crua tem detalhes técnicos
   /// e não deve ser mostrada ao aluno.
   bool get falhaDaIa => statusCode == 502;
 
-  /// Falhas que podem passar sozinhas (IA instável, rede, tempo esgotado):
-  /// vale oferecer "Tentar novamente". Um arquivo recusado (400, 413), por
-  /// exemplo, falharia igual na segunda vez.
-  bool get falhaPassageira => falhaDaIa || semConexao;
+  /// Falhas que podem passar sozinhas (IA instável ou ocupada, rede, tempo
+  /// esgotado): vale oferecer "Tentar novamente". Um arquivo recusado (400,
+  /// 413) ou a cota diária (429), por exemplo, falhariam igual na segunda vez.
+  bool get falhaPassageira => falhaDaIa || iaOcupada || semConexao;
 
   @override
   String toString() => mensagem;

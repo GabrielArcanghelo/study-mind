@@ -8,7 +8,7 @@ POST /materias/<id>/assuntos/sugerir-pdf -> a IA lê o PDF e SUGERE assuntos (na
 POST /materias/<id>/assuntos/lote        -> cria os assuntos que o aluno confirmou (todos ou nenhum)
 """
 
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from ..extensions import db
@@ -23,7 +23,8 @@ from ..services.pdf_assuntos_service import (
     validar_pdf,
     validar_resposta_ia,
 )
-from ..services.uso_ia_service import registrar_uso, uso_de_hoje
+from ..services.uso_ia_service import LimiteIAAtingido, limite_diario, mensagem_limite_diario, uso_da_ia, uso_de_hoje
+from ..utils.limite_ia import limite_ia
 from ..utils.validacao import (
     LIMITE_BYTES_TEXT,
     LIMITE_NOME_ASSUNTO,
@@ -145,6 +146,7 @@ def deletar_assunto(materias_id, id_assunto):
 
 @assuntos_bp.post("/sugerir-pdf")
 @jwt_required()
+@limite_ia
 def sugerir_assuntos_pdf(materias_id):
     """
     Recebe um PDF (multipart, campo "arquivo") e devolve os assuntos que a IA
@@ -161,11 +163,10 @@ def sugerir_assuntos_pdf(materias_id):
     if not materia:
         return jsonify({"erro": "Matéria não encontrada."}), 404
 
-    # O limite vem antes de ler o arquivo: quem já esgotou nem gasta upload.
-    limite = current_app.config["LIMITE_DIARIO_IA"]
-    usados = uso_de_hoje(usuario_id)
-    if usados >= limite:
-        return jsonify({"erro": f"Você atingiu o limite de {limite} usos da IA por dia. Volte amanhã!"}), 429
+    # Checagem rápida antes de ler o arquivo: quem já esgotou nem gasta a leitura
+    # do PDF. A reserva de verdade (atômica) vem logo antes da IA, em uso_da_ia.
+    if uso_de_hoje(usuario_id) >= limite_diario():
+        raise LimiteIAAtingido(mensagem_limite_diario(), 429)
 
     arquivo = request.files.get("arquivo")
     if arquivo is None:
@@ -176,17 +177,16 @@ def sugerir_assuntos_pdf(materias_id):
     if erro:
         return jsonify({"erro": erro}), 413 if erro == ERRO_GRANDE else 400
 
+    # Conta 1 uso da cota diária, mesmo que a IA não ache nenhum assunto (ela
+    # trabalhou). Resposta inválida ou falha da IA devolvem o uso.
     try:
-        resposta, tokens = sugerir_assuntos_de_pdf(
-            conteudo, materia.nome, MAXIMO_SUGESTOES, LIMITE_NOME_ASSUNTO, LIMITE_DESCRICAO_SUGERIDA,
-        )
-        sugestoes = validar_resposta_ia(resposta)
+        with uso_da_ia(usuario_id) as reserva:
+            resposta, _tokens = sugerir_assuntos_de_pdf(
+                conteudo, materia.nome, MAXIMO_SUGESTOES, LIMITE_NOME_ASSUNTO, LIMITE_DESCRICAO_SUGERIDA,
+            )
+            sugestoes = validar_resposta_ia(resposta)
     except ErroGeracaoIA as exc:
         return jsonify({"erro": registrar_falha_ia(f"PDF, matéria {materias_id}", exc)}), 502
-
-    # A IA trabalhou (mesmo que não tenha achado nada): o uso conta.
-    registrar_uso(usuario_id, tokens)
-    db.session.commit()
 
     if not sugestoes:
         return jsonify({
@@ -195,7 +195,7 @@ def sugerir_assuntos_pdf(materias_id):
 
     return jsonify({
         "sugestoes": marcar_existentes(sugestoes, [a.nome for a in materia.assuntos]),
-        "uso": {"usos_hoje": usados + 1, "limite_diario": limite},
+        "uso": {"usos_hoje": reserva.usos, "limite_diario": limite_diario()},
     }), 200
 
 

@@ -62,6 +62,10 @@ MENSAGEM_IA_INDISPONIVEL = "A IA está indisponível no momento. Tente novamente
 # dentro do chat, enxerguem o mesmo prazo sem precisar recebê-lo por parâmetro.
 _prazo = contextvars.ContextVar("prazo_gemini", default=None)
 
+# Medidor de tokens da operação em andamento, ou None. Mesmo raciocínio do
+# _prazo: as gerações internas do chat também somam no medidor da rota.
+_medidor = contextvars.ContextVar("medidor_tokens_gemini", default=None)
+
 
 class ErroGeracaoIA(Exception):
     """
@@ -81,6 +85,22 @@ def orcamento_de_tempo(segundos: float):
         yield
     finally:
         _prazo.reset(token)
+
+
+class MedidorDeTokens:
+    def __init__(self):
+        self.total = 0
+
+
+@contextmanager
+def medir_tokens():
+    """Soma os tokens (usageMetadata.totalTokenCount) de todas as chamadas ao Gemini do bloco."""
+    medidor = MedidorDeTokens()
+    token = _medidor.set(medidor)
+    try:
+        yield medidor
+    finally:
+        _medidor.reset(token)
 
 
 def _tempo_restante():
@@ -143,7 +163,11 @@ def _post_gemini(corpo: dict) -> dict:
         # Erro definitivo, ou esgotamos as tentativas — desiste e informa.
         raise ErroGeracaoIA(f"A API do Gemini devolveu erro {resposta.status_code}: {resposta.text}")
 
-    return resposta.json()
+    dados = resposta.json()
+    medidor = _medidor.get()
+    if medidor is not None:
+        medidor.total += (dados.get("usageMetadata") or {}).get("totalTokenCount", 0) or 0
+    return dados
 
 
 def _chamar_gemini(prompt: str):

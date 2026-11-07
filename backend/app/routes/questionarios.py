@@ -18,9 +18,11 @@ from ..models import (
 from ..services.gemini_service import gerar_questionario, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
 from ..services.streak_service import registrar_atividade
+from ..services.uso_ia_service import uso_da_ia
 from ..utils import datas
 from ..utils.banca import filtrar_questoes_validas, validar_estilo
 from ..utils.dificuldade import validar_dificuldade
+from ..utils.limite_ia import limite_ia
 from ..utils.tempo_resposta import validar_tempo_resposta
 
 questionarios_bp = Blueprint(
@@ -51,8 +53,32 @@ def _buscar_questionario_do_usuario(id_questionario, id_usuario):
     )
 
 
+def _salvar_questionario(questoes_geradas, id_assunto, dificuldade, banca, formato):
+    questionario = Questionario(
+        id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade, banca=banca,
+    )
+    db.session.add(questionario)
+    db.session.flush()  # garante que questionario.id já existe, sem precisar commitar ainda
+
+    # Validação defensiva, mesmo raciocínio dos flashcards: um item mal
+    # formado (ou fora do formato pedido) não derruba a geração inteira, só é ignorado.
+    for item in filtrar_questoes_validas(questoes_geradas, formato):
+        questao = QuestaoQuestionario(
+            id_questionario=questionario.id,
+            enunciado=item["enunciado"],
+            alternativas=item["alternativas"],
+            alternativa_correta=item["alternativa_correta"],
+            explicacao=item.get("explicacao"),
+        )
+        db.session.add(questao)
+
+    db.session.commit()
+    return questionario
+
+
 @questionarios_bp.post("/gerar")
 @jwt_required()
+@limite_ia
 def gerar_questionario_ia(id_materia, id_assunto):
     id_usuario = int(get_jwt_identity())
 
@@ -74,32 +100,15 @@ def gerar_questionario_ia(id_materia, id_assunto):
     if erro:
         return jsonify({"erro": erro}), 400
 
+    # Conta 1 uso da cota diária do aluno (devolvido se a IA falhar).
     try:
-        questoes_geradas = gerar_questionario(
-            assunto.nome, assunto.descricao, quantidade, dificuldade, banca=banca, formato=formato,
-        )
+        with uso_da_ia(id_usuario):
+            questoes_geradas = gerar_questionario(
+                assunto.nome, assunto.descricao, quantidade, dificuldade, banca=banca, formato=formato,
+            )
+            questionario = _salvar_questionario(questoes_geradas, id_assunto, dificuldade, banca, formato)
     except ErroGeracaoIA as exc:
         return jsonify({"erro": registrar_falha_ia("questionário", exc)}), 502
-
-    questionario = Questionario(
-        id_assunto=id_assunto, origem=OrigemQuestionario.ia, dificuldade=dificuldade, banca=banca,
-    )
-    db.session.add(questionario)
-    db.session.flush()  # garante que questionario.id já existe, sem precisar commitar ainda
-
-    # Validação defensiva, mesmo raciocínio dos flashcards: um item mal
-    # formado (ou fora do formato pedido) não derruba a geração inteira, só é ignorado.
-    for item in filtrar_questoes_validas(questoes_geradas, formato):
-        questao = QuestaoQuestionario(
-            id_questionario=questionario.id,
-            enunciado=item["enunciado"],
-            alternativas=item["alternativas"],
-            alternativa_correta=item["alternativa_correta"],
-            explicacao=item.get("explicacao"),
-        )
-        db.session.add(questao)
-
-    db.session.commit()
 
     return jsonify({
         "id": questionario.id,

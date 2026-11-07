@@ -1,6 +1,6 @@
 """
 Chat livre com a IA: histórico e funções disponíveis (function calling).
-O limite diário de uso fica em uso_ia_service (dividido com a leitura de PDF).
+O limite diário de uso fica em uso_ia_service (a rota reserva o uso antes de chamar responder).
 
 PAPEL DE CADA PEÇA
   gemini_service.conversar  -> fala com o Gemini e cuida do "vai-e-volta" das funções
@@ -32,7 +32,6 @@ from .dominio_service import aplicar_decaimento
 from .gemini_service import conversar, gerar_flashcards, gerar_questionario
 from .metas_service import detalhar_progresso, obter_progresso_metas
 from .streak_service import obter_sequencia
-from .uso_ia_service import registrar_uso
 from ..utils import datas
 from ..utils.datas import agora_aluno, hoje_aluno, para_horario_aluno
 from ..utils.banca import filtrar_questoes_validas, validar_estilo
@@ -520,7 +519,6 @@ def responder(conversa, texto_usuario, id_usuario):
         conversa.titulo = texto_usuario.strip().replace("\n", " ")[:60]
     conversa.atualizado_em = datas.agora_utc()
 
-    registrar_uso(id_usuario, tokens)
     db.session.flush()
 
     return resposta, contexto["id_questionario"], contexto["flashcards_criados"]

@@ -9,6 +9,7 @@ from flask import jsonify
 from werkzeug.exceptions import HTTPException
 
 from .extensions import db, jwt
+from .services.uso_ia_service import LimiteIAAtingido
 
 MENSAGENS_HTTP = {
     400: "Requisição inválida.",
@@ -25,8 +26,18 @@ def registrar_tratadores_de_erro(app):
     # --- Erros HTTP "normais" (404, 405, 400...) -----------------------------
     @app.errorhandler(HTTPException)
     def tratar_http(exc):
+        # Resposta pronta anexada ao erro: o 503 dos limites por minuto da IA
+        # (utils/limite_ia.py), que já sai em {"erro": ...}.
+        if exc.response is not None:
+            return exc.response
         mensagem = MENSAGENS_HTTP.get(exc.code, exc.description)
         return jsonify({"erro": mensagem}), exc.code
+
+    # --- Cota de uso da IA (services/uso_ia_service.py) -----------------------
+    # 429 = limite diário do aluno; 503 = teto diário do servidor inteiro.
+    @app.errorhandler(LimiteIAAtingido)
+    def tratar_limite_ia(exc):
+        return jsonify({"erro": exc.mensagem}), exc.status
 
     # --- Qualquer outra exceção não prevista (bug, banco fora do ar...) ------
     @app.errorhandler(Exception)

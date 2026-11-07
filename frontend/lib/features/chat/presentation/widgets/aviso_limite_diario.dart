@@ -8,7 +8,7 @@ import '../../../../shared/widgets/aviso_inline.dart';
 class AvisoLimiteDiario extends StatelessWidget {
   const AvisoLimiteDiario({super.key, required this.mensagem});
 
-  /// Texto do back-end ("Você atingiu o limite de N mensagens por dia...").
+  /// Texto do back-end ("Você atingiu o limite de N usos da IA por dia...").
   final String mensagem;
 
   @override

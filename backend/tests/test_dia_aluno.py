@@ -11,7 +11,7 @@ from datetime import date, datetime
 from app.extensions import db
 from app.models import DominioAssunto, Flashcard, Notificacao, UsoIA
 from app.services.chat_service import _fn_consultar_desempenho
-from app.services.uso_ia_service import registrar_uso, uso_de_hoje
+from app.services.uso_ia_service import reservar_uso, uso_de_hoje
 from app.services.notificacao_service import job_sequencia_em_risco
 from app.utils.datas import agora_aluno, hoje_aluno
 
@@ -140,8 +140,8 @@ class SequenciaDiaAlunoTest(TesteComAluno):
 class LimiteChatDiaAlunoTest(TesteComAluno):
     def test_uso_as_23h30_conta_no_dia_13_e_zera_a_meia_noite(self):
         with relogio_brasilia(2026, 10, 13, 23, 30):
-            registrar_uso(self.id_usuario, 10)
-            db.session.commit()
+            reserva = reservar_uso(self.id_usuario)
+            self.assertEqual(reserva.data, D13)
             self.assertEqual(uso_de_hoje(self.id_usuario), 1)
 
         self.assertEqual(UsoIA.query.filter_by(id_usuario=self.id_usuario).one().data, D13)

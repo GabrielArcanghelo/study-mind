@@ -209,7 +209,7 @@ class ChatController extends AsyncNotifier<EstadoChat> {
       bloqueadoAte: _fimDoDia(),
       avisoLimite:
           'Você atingiu o limite de ${resposta.limiteDiario} '
-          'mensagens por dia. Volte amanhã!',
+          'usos da IA por dia. Volte amanhã!',
     );
   }
 

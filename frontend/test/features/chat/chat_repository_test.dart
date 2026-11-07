@@ -51,7 +51,7 @@ void main() {
   test('429 chega como limite diário, com a mensagem do back-end', () async {
     final cenario = _montar(
       (_) async => const RespostaFalsa(429, {
-        'erro': 'Você atingiu o limite de 30 mensagens por dia. Volte amanhã!',
+        'erro': 'Você atingiu o limite de 30 usos da IA por dia. Volte amanhã!',
       }),
     );
 
@@ -64,7 +64,7 @@ void main() {
               'limiteDiarioAtingido',
               isTrue,
             )
-            .having((e) => e.mensagem, 'mensagem', contains('30 mensagens')),
+            .having((e) => e.mensagem, 'mensagem', contains('30 usos da IA')),
       ),
     );
   });

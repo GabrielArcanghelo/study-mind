@@ -7,6 +7,11 @@ load_dotenv()  # carrega o arquivo .env para as variáveis de ambiente do proces
 # Valores padrão usados tanto pela Config real (quando a variável falta no .env)
 # quanto pela TestConfig.
 LIMITE_DIARIO_IA_PADRAO = 30
+# Limites por minuto das rotas de IA (flask-limiter). Por aluno: uma rajada de
+# um aluno não trava a IA dos outros. Global: a soma de todos fica abaixo da cota
+# por minuto do Google (ajuste pelo valor que o Google AI Studio mostra).
+LIMITE_IA_POR_MINUTO_ALUNO_PADRAO = "5 per minute"
+LIMITE_IA_POR_MINUTO_GLOBAL_PADRAO = "15 per minute"
 # O `flutter run -d chrome` sobe em uma porta aleatória, por isso a expressão
 # aceita qualquer porta em localhost.
 CORS_ORIGENS_PADRAO = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
@@ -62,8 +67,14 @@ class Config(ConfigBase):
     # Liga/desliga o agendador de notificações (ATIVAR_AGENDADOR=0 no .env desliga).
     ATIVAR_AGENDADOR = os.getenv("ATIVAR_AGENDADOR", "1") == "1"
 
-    # Máximo de mensagens do chat com a IA por aluno por dia (protege a cota gratuita do Gemini).
+    # Máximo de usos da IA por aluno por dia: chat, PDF, gerar flashcards e gerar
+    # questionário dividem a mesma conta (services/uso_ia_service.py).
     LIMITE_DIARIO_IA = int(os.getenv("LIMITE_DIARIO_IA", str(LIMITE_DIARIO_IA_PADRAO)))
+    LIMITE_IA_POR_MINUTO_ALUNO = os.getenv("LIMITE_IA_POR_MINUTO_ALUNO") or LIMITE_IA_POR_MINUTO_ALUNO_PADRAO
+    LIMITE_IA_POR_MINUTO_GLOBAL = os.getenv("LIMITE_IA_POR_MINUTO_GLOBAL") or LIMITE_IA_POR_MINUTO_GLOBAL_PADRAO
+    # Teto de usos da IA por dia somando TODOS os alunos (controle de custo).
+    # Vazio = desligado.
+    LIMITE_GLOBAL_DIARIO_IA = int(os.getenv("LIMITE_GLOBAL_DIARIO_IA") or 0) or None
 
     # Origens liberadas para o Flutter Web (CORS).
     CORS_ORIGENS = os.getenv("CORS_ORIGENS", CORS_ORIGENS_PADRAO)
@@ -101,6 +112,9 @@ class TestConfig(ConfigBase):
     GEMINI_MODEL = None
     ATIVAR_AGENDADOR = False
     LIMITE_DIARIO_IA = LIMITE_DIARIO_IA_PADRAO
+    LIMITE_IA_POR_MINUTO_ALUNO = LIMITE_IA_POR_MINUTO_ALUNO_PADRAO
+    LIMITE_IA_POR_MINUTO_GLOBAL = LIMITE_IA_POR_MINUTO_GLOBAL_PADRAO
+    LIMITE_GLOBAL_DIARIO_IA = None
     CORS_ORIGENS = CORS_ORIGENS_PADRAO
     EMAIL_MODO = "simulado"
     SMTP_SERVIDOR = "smtp.gmail.com"
