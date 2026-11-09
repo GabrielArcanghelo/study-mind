@@ -26,7 +26,7 @@ from sqlalchemy import and_, case, or_
 
 from ..extensions import db
 from ..models import Materia, Assunto, SessaoEstudo, StatusSessao, TipoSessao
-from ..services.streak_service import registrar_atividade
+from ..services.streak_service import verificar_dia, verificar_meta_de_hoje
 from ..utils import datas
 
 sessoes_bp = Blueprint("sessoes", __name__, url_prefix="/sessoes")
@@ -426,9 +426,11 @@ def cancelar_sessao(id_sessao):
     if sessao.status not in (StatusSessao.pendente, StatusSessao.em_andamento):
         return jsonify({"erro": "Só é possível cancelar sessões pendentes ou em andamento."}), 409
 
-    # Cancelada não conta tempo estudado nem sequência: concluida_em fica
-    # vazio e registrar_atividade não é chamado.
+    # Cancelada não conta tempo estudado nem sequência: concluida_em fica vazio.
     sessao.status = StatusSessao.cancelada
+    # Flashcards e questões feitos durante ela deixam de estar "dentro de uma
+    # sessão" e voltam a somar na meta, que pode ter sido batida agora.
+    verificar_meta_de_hoje(id_usuario)
     db.session.commit()
     return jsonify(_serializar(sessao)), 200
 
@@ -487,7 +489,7 @@ def concluir_sessao(id_sessao):
     sessao.concluida_em = min(datas.agora_utc(), fim_do_timer)
     # A sequência conta no dia do aluno em que a sessão terminou de fato (já
     # limitado acima), não no dia do clique: 23h–23h59 concluída à 00h10 é do dia anterior.
-    registrar_atividade(id_usuario, dia=datas.para_horario_aluno(sessao.concluida_em).date())
+    verificar_dia(id_usuario, dia=datas.para_horario_aluno(sessao.concluida_em).date())
     db.session.commit()
 
     resposta = _serializar(sessao)

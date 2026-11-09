@@ -57,6 +57,16 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 | POST | `/auth/esqueci-senha` | `{email}` → envia um código de 6 dígitos (resposta sempre igual; 1 código por minuto) |
 | POST | `/auth/redefinir-senha` | `{email, codigo, nova_senha}` → troca a senha (código vale 15 min, uso único, 5 tentativas) e derruba as sessões antigas |
 
+### Perfil
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/perfil` | Dados da conta logada |
+| PUT | `/perfil` | Altera o nome |
+| POST | `/perfil/email/codigo` | `{novo_email, senha_atual}` → confere a senha (403 se errada), verifica disponibilidade (409 se em uso) e envia código de 6 dígitos ao e-mail novo (1 código por minuto) |
+| PUT | `/perfil/email` | `{codigo}` → confirma o código (vale 15 min, uso único, 5 tentativas), troca o e-mail mantendo as sessões ativas e avisa o e-mail antigo |
+| PUT | `/perfil/senha` | `{senha_atual, nova_senha}` → troca a senha, derruba as outras sessões e devolve par novo de tokens |
+| DELETE | `/perfil` | `{senha}` → exclui a conta e todos os dados do aluno (LGPD) |
+
 ### Matérias e assuntos
 | Método | Rota | Descrição |
 |---|---|---|
@@ -93,7 +103,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/dashboard` | Domínio por matéria e assunto + sequência + progresso das metas |
-| GET | `/sequencia` | Sequência atual, maior sequência e risco |
+| GET | `/sequencia` | Sequência atual, maior sequência, risco e `regra` (`meta_diaria` quando há meta diária definida, `atividade` quando não há) |
 
 ### Metas de estudo
 | Método | Rota | Descrição |
@@ -101,9 +111,12 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 | GET | `/metas` | Metas atuais e progresso de hoje e da semana |
 | PUT | `/metas` | Define/edita (`meta_diaria_minutos` 1–720, `meta_semanal_minutos` 1–5040); `null` remove; campo ausente não muda |
 
-Contam só os minutos de sessões **concluídas**, no dia do aluno (UTC-3) do
-`concluida_em`; a semana começa na segunda. `percentual` não tem teto (ex.: 120.0)
-e é `null` quando não há meta no período.
+Contam os minutos de sessões **concluídas** (no dia do aluno, UTC-3, do
+`concluida_em`) mais o tempo de resposta dos flashcards revisados e das questões
+respondidas fora de sessão (para não somar em dobro com o cronômetro). A semana
+começa na segunda. `percentual` não tem teto (ex.: 120.0) e é `null` quando não
+há meta no período. Com meta diária definida, o dia só conta na sequência quando
+o tempo estudado chega à meta.
 
 ### Sessões de estudo (cronograma)
 | Método | Rota | Descrição |

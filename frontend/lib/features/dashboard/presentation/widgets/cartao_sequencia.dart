@@ -7,13 +7,22 @@ import '../../data/models/sequencia.dart';
 
 /// Texto de situação da sequência. Função pura, para poder ser testada.
 String mensagemDaSequencia(Sequencia sequencia) {
-  if (sequencia.estudouHoje) return 'Você já estudou hoje. Continue assim!';
+  final usaMeta = sequencia.regra == RegraSequencia.metaDiaria;
+  if (sequencia.estudouHoje) {
+    return usaMeta
+        ? 'Você bateu sua meta de hoje. Continue assim!'
+        : 'Você já estudou hoje. Continue assim!';
+  }
   if (sequencia.emRisco) {
     final dias = sequencia.atual == 1 ? '1 dia' : '${sequencia.atual} dias';
-    return 'Estude hoje para não perder sua sequência de $dias.';
+    return usaMeta
+        ? 'Bata sua meta de hoje para não perder sua sequência de $dias.'
+        : 'Estude hoje para não perder sua sequência de $dias.';
   }
-  return 'Revise um flashcard ou responda um questionário para começar '
-      'uma sequência.';
+  return usaMeta
+      ? 'Bata sua meta diária para começar uma sequência.'
+      : 'Revise um flashcard ou responda um questionário para começar '
+            'uma sequência.';
 }
 
 /// Destaque da aba Início: dias seguidos de estudo, em laranja "chama"

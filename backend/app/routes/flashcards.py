@@ -17,7 +17,7 @@ from ..extensions import db
 from ..models import Materia, Assunto, Flashcard, RevisaoFlashcard
 from ..services.gemini_service import gerar_flashcards, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
-from ..services.streak_service import registrar_atividade
+from ..services.streak_service import verificar_dia
 from ..services.uso_ia_service import uso_da_ia
 from ..utils import datas
 from ..utils.datas import hoje_aluno
@@ -253,7 +253,7 @@ def revisar_flashcard(id_flashcard):
     db.session.flush()  # grava a revisão na transação para o cálculo já enxergá-la
 
     atualizar_dominio(id_usuario, flashcard.id_assunto)
-    registrar_atividade(id_usuario)  # atualiza a sequência de dias estudados do usuário
+    verificar_dia(id_usuario)  # conta o dia na sequência se a regra do aluno foi cumprida
 
     db.session.commit()
 

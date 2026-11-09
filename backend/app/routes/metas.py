@@ -8,7 +8,9 @@ PUT /metas  -> define, altera ou remove (null) as metas; campo ausente não muda
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from ..extensions import db
 from ..services.metas_service import definir_metas, obter_progresso_metas, validar_metas
+from ..services.streak_service import verificar_meta_de_hoje
 from ..utils.validacao import ler_corpo_json
 
 metas_bp = Blueprint("metas", __name__, url_prefix="/metas")
@@ -31,4 +33,7 @@ def salvar_metas():
     if erro:
         return jsonify({"erro": erro}), 400
     definir_metas(id_usuario, valores)
+    # Meta nova ou menor que o tempo já estudado hoje: o dia passa a contar na sequência.
+    verificar_meta_de_hoje(id_usuario)
+    db.session.commit()
     return jsonify(obter_progresso_metas(id_usuario)), 200

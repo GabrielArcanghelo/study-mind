@@ -126,8 +126,10 @@ DECLARACOES_FUNCOES = [
         "name": "consultar_desempenho",
         "description": (
             "Consulta o desempenho REAL do aluno: coeficiente de domínio (0 a 100) de cada assunto "
-            "estudado e a sequência de dias estudando. Use para sugerir o que revisar, montar dicas "
-            "personalizadas de rotina ou avaliar o progresso."
+            "estudado e a sequência de dias estudando. Na sequência, regra='meta_diaria' significa que um dia "
+            "só conta quando o aluno bate a meta diária de minutos (sessões, flashcards e questões somam tempo); "
+            "regra='atividade' (aluno sem meta diária) significa que qualquer estudo no dia conta. Use para sugerir "
+            "o que revisar, montar dicas personalizadas de rotina ou avaliar o progresso."
         ),
     },
     {
@@ -146,7 +148,8 @@ DECLARACOES_FUNCOES = [
     {
         "name": "consultar_metas",
         "description": (
-            "Consulta as metas de estudo do aluno (diária e semanal, em minutos) e o progresso REAL de hoje "
+            "Consulta as metas de estudo do aluno (diária e semanal, em minutos; sessões concluídas, flashcards e "
+            "questões somam tempo) e o progresso REAL de hoje "
             "e da semana, com quanto falta e o ritmo diário necessário para fechar a semana. Use para sugerir "
             "ajustes no cronograma, avaliar se ele está no ritmo ou responder sobre as metas."
         ),

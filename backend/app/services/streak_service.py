@@ -1,10 +1,13 @@
 """
 Sequência de dias estudando (streak).
 
-REGRA ÚNICA: conta como "estudou no dia" qualquer uma destas atividades:
-  - concluir uma sessão de estudo
-  - revisar um flashcard
-  - responder um questionário
+QUANDO O DIA CONTA (verificar_dia):
+  - Aluno COM meta diária: quando o tempo estudado no dia chega à meta. O tempo
+    é o mesmo da meta (metas_service): sessões concluídas + flashcards + questões.
+  - Aluno SEM meta diária: qualquer atividade (concluir sessão, revisar flashcard
+    ou responder questionário), a regra de antes das metas.
+Um dia que já contou não é descontado depois (ex.: o aluno aumenta a meta à
+noite), porque não guardamos o histórico das metas.
 
 O "dia" é o dia no horário LOCAL do aluno, não em UTC. Sem isso, quem estuda
 às 22h (01h UTC do dia seguinte) teria o estudo contado no dia errado.
@@ -20,8 +23,44 @@ o tempo passa mesmo quando ninguém faz requisição.
 from datetime import timedelta
 
 from ..extensions import db
-from ..models import SequenciaEstudo
+from ..models import MetaEstudo, SequenciaEstudo
 from ..utils.datas import hoje_aluno
+from .metas_service import minutos_estudados_no_dia
+
+REGRA_META_DIARIA = "meta_diaria"
+REGRA_ATIVIDADE = "atividade"
+
+
+def _meta_diaria(id_usuario):
+    meta = MetaEstudo.query.filter_by(id_usuario=id_usuario).first()
+    return meta.meta_diaria_minutos if meta else None
+
+
+def regra_da_sequencia(id_usuario):
+    """Qual regra vale para o aluno hoje: bater a meta diária ou só estudar."""
+    return REGRA_ATIVIDADE if _meta_diaria(id_usuario) is None else REGRA_META_DIARIA
+
+
+def verificar_dia(id_usuario, dia=None):
+    """
+    Chamada depois de uma atividade de estudo (flashcard, questionário, sessão).
+    Conta o dia na sequência se a regra do aluno foi cumprida. NÃO faz commit.
+    """
+    dia = dia or hoje_aluno()
+    meta = _meta_diaria(id_usuario)
+    if meta is None or minutos_estudados_no_dia(id_usuario, dia) >= meta:
+        registrar_atividade(id_usuario, dia)
+
+
+def verificar_meta_de_hoje(id_usuario):
+    """
+    Sem atividade nova, mas o tempo do dia ou a meta mudou (meta alterada, sessão
+    cancelada). Só conta o dia se HÁ meta e ela foi batida. NÃO faz commit.
+    """
+    hoje = hoje_aluno()
+    meta = _meta_diaria(id_usuario)
+    if meta is not None and minutos_estudados_no_dia(id_usuario, hoje) >= meta:
+        registrar_atividade(id_usuario, hoje)
 
 
 def registrar_atividade(id_usuario, dia=None):
@@ -65,6 +104,8 @@ def obter_sequencia(id_usuario):
     """Situação atual da sequência, já considerando dias sem estudar."""
     hoje = hoje_aluno()
     registro = SequenciaEstudo.query.filter_by(id_usuario=id_usuario).first()
+    # "estudou_hoje" quer dizer "o dia de hoje já contou", pela regra do aluno.
+    regra = regra_da_sequencia(id_usuario)
 
     if registro is None or registro.ultimo_dia_estudado is None:
         return {
@@ -73,6 +114,7 @@ def obter_sequencia(id_usuario):
             "ultimo_dia_estudado": None,
             "estudou_hoje": False,
             "em_risco": False,
+            "regra": regra,
         }
 
     ultimo = registro.ultimo_dia_estudado
@@ -87,4 +129,5 @@ def obter_sequencia(id_usuario):
         # Em risco: tem sequência ativa, mas ainda não estudou hoje. É o gatilho
         # das notificações "você vai perder sua sequência!".
         "em_risco": ainda_valida and not estudou_hoje and registro.sequencia_atual > 0,
+        "regra": regra,
     }

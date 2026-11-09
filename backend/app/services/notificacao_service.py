@@ -36,6 +36,7 @@ from ..models import (
 )
 from . import mensagens_notificacao as msg, push_service
 from .metas_service import detalhar_progresso, obter_progresso_metas
+from .streak_service import REGRA_META_DIARIA, regra_da_sequencia
 from ..utils import datas
 
 MINUTOS_LEMBRETE_ANTES = 10      # lembrete X minutos antes da sessão
@@ -229,12 +230,17 @@ def job_sequencia_em_risco(agora=None):
     for registro in em_risco:
         dias = registro.sequencia_atual
         faltam_meta = _meta_diaria_pendente(registro.id_usuario, hoje)
+        # Com meta diária, a sequência depende de BATER a meta: os textos de
+        # "revise um flashcard" seriam falsos. Sem faltam_meta, ele está numa sessão.
+        tem_meta = regra_da_sequencia(registro.id_usuario) == REGRA_META_DIARIA
         if hora_local >= HORA_ULTIMA_CHANCE:
             titulo, corpo = msg.sequencia_ultima_chance(dias, faltam_meta)
             chave = _chave_sequencia(registro.id_usuario, hoje, "final")
         else:
             if faltam_meta:
                 titulo, corpo = msg.sequencia_e_meta(dias, faltam_meta)
+            elif tem_meta:
+                titulo, corpo = msg.sequencia_em_risco_com_meta(dias)
             else:
                 titulo, corpo = msg.sequencia_em_risco(dias)
             chave = _chave_sequencia(registro.id_usuario, hoje, "aviso")

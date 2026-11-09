@@ -182,7 +182,8 @@ class EstudarAgoraTest(TesteComBanco):
         self.assertIsNone(SequenciaEstudo.query.filter_by(id_usuario=self.id_usuario).first())
 
     def test_concluida_conta_na_sequencia_e_nas_metas(self):
-        self.cliente.put("/metas", json={"meta_diaria_minutos": 60}, headers=self.headers)
+        # 45 min estudados batem a meta diária de 45: o dia conta na sequência.
+        self.cliente.put("/metas", json={"meta_diaria_minutos": 45, "meta_semanal_minutos": 60}, headers=self.headers)
         with relogio_brasilia(2026, 10, 14, 10, 0):
             id_sessao = self.estudar_agora().get_json()["id"]
         with relogio_brasilia(2026, 10, 14, 10, 45):
@@ -194,7 +195,8 @@ class EstudarAgoraTest(TesteComBanco):
         self.assertEqual(sequencia.sequencia_atual, 1)
         self.assertEqual(metas["diaria"]["minutos_estudados"], 45)
         self.assertEqual(metas["semanal"]["minutos_estudados"], 45)
-        self.assertEqual(metas["diaria"]["percentual"], 75.0)
+        self.assertEqual(metas["diaria"]["percentual"], 100.0)
+        self.assertEqual(metas["semanal"]["percentual"], 75.0)
 
     # --- Notificações -------------------------------------------------------------
 

@@ -81,8 +81,12 @@ class AcoesSessaoController extends AcaoController {
     if (ref.mounted) ref.invalidate(dashboardProvider);
   });
 
-  Future<bool> cancelar(int id) =>
-      _executarAcao(id, () => ref.read(sessoesRepositoryProvider).cancelar(id));
+  /// Cancelar uma sessão em andamento devolve para a meta e a sequência os
+  /// flashcards e questões respondidos durante ela.
+  Future<bool> cancelar(int id) => _executarAcao(id, () async {
+    await ref.read(sessoesRepositoryProvider).cancelar(id);
+    if (ref.mounted) ref.invalidate(dashboardProvider);
+  });
 
   /// Depois de qualquer resposta, inclusive 404/409 (a sessão mudou em outro
   /// lugar, ex.: o job a marcou como perdida), recarrega a sessão e a agenda

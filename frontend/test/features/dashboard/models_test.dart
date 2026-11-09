@@ -11,6 +11,7 @@ Map<String, dynamic> _dashboardJson() => {
     'ultimo_dia_estudado': '2026-10-13',
     'estudou_hoje': true,
     'em_risco': false,
+    'regra': 'meta_diaria',
   },
   'metas': {
     'diaria': {'meta_minutos': 60, 'minutos_estudados': 45, 'percentual': 75.0},
@@ -158,13 +159,14 @@ void main() {
   });
 
   group('Sequencia', () {
-    test('ultimo_dia_estudado é data sem fuso', () {
+    test('ultimo_dia_estudado é data sem fuso e lê a regra da API', () {
       final sequencia = Dashboard.fromJson(_dashboardJson()).sequencia;
       expect(sequencia.ultimoDiaEstudado, const DataCalendario(2026, 10, 13));
       expect(sequencia.ultimoDiaEstudado!.formatar(), '13/10/2026');
+      expect(sequencia.regra, RegraSequencia.metaDiaria);
     });
 
-    test('quem nunca estudou não tem ultimo_dia_estudado', () {
+    test('quem nunca estudou não tem ultimo_dia_estudado e padrão é atividade', () {
       final sequencia = Sequencia.fromJson({
         'sequencia_atual': 0,
         'maior_sequencia': 0,
@@ -173,7 +175,9 @@ void main() {
         'em_risco': false,
       });
       expect(sequencia.ultimoDiaEstudado, isNull);
+      expect(sequencia.regra, RegraSequencia.atividade);
       expect(sequencia.toJson()['ultimo_dia_estudado'], isNull);
+      expect(sequencia.toJson()['regra'], 'atividade');
     });
   });
 }

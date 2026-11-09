@@ -42,11 +42,19 @@ def sessao_perdida(titulo_sessao):
 
 
 def sequencia_em_risco(dias):
-    """Noite, ainda não estudou hoje e tem sequência ativa."""
+    """Noite, ainda não estudou hoje e tem sequência ativa (aluno sem meta diária)."""
     return _sortear([
         ("Sua sequência está em risco! 🔥", f"Você está há {dias} dias estudando. Não deixe a chama apagar hoje!"),
         ("Ei, a ofensiva! 🔥", f"{dias} dias seguidos de estudo... vai jogar isso fora? Revise um flashcard!"),
         ("Falta pouco pra acabar o dia ⏳", f"Sua sequência de {dias} dias depende de você. Bastam 2 minutos!"),
+    ])
+
+
+def sequencia_em_risco_com_meta(dias):
+    """Noite, sequência em risco, aluno com meta diária e uma sessão em andamento."""
+    return _sortear([
+        ("Sua sequência está em risco! 🔥", f"Conclua a sessão e bata a meta de hoje para manter seus {dias} dias seguidos!"),
+        ("Quase lá! 🎯", f"Sua sequência de {dias} dias depende da meta de hoje. Termine a sessão para ela contar!"),
     ])
 
 

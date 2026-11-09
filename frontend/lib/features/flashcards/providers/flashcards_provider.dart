@@ -5,6 +5,7 @@ import '../../../core/theme/dificuldade.dart';
 import '../../../core/utils/cronometro_pausavel.dart';
 import '../../../shared/providers/acao_controller.dart';
 import '../../../shared/providers/relogio_provider.dart';
+import '../../dashboard/providers/dashboard_provider.dart';
 import '../../materias/data/models/assunto.dart';
 import '../data/flashcards_repository.dart';
 import '../data/models/cartao_revisao.dart';
@@ -181,6 +182,7 @@ class SessaoRevisaoController extends AsyncNotifier<EstadoRevisao> {
       return;
     }
     if (!ref.mounted) return;
+    ref.invalidate(dashboardProvider);
 
     state = AsyncData(
       atual.copiarCom(

@@ -6,6 +6,7 @@ import '../../../core/utils/banca.dart';
 import '../../../core/utils/cronometro_pausavel.dart';
 import '../../../shared/providers/acao_controller.dart';
 import '../../../shared/providers/relogio_provider.dart';
+import '../../dashboard/providers/dashboard_provider.dart';
 import '../../materias/data/models/assunto.dart';
 import '../data/models/questionario.dart';
 import '../data/models/questionario_resumo.dart';
@@ -153,6 +154,7 @@ class ResolucaoQuestionarioController extends Notifier<EstadoResolucao> {
             },
           );
       if (ref.mounted) {
+        ref.invalidate(dashboardProvider);
         state = EstadoResolucao(escolhas: escolhas, resultado: resultado);
       }
     } on Object catch (erro) {

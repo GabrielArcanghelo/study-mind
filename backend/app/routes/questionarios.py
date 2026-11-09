@@ -17,7 +17,7 @@ from ..models import (
 )
 from ..services.gemini_service import gerar_questionario, ErroGeracaoIA, registrar_falha_ia
 from ..services.dominio_service import atualizar_dominio
-from ..services.streak_service import registrar_atividade
+from ..services.streak_service import verificar_dia
 from ..services.uso_ia_service import uso_da_ia
 from ..utils import datas
 from ..utils.banca import filtrar_questoes_validas, validar_estilo
@@ -267,7 +267,7 @@ def responder_questionario(id_questionario):
 
     db.session.flush()  # grava a pontuação na transação pra o cálculo já enxergá-la
     atualizar_dominio(id_usuario, questionario.assunto.id)  
-    registrar_atividade(id_usuario)  # atualiza a sequência de dias estudados do usuário
+    verificar_dia(id_usuario)  # conta o dia na sequência se a regra do aluno foi cumprida
 
     db.session.commit()
 
