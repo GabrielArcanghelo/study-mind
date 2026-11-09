@@ -3,6 +3,8 @@ Perfil do aluno logado (US04).
 
 GET    /perfil        -> dados da conta
 PUT    /perfil        -> altera o nome (o e-mail não muda por aqui)
+POST   /perfil/email/codigo -> confere a senha e envia um código ao e-mail novo
+PUT    /perfil/email  -> confirma o código e troca o e-mail (as sessões continuam)
 PUT    /perfil/senha  -> troca a senha, derruba as outras sessões e devolve tokens novos
 DELETE /perfil        -> exclui a conta e todos os dados do aluno (LGPD)
 
@@ -16,9 +18,18 @@ from werkzeug.security import check_password_hash
 
 from .. import config
 from ..extensions import db, limiter
+from ..services import troca_email_service as troca_email
+from ..services.redefinicao_senha_service import codigo_tem_formato_valido
 from ..services.tokens_service import registrar_troca_de_senha
 from ..utils.validacao import ler_corpo_json
-from .auth import emitir_tokens, usuario_para_json, validar_nome, validar_nova_senha
+from .auth import (
+    FORMATO_EMAIL,
+    emitir_tokens,
+    normalizar_email,
+    usuario_para_json,
+    validar_nome,
+    validar_nova_senha,
+)
 
 perfil_bp = Blueprint("perfil", __name__, url_prefix="/perfil")
 
@@ -43,6 +54,74 @@ def alterar_nome():
     current_user.nome = nome
     db.session.commit()
     return jsonify(usuario_para_json(current_user)), 200
+
+
+@perfil_bp.post("/email/codigo")
+@limiter.limit(config.LIMITE_PEDIR_CODIGO_EMAIL)
+@jwt_required()
+def pedir_codigo_troca_email():
+    dados, erro = ler_corpo_json(request)
+    if erro:
+        return jsonify({"erro": erro}), 400
+
+    novo_email = dados.get("novo_email")
+    senha_atual = dados.get("senha_atual")
+    if not novo_email or not senha_atual:
+        return jsonify({"erro": "Os campos novo_email e senha_atual são obrigatórios."}), 400
+    if not isinstance(novo_email, str) or not isinstance(senha_atual, str):
+        return jsonify({"erro": "Os campos novo_email e senha_atual devem ser texto."}), 400
+
+    # Erros de formato antes da conferência da senha: não gastam o cálculo do hash.
+    novo_email = normalizar_email(novo_email)
+    if not FORMATO_EMAIL.match(novo_email) or len(novo_email) > troca_email.TAMANHO_MAXIMO_EMAIL:
+        return jsonify({"erro": "Informe um e-mail válido."}), 400
+    if novo_email == current_user.email:
+        return jsonify({"erro": "O novo e-mail é igual ao atual."}), 400
+
+    # A senha vem antes de dizer se o e-mail está em uso: quem tem só um token
+    # roubado não consegue trocar o e-mail nem descobrir quais e-mails têm conta.
+    if not check_password_hash(current_user.senha_hash, senha_atual):
+        return jsonify({"erro": "Senha atual incorreta."}), 403
+    if troca_email.email_em_uso(novo_email, current_user.id):
+        return jsonify({"erro": "Já existe um usuário cadastrado com esse email."}), 409
+    if troca_email.pediu_ha_menos_de_um_minuto(current_user.id):
+        return jsonify({"erro": "Aguarde 1 minuto para pedir outro código."}), 429
+
+    troca_email.solicitar_codigo(current_user, novo_email)
+    return jsonify({
+        "mensagem": f"Enviamos um código de 6 dígitos para {novo_email}. Ele vale por 15 minutos.",
+    }), 200
+
+
+@perfil_bp.put("/email")
+@limiter.limit(config.LIMITE_CONFIRMAR_EMAIL)
+@jwt_required()
+def confirmar_troca_email():
+    dados, erro = ler_corpo_json(request)
+    if erro:
+        return jsonify({"erro": erro}), 400
+
+    codigo = dados.get("codigo")
+    if not codigo:
+        return jsonify({"erro": "O campo codigo é obrigatório."}), 400
+    if not isinstance(codigo, str):
+        return jsonify({"erro": "O campo codigo deve ser texto."}), 400
+
+    # Erro de formato não gasta tentativa.
+    codigo = codigo.strip()
+    if not codigo_tem_formato_valido(codigo):
+        return jsonify({"erro": "O código deve ter 6 dígitos."}), 400
+
+    resultado = troca_email.confirmar_troca(current_user, codigo)
+    if resultado == troca_email.CODIGO_INVALIDO:
+        return jsonify({"erro": "Código inválido ou expirado."}), 400
+    if resultado == troca_email.EMAIL_EM_USO:
+        return jsonify({"erro": "Já existe um usuário cadastrado com esse email."}), 409
+
+    return jsonify({
+        "mensagem": "E-mail alterado com sucesso.",
+        "usuario": usuario_para_json(current_user),
+    }), 200
 
 
 @perfil_bp.put("/senha")

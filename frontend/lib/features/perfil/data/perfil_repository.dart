@@ -5,7 +5,7 @@ import '../../auth/data/models/usuario.dart';
 
 /// Único ponto da feature de perfil que conversa com a API (`/perfil`).
 ///
-/// Também mantém os dados salvos no aparelho em dia: o nome novo, os tokens
+/// Também mantém os dados salvos no aparelho em dia: o nome e o e-mail novos, os tokens
 /// novos da troca de senha e a limpeza ao excluir a conta.
 class PerfilRepository {
   PerfilRepository(this._api, this._storage);
@@ -22,13 +22,42 @@ class PerfilRepository {
     return usuario;
   }
 
-  /// `PUT /perfil`. Só o nome pode ser alterado (o e-mail é só exibido).
+  /// `PUT /perfil`. Só o nome (o e-mail tem fluxo próprio, com código).
   Future<Usuario> alterarNome(String nome) async {
     final json = await _api.put(
       '/perfil',
       dados: {'nome': nome},
     ) as Map<String, dynamic>;
     final usuario = Usuario.fromJson(json);
+    await _storage.salvarUsuario(usuario.toJson());
+    return usuario;
+  }
+
+  /// `POST /perfil/email/codigo`. Confere a senha atual e envia um código de
+  /// 6 dígitos ao e-mail novo. Devolve a mensagem do back-end.
+  ///
+  /// Erros esperados (como [ApiException]): 403 senha errada, 409 e-mail de
+  /// outra conta, 429 pedido com menos de 1 minuto do anterior.
+  Future<String> pedirCodigoTrocaEmail({
+    required String novoEmail,
+    required String senhaAtual,
+  }) async {
+    final json = await _api.post(
+      '/perfil/email/codigo',
+      dados: {'novo_email': novoEmail, 'senha_atual': senhaAtual},
+    ) as Map<String, dynamic>;
+    return json['mensagem'] as String;
+  }
+
+  /// `PUT /perfil/email`. Confirma o código e troca o e-mail. Os tokens
+  /// continuam valendo (o back-end identifica o aluno pelo id), então só o
+  /// usuário salvo no aparelho é atualizado.
+  Future<Usuario> confirmarTrocaEmail(String codigo) async {
+    final json = await _api.put(
+      '/perfil/email',
+      dados: {'codigo': codigo},
+    ) as Map<String, dynamic>;
+    final usuario = Usuario.fromJson(json['usuario'] as Map<String, dynamic>);
     await _storage.salvarUsuario(usuario.toJson());
     return usuario;
   }

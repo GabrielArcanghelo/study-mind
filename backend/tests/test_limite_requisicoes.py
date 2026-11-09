@@ -80,6 +80,16 @@ class TesteLimiteRequisicoes(TesteComBanco):
             self.cliente.put("/perfil/senha", json=corpo, headers=headers)
         )
 
+    def test_pedir_codigo_email_bloqueia_a_partir_da_6a_tentativa(self):
+        _, headers = self.criar_usuario_logado("ana@teste.com")
+        corpo = {"novo_email": "ana.nova@teste.com", "senha_atual": "Errada123"}
+        for _ in range(5):
+            resposta = self.cliente.post("/perfil/email/codigo", json=corpo, headers=headers)
+            self.assertEqual(resposta.status_code, 403)
+        self.assert_bloqueado(
+            self.cliente.post("/perfil/email/codigo", json=corpo, headers=headers)
+        )
+
     def test_rotas_sem_limite_nao_sao_afetadas(self):
         _, headers = self.criar_usuario_logado("ana@teste.com")
         for _ in range(15):

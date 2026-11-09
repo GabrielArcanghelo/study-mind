@@ -28,6 +28,7 @@ from app.models import (
     Anotacao,
     Assunto,
     CodigoRedefinicaoSenha,
+    CodigoTrocaEmail,
     ConversaIA,
     Dispositivo,
     DominioAssunto,
@@ -74,6 +75,7 @@ DONO_DA_LINHA = {
     MensagemIA: lambda m: m.conversa.id_usuario,
     UsoIA: lambda u: u.id_usuario,
     CodigoRedefinicaoSenha: lambda c: c.id_usuario,
+    CodigoTrocaEmail: lambda c: c.id_usuario,
 }
 
 
@@ -116,6 +118,10 @@ def criar_um_de_cada(id_usuario, sufixo):
         UsoIA(id_usuario=id_usuario, data=date(2026, 10, 14), total_requisicoes=1),
         CodigoRedefinicaoSenha(
             id_usuario=id_usuario, codigo_hash="hash", criado_em=AGORA, expira_em=AGORA + timedelta(minutes=15),
+        ),
+        CodigoTrocaEmail(
+            id_usuario=id_usuario, email_novo=f"novo{sufixo}@teste.com", codigo_hash="hash",
+            criado_em=AGORA, expira_em=AGORA + timedelta(minutes=15),
         ),
     ])
     db.session.commit()

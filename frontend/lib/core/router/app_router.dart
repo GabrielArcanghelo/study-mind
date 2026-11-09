@@ -21,6 +21,7 @@ import '../../features/materias/presentation/screens/assuntos_screen.dart';
 import '../../features/materias/presentation/screens/estudar_screen.dart';
 import '../../features/notificacoes/data/models/mensagem_push.dart';
 import '../../features/notificacoes/presentation/screens/notificacoes_screen.dart';
+import '../../features/perfil/presentation/screens/alterar_email_screen.dart';
 import '../../features/perfil/presentation/screens/alterar_senha_screen.dart';
 import '../../features/perfil/presentation/screens/perfil_screen.dart';
 import '../../features/questionarios/presentation/screens/responder_questionario_screen.dart';
@@ -101,6 +102,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const PerfilScreen(),
         routes: [
           GoRoute(path: 'senha', builder: (_, _) => const AlterarSenhaScreen()),
+          GoRoute(path: 'email', builder: (_, _) => const AlterarEmailScreen()),
         ],
       ),
       StatefulShellRoute.indexedStack(

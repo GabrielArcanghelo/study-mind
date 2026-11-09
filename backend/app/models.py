@@ -96,6 +96,7 @@ class Usuario(db.Model):
     tentativas_questionario = db.relationship("TentativaQuestionario", backref="usuario", cascade="all, delete-orphan")
     dominios = db.relationship("DominioAssunto", backref="usuario", cascade="all, delete-orphan")
     codigos_redefinicao = db.relationship("CodigoRedefinicaoSenha", backref="usuario", cascade="all, delete-orphan")
+    codigos_troca_email = db.relationship("CodigoTrocaEmail", cascade="all, delete-orphan")
     # Sem backref: só existem para que excluir a conta (DELETE /perfil) apague também
     # estas tabelas pelo ORM, sem depender do ON DELETE CASCADE do banco.
     sequencia_estudo = db.relationship("SequenciaEstudo", uselist=False, cascade="all, delete-orphan")
@@ -408,6 +409,26 @@ class CodigoRedefinicaoSenha(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_usuario = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False, index=True)
+    codigo_hash = db.Column(db.String(255), nullable=False)
+    # Sem default: o serviço preenche com agora_utc(), que os testes conseguem simular.
+    criado_em = db.Column(db.DateTime, nullable=False)
+    expira_em = db.Column(db.DateTime, nullable=False)
+    tentativas = db.Column(db.Integer, nullable=False, default=0)
+    usado_em = db.Column(db.DateTime, nullable=True)
+
+
+class CodigoTrocaEmail(db.Model):
+    """
+    Código de 6 dígitos enviado ao e-mail NOVO na troca de e-mail do Perfil.
+    Tabela separada da redefinição de senha: lá o pedido novo apaga os códigos
+    anteriores, e um fluxo não pode apagar o código do outro.
+    """
+
+    __tablename__ = "codigos_troca_email"
+
+    id = db.Column(db.Integer, primary_key=True)
+    id_usuario = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False, index=True)
+    email_novo = db.Column(db.String(150), nullable=False)  # mesmo tamanho de usuario.email
     codigo_hash = db.Column(db.String(255), nullable=False)
     # Sem default: o serviço preenche com agora_utc(), que os testes conseguem simular.
     criado_em = db.Column(db.DateTime, nullable=False)

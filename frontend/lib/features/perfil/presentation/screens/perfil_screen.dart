@@ -22,8 +22,8 @@ import '../../../../core/theme/cores_study_mind.dart';
 import '../../../../shared/widgets/cabecalho_tela.dart';
 import '../../../../shared/widgets/icone_em_quadrado.dart';
 
-/// Perfil do aluno (US04): editar o nome, alterar a senha, sair e excluir a
-/// conta. Abre por cima das abas (fora do shell), pelo ícone do AppBar.
+/// Perfil do aluno (US04): editar o nome, alterar o e-mail e a senha, sair e
+/// excluir a conta. Abre por cima das abas (fora do shell), pelo ícone do AppBar.
 class PerfilScreen extends ConsumerWidget {
   const PerfilScreen({super.key});
 
@@ -98,7 +98,7 @@ class _Conteudo extends StatelessWidget {
 }
 
 /// Notificações, segurança e saída: permissão de push (quando disponível),
-/// alterar senha, sair e excluir a conta.
+/// alterar e-mail, alterar senha, sair e excluir a conta.
 class _AcoesDaConta extends ConsumerWidget {
   const _AcoesDaConta();
 
@@ -126,6 +126,15 @@ class _AcoesDaConta extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const LinhaNotificacoesAparelho(espaco: espaco),
+          ListTile(
+            contentPadding: espaco,
+            leading: const IconeEmQuadrado(icone: AppIcones.email, tamanho: 44),
+            title: const Text('Alterar e-mail'),
+            subtitle: const Text('Enviaremos um código para o novo e-mail.'),
+            trailing: Icon(AppIcones.avancar, size: 20, color: c.textoSuave),
+            onTap: () => context.push(Rotas.alterarEmail),
+          ),
+          const Divider(),
           ListTile(
             contentPadding: espaco,
             leading: const IconeEmQuadrado(icone: AppIcones.senha, tamanho: 44),

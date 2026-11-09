@@ -120,6 +120,7 @@ abstract final class Rotas {
   // AppBar de qualquer aba. Voltar devolve à aba de origem.
   static const perfil = '/perfil';
   static const alterarSenha = '$perfil/senha';
+  static const alterarEmail = '$perfil/email';
 
   /// Rotas acessíveis sem estar logado.
   static const publicas = {login, cadastro, esqueciSenha, redefinirSenha};

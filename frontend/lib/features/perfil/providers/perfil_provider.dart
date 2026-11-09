@@ -43,6 +43,41 @@ class SalvarNomeController extends AcaoController {
   }
 }
 
+/// Primeiro passo da troca de e-mail: pedir o código (também usado no
+/// "Reenviar código"). O estado guarda a mensagem do back-end.
+final pedirCodigoEmailControllerProvider =
+    NotifierProvider.autoDispose<PedirCodigoEmailController, AsyncValue<void>>(
+      PedirCodigoEmailController.new,
+    );
+
+class PedirCodigoEmailController extends AcaoController {
+  Future<bool> pedir({required String novoEmail, required String senhaAtual}) {
+    final repositorio = ref.read(perfilRepositoryProvider);
+    return executar(
+      () => repositorio.pedirCodigoTrocaEmail(
+        novoEmail: novoEmail,
+        senhaAtual: senhaAtual,
+      ),
+    );
+  }
+}
+
+/// Segundo passo da troca de e-mail: confirmar o código.
+final confirmarEmailControllerProvider =
+    NotifierProvider.autoDispose<ConfirmarEmailController, AsyncValue<void>>(
+      ConfirmarEmailController.new,
+    );
+
+class ConfirmarEmailController extends AcaoController {
+  Future<bool> confirmar(String codigo) {
+    final auth = ref.read(authProvider.notifier);
+    final repositorio = ref.read(perfilRepositoryProvider);
+    return executar(() async {
+      auth.usuarioAtualizado(await repositorio.confirmarTrocaEmail(codigo));
+    });
+  }
+}
+
 /// Trocar a senha estando logado.
 final alterarSenhaControllerProvider =
     NotifierProvider.autoDispose<AlterarSenhaController, AsyncValue<void>>(

@@ -38,6 +38,11 @@ def codigo_tem_formato_valido(codigo):
     return FORMATO_CODIGO.fullmatch(codigo) is not None
 
 
+def gerar_codigo():
+    """Código de 6 dígitos. Também usado pela troca de e-mail (troca_email_service)."""
+    return f"{secrets.randbelow(10**6):06d}"  # secrets: aleatório próprio para segurança
+
+
 # --- Pedido do código ---------------------------------------------------------
 
 def agendar_pedido_de_codigo(email):
@@ -81,7 +86,7 @@ def solicitar_codigo(email):
     # O pedido novo substitui os anteriores: só o último código vale.
     CodigoRedefinicaoSenha.query.filter_by(id_usuario=usuario.id).delete()
 
-    codigo = f"{secrets.randbelow(10**6):06d}"  # secrets: aleatório próprio para segurança
+    codigo = gerar_codigo()
     db.session.add(CodigoRedefinicaoSenha(
         id_usuario=usuario.id,
         codigo_hash=generate_password_hash(codigo),

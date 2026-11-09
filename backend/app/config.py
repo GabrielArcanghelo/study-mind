@@ -27,6 +27,8 @@ LIMITE_ESQUECI_SENHA = "5 per minute"
 LIMITE_REDEFINIR_SENHA = "10 per minute"
 LIMITE_ALTERAR_SENHA = "5 per minute"
 LIMITE_EXCLUIR_CONTA = "5 per minute"
+LIMITE_PEDIR_CODIGO_EMAIL = "5 per minute"
+LIMITE_CONFIRMAR_EMAIL = "10 per minute"
 
 
 class ConfigBase:

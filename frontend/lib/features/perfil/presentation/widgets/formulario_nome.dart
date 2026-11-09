@@ -88,13 +88,16 @@ class _FormularioNomeState extends ConsumerState<FormularioNome> {
           CampoComRotulo(
             rotulo: 'E-mail',
             child: TextFormField(
+              // A chave recria o campo quando o e-mail muda (initialValue
+              // só é lido na primeira montagem).
+              key: ValueKey(widget.usuario.email),
               initialValue: widget.usuario.email,
               enabled: false,
               // Desabilitado, mas legível (o cinza padrão fica claro demais).
               style: TextStyle(color: context.coresSM.textoSuave),
               decoration: InputDecoration(
                 fillColor: context.coresSM.fundo,
-                helperText: 'A troca de e-mail ainda não está disponível.',
+                helperText: 'Para trocar, use "Alterar e-mail" abaixo.',
                 helperMaxLines: 2,
               ),
             ),

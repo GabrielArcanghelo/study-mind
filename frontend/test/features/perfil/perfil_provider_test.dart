@@ -80,6 +80,47 @@ void main() {
     expect(_nomeLogado(cenario.container), 'Nome do outro navegador');
   });
 
+  test('pedir e confirmar troca de e-mail atualiza o authProvider', () async {
+    final cenario = await _logado((opcoes) async {
+      if (opcoes.path == '/perfil/email/codigo') {
+        return const RespostaFalsa(200, {
+          'mensagem': 'Enviamos um código de 6 dígitos.',
+        });
+      }
+      return const RespostaFalsa(200, {
+        'mensagem': 'E-mail alterado com sucesso.',
+        'usuario': {'id': 1, 'nome': 'Ana', 'email': 'ana.nova@teste.com'},
+      });
+    });
+    addTearDown(cenario.container.dispose);
+    final subPedir = cenario.container.listen(
+      pedirCodigoEmailControllerProvider,
+      (_, _) {},
+    );
+    final subConfirmar = cenario.container.listen(
+      confirmarEmailControllerProvider,
+      (_, _) {},
+    );
+    addTearDown(() {
+      subPedir.close();
+      subConfirmar.close();
+    });
+
+    final pediu = await cenario.container
+        .read(pedirCodigoEmailControllerProvider.notifier)
+        .pedir(novoEmail: 'ana.nova@teste.com', senhaAtual: 'segredo123');
+    expect(pediu, isTrue);
+
+    final trocou = await cenario.container
+        .read(confirmarEmailControllerProvider.notifier)
+        .confirmar('123456');
+    expect(trocou, isTrue);
+
+    final estado = cenario.container.read(authProvider) as AuthAutenticado;
+    expect(estado.usuario.email, 'ana.nova@teste.com');
+    expect(cenario.storage.usuario?['email'], 'ana.nova@teste.com');
+  });
+
   test('trocar a senha mantém o aparelho logado com os tokens novos', () async {
     final cenario = await _logado(
       (_) async => const RespostaFalsa(200, {
