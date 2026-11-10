@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 
 from app.extensions import db
 from app.models import SequenciaEstudo, SessaoEstudo, StatusSessao
+from app.utils.datas import agora_utc
 
 from tests.base import TesteComBanco, relogio_brasilia
 
@@ -40,7 +41,7 @@ class SessoesTest(TesteComBanco):
 
     def em_andamento(self, iniciada_ha):
         """Sessão de 1 h iniciada há `iniciada_ha` (agendada para o mesmo instante)."""
-        inicio = datetime.utcnow() - iniciada_ha
+        inicio = agora_utc() - iniciada_ha
         return self.criar_sessao(inicio, StatusSessao.em_andamento, iniciada_em=inicio)
 
     def post(self, id_sessao, acao):
@@ -64,12 +65,12 @@ class SessoesTest(TesteComBanco):
         self.assertIsNone(self.sequencia_registrada())
 
     def test_cancelar_pendente_continua_permitido(self):
-        id_sessao = self.criar_sessao(datetime.utcnow() + UMA_HORA)
+        id_sessao = self.criar_sessao(agora_utc() + UMA_HORA)
 
         self.assertEqual(self.post(id_sessao, "cancelar").status_code, 200)
 
     def test_cancelar_concluida_e_recusado(self):
-        id_sessao = self.criar_sessao(datetime.utcnow() - 2 * UMA_HORA, StatusSessao.concluida)
+        id_sessao = self.criar_sessao(agora_utc() - 2 * UMA_HORA, StatusSessao.concluida)
 
         self.assertEqual(self.post(id_sessao, "cancelar").status_code, 409)
 
@@ -96,7 +97,7 @@ class SessoesTest(TesteComBanco):
     def test_limite_conta_a_partir_do_inicio_real(self):
         # Agendada há 90 min e iniciada há 60 min (30 min de atraso): o timer
         # de 1 h termina agora, então o tempo estudado é a hora cheia.
-        agora = datetime.utcnow()
+        agora = agora_utc()
         id_sessao = self.criar_sessao(
             agora - timedelta(minutes=90),
             StatusSessao.em_andamento,
@@ -167,7 +168,7 @@ class SessoesTest(TesteComBanco):
     # --- C: não iniciar sessão vencida --------------------------------------
 
     def test_iniciar_sessao_vencida_e_recusado(self):
-        id_sessao = self.criar_sessao(datetime.utcnow() - 2 * UMA_HORA)
+        id_sessao = self.criar_sessao(agora_utc() - 2 * UMA_HORA)
 
         resposta = self.post(id_sessao, "iniciar")
 
@@ -176,7 +177,7 @@ class SessoesTest(TesteComBanco):
         self.assertEqual(db.session.get(SessaoEstudo, id_sessao).status, StatusSessao.pendente)
 
     def test_iniciar_atrasada_dentro_do_horario_e_permitido(self):
-        id_sessao = self.criar_sessao(datetime.utcnow() - timedelta(minutes=30))
+        id_sessao = self.criar_sessao(agora_utc() - timedelta(minutes=30))
 
         resposta = self.post(id_sessao, "iniciar")
 

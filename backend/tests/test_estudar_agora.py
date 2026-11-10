@@ -8,11 +8,12 @@ Testes do "Estudar agora" (US06, RNF02, RN03, RN01):
 """
 
 import unittest
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from app.extensions import db
 from app.models import Notificacao, SequenciaEstudo, SessaoEstudo, StatusSessao
 from app.services.notificacao_service import job_lembretes_sessao, job_sessoes_atrasadas_e_perdidas
+from app.utils.datas import agora_utc
 
 from tests.base import TesteComBanco, relogio_brasilia, termina_em_z
 
@@ -75,7 +76,7 @@ class EstudarAgoraTest(TesteComBanco):
             self.assertTrue(termina_em_z(corpo[campo]), campo)
 
     def test_sessao_agendada_continua_com_imediata_falso(self):
-        inicio = datetime.utcnow() + timedelta(hours=1)
+        inicio = agora_utc() + timedelta(hours=1)
         resposta = self.cliente.post("/sessoes", json={
             "titulo": "Revisar",
             "id_assunto": self.id_assunto,
@@ -106,7 +107,7 @@ class EstudarAgoraTest(TesteComBanco):
     # --- Uma sessão em andamento por vez ---------------------------------------
 
     def test_com_agendada_em_andamento_e_recusado(self):
-        agora = datetime.utcnow()
+        agora = agora_utc()
         id_agendada = self.inserir_sessao(
             agora, timedelta(hours=1), StatusSessao.em_andamento, iniciada_em=agora,
         )
@@ -129,7 +130,7 @@ class EstudarAgoraTest(TesteComBanco):
 
     def test_com_imediata_em_andamento_iniciar_agendada_e_recusado(self):
         id_imediata = self.estudar_agora().get_json()["id"]
-        id_agendada = self.inserir_sessao(datetime.utcnow(), timedelta(hours=1), StatusSessao.pendente)
+        id_agendada = self.inserir_sessao(agora_utc(), timedelta(hours=1), StatusSessao.pendente)
 
         resposta = self.post(id_agendada, "iniciar")
 
@@ -138,7 +139,7 @@ class EstudarAgoraTest(TesteComBanco):
 
     def test_imediata_nao_ocupa_a_agenda(self):
         self.estudar_agora()
-        inicio = datetime.utcnow() + timedelta(hours=1)
+        inicio = agora_utc() + timedelta(hours=1)
 
         resposta = self.cliente.post("/sessoes", json={
             "titulo": "Revisar frações",
@@ -202,7 +203,7 @@ class EstudarAgoraTest(TesteComBanco):
 
     def test_jobs_ignoram_imediata_mesmo_esquecida(self):
         # RN01: passou do teto há horas e continua em andamento até o aluno decidir.
-        iniciada = datetime.utcnow() - timedelta(hours=5)
+        iniciada = agora_utc() - timedelta(hours=5)
         id_sessao = self.inserir_sessao(
             iniciada, timedelta(hours=4), StatusSessao.em_andamento,
             iniciada_em=iniciada, imediata=True, id_assunto=self.id_assunto,
@@ -233,7 +234,7 @@ class EstudarAgoraTest(TesteComBanco):
         id_outro = self.cliente.post(
             f"/materias/{id_materia}/assuntos", json={"nome": "Brasil Colônia"}, headers=self.headers
         ).get_json()["id"]
-        agora = datetime.utcnow()
+        agora = agora_utc()
         # Mais antiga: Frações. Mais recente: Brasil Colônia.
         self.inserir_sessao(agora - timedelta(days=2), timedelta(hours=1), StatusSessao.concluida,
                             iniciada_em=agora - timedelta(days=2), id_assunto=self.id_assunto)

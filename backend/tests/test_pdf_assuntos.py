@@ -10,10 +10,12 @@ Como rodar (dentro de backend/, com o venv ativo):
 """
 
 import unittest
+from contextlib import closing
 from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from flask import request
+from flask.testing import EnvironBuilder
 from pypdf import PdfWriter
 
 from app.config import TAMANHO_MAXIMO_PDF
@@ -162,10 +164,22 @@ class SugerirPdfTest(TesteComBanco):
 
     def enviar(self, conteudo=None, headers=None, nome="aula.pdf"):
         dados = {} if conteudo is None else {"arquivo": (BytesIO(conteudo), nome, "application/pdf")}
-        return self.cliente.post(
-            f"/materias/{self.id_materia}/assuntos/sugerir-pdf",
-            data=dados, headers=headers or self.headers, content_type="multipart/form-data",
-        )
+        # closing(EnvironBuilder) fecha o stream temporário que o cliente de
+        # teste do Werkzeug cria para corpos multipart > 500 KB, evitando
+        # ResourceWarning nos testes de 10 MB.
+        with closing(EnvironBuilder(
+            app=self.app,
+            path=f"/materias/{self.id_materia}/assuntos/sugerir-pdf",
+            method="POST",
+            data=dados,
+            headers=headers or self.headers,
+            content_type="multipart/form-data",
+        )) as builder:
+            requisicao = builder.get_request()
+            try:
+                return self.cliente.open(requisicao)
+            finally:
+                requisicao.environ["wsgi.input"].close()
 
     def assertErro(self, resposta, status, trecho):
         self.assertEqual(resposta.status_code, status, resposta.get_json())

@@ -9,6 +9,7 @@ separada, fora de uma requisição.
 import os
 
 from apscheduler.schedulers.background import BackgroundScheduler
+from flask.helpers import get_debug_flag
 
 from .services import notificacao_service as svc
 
@@ -34,10 +35,13 @@ def iniciar_agendador(app):
     if not app.config.get("ATIVAR_AGENDADOR", True):
         return
 
-    # Com `flask run --debug` o Flask sobe DOIS processos (o monitor de
-    # arquivos e o servidor de verdade). Sem esta checagem, cada notificação
-    # seria processada duas vezes. WERKZEUG_RUN_MAIN só existe no processo real.
-    if app.debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+    # Com `flask run --debug` (ou `python run.py`) o Flask sobe DOIS processos:
+    # o monitor de arquivos e o servidor de verdade. `app.debug` ainda é False
+    # durante `create_app()`, porque a CLI só liga o debug depois que a fábrica
+    # retorna; por isso lemos também `get_debug_flag()` (`FLASK_DEBUG`).
+    # `WERKZEUG_RUN_MAIN` só existe no processo filho (o servidor real).
+    em_debug = app.debug or get_debug_flag()
+    if em_debug and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         return
 
     if _agendador is not None:
