@@ -12,7 +12,7 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 
 ## Como rodar
 
-1. **Banco de dados:** crie o schema `estudos_ia` no MySQL e execute `criar_tabelas_sistema_estudos.sql` no Workbench.
+1. **Banco de dados:** execute `sql/criar_tabelas.sql` no MySQL Workbench (ele já cria o schema `estudos_ia` e todas as tabelas).
 2. **Ambiente virtual e dependências:**
 ```
    python -m venv venv

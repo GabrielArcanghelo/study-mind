@@ -2,7 +2,7 @@
 Modelos SQLAlchemy — Sistema de Estudos Personalizado
 
 Nomes de tabela e coluna em português, para bater exatamente com as tabelas
-já criadas no MySQL via criar_tabelas_sistema_estudos.sql. Isso é essencial:
+já criadas no MySQL via sql/criar_tabelas.sql. Isso é essencial:
 o Flask-Migrate compara este arquivo com o banco real, então qualquer
 divergência de nome vira uma migração tentando "consertar" algo que já está
 correto.
