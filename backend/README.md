@@ -99,11 +99,12 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 | POST / GET | `/materias/<id>/assuntos/<id_assunto>/anotacoes` | Cria / lista |
 | GET / PUT / DELETE | `/anotacoes/<id>` | Detalha / edita / remove |
 
-### Dashboard e sequência
+### Dashboard, sequência e desempenho
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/dashboard` | Domínio por matéria e assunto + sequência + progresso das metas |
 | GET | `/sequencia` | Sequência atual, maior sequência, risco e `regra` (`meta_diaria` quando há meta diária definida, `atividade` quando não há) |
+| GET | `/desempenho` | Estatísticas de tempo de resposta e taxa de acerto em questões e flashcards por faixa de tempo (`periodo` = `7d`, `30d` ou `tudo`; filtros opcionais `id_materia` e `id_assunto`) |
 
 ### Metas de estudo
 | Método | Rota | Descrição |
@@ -122,6 +123,8 @@ o tempo estudado chega à meta.
 | Método | Rota | Descrição |
 |---|---|---|
 | POST / GET | `/sessoes` | Agenda / lista sessões |
+| GET / POST | `/sessoes/estudar-agora` | Contexto de estudo imediato (sessão em andamento, última matéria, matérias) / cria e inicia sessão imediata |
+| GET | `/sessoes/historico` | Histórico paginado das sessões passadas (filtros: `id_materia`, `status`, `de`, `ate`, `pagina`, `por_pagina`) |
 | GET / PUT / DELETE | `/sessoes/<id>` | Detalha / edita / remove |
 | POST | `/sessoes/<id>/iniciar` | Inicia (uma por vez) |
 | POST | `/sessoes/<id>/concluir` | Conclui e registra atividade |
