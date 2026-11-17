@@ -42,7 +42,16 @@ flutter build web
 python -m http.server 8080 --directory build/web
 ```
 
-O push no Android será configurado na etapa dedicada (veja `../PENDENCIAS.md`).
+## Push no Android
+
+1. No Console do Firebase, adicione um app Android com o pacote `br.com.studymind.study_mind` e baixe o `google-services.json` para `android/app/` (fora do Git). Sem ele, o app ainda compila e funciona sem push.
+2. Suba o back-end na rede local (`flask --app run run --debug --host 0.0.0.0`, com `PUSH_MODO=fcm`) e rode no celular conectado por USB:
+
+   ```
+   flutter run -d <id-do-celular> --dart-define=API_URL=http://<IP-do-PC>:5000
+   ```
+
+   Ou gere o APK de debug (`flutter build apk --debug --dart-define=API_URL=http://<IP-do-PC>:5000`) em `build/app/outputs/flutter-apk/app-debug.apk` e instale no aparelho.
 
 ## Validar
 
