@@ -1,0 +1,71 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: studymind-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: estudos_ia
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-studymind_docker_senha}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    volumes:
+      - mysql_dados:/var/lib/mysql
+      # Na primeira inicialização do volume, cria todas as 21 tabelas automaticamente:
+      - ./backend/sql/criar_tabelas.sql:/docker-entrypoint-initdb.d/01-criar_tabelas.sql:ro
+    networks:
+      - study_mind_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: studymind-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      # Sobrescreve o host "localhost" do .env local para apontar para o container "db":
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-studymind_docker_senha}@db:3306/estudos_ia
+      # Libera tanto localhost (qualquer porta) quanto a porta 8080 do container frontend:
+      CORS_ORIGENS: ${CORS_ORIGENS:-^https?://(localhost|127\.0\.0\.1)(:\d+)?$}
+    volumes:
+      # Monta a pasta de segredos em modo somente leitura para o JSON do Firebase (quando usado):
+      - ./backend/segredos:/app/segredos:ro
+    ports:
+      - "5000:5000"
+    networks:
+      - study_mind_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        API_URL: ${API_URL:-http://localhost:5000}
+    container_name: studymind-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - study_mind_net
+
+volumes:
+  mysql_dados:
+
+networks:
+  study_mind_net:
+    driver: bridge

@@ -1,6 +1,7 @@
 from io import BytesIO
 
-from flask import Flask, Request
+from flask import Flask, Request, jsonify
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import Config
 from .extensions import db, jwt, cors, limiter
@@ -23,6 +24,10 @@ class RequisicaoEmMemoria(Request):
 def create_app(config_class=Config):
     """Fábrica do app. Os testes passam TestConfig; o run.py usa a Config padrão."""
     app = Flask(__name__)
+    # Atrás de proxy reverso (Nginx no Docker ou balanceador na hospedagem), lê
+    # o IP real do aluno em X-Forwarded-For para o Flask-Limiter não agrupar
+    # todos os alunos no IP interno do proxy.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     app.request_class = RequisicaoEmMemoria
     app.config.from_object(config_class)
 
@@ -82,6 +87,12 @@ def create_app(config_class=Config):
     registrar_tratadores_de_erro(app)
     # Recusa tokens emitidos antes da última troca de senha.
     registrar_verificacao_de_senha(jwt)
+
+    @app.get("/saude")
+    @limiter.exempt
+    def saude():
+        """Rota leve usada pelo healthcheck do Docker e da hospedagem."""
+        return jsonify({"status": "ok"}), 200
     
     # O agendador (lembretes e cobranças) inicia por último, com tudo registrado.
     # Em teste ele nunca sobe: as threads dele rodariam jobs sobre o banco de teste

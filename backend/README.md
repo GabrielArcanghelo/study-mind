@@ -39,6 +39,12 @@ API REST do **Study Mind**, aplicativo de estudos com IA: flashcards com repeti�
 ```
    A API fica em `http://127.0.0.1:5000`.
 
+5. **Com Docker Compose (na raiz do repositório):**
+```
+   docker compose up -d --build
+```
+   Sobe `db` (MySQL 8 com `sql/criar_tabelas.sql`), `backend` (Gunicorn em `http://localhost:5000`, `GET /saude` para healthcheck) e `frontend` (Nginx em `http://localhost:8080`).
+
 ## Convenções
 
 - Autenticação: header `Authorization: Bearer <token>` (obtido em `/auth/login`).
