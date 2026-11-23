@@ -179,4 +179,30 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'responsividade no celular estreito (320 px): rótulos das faixas não se sobrepõem',
+    (tester) async {
+      await _mostrar(
+        tester,
+        () async => RespostaFalsa(200, _comDados),
+        tamanho: const Size(320, 640),
+      );
+
+      expect(tester.takeException(), isNull);
+
+      final rotulos = ['Até 10 s', '10 a 30 s', '30 a 60 s', 'Mais de 60 s'];
+      final retangulos = [
+        for (final texto in rotulos) tester.getRect(find.text(texto)),
+      ];
+      for (var i = 0; i < retangulos.length - 1; i++) {
+        expect(
+          retangulos[i].right,
+          lessThanOrEqualTo(retangulos[i + 1].left),
+          reason:
+              'O rótulo "${rotulos[i]}" não pode invadir "${rotulos[i + 1]}"',
+        );
+      }
+    },
+  );
 }

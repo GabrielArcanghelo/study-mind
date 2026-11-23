@@ -224,7 +224,14 @@ class _Numero extends StatelessWidget {
         excludeSemantics: true,
         child: Column(
           children: [
-            Text(valor, style: tema.textTheme.headlineSmall),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                valor,
+                maxLines: 1,
+                style: tema.textTheme.headlineSmall,
+              ),
+            ),
             const SizedBox(height: 2),
             Text(
               rotulo,

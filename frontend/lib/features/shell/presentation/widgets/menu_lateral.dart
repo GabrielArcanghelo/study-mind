@@ -13,6 +13,9 @@ import 'barra_navegacao.dart';
 /// Menu lateral das telas largas (≥ 600 px): logo no topo, itens de 48 px
 /// com raio 14 (ativo em `primariaSuave`) e o cartão do perfil no rodapé.
 /// Substitui o `NavigationRail`.
+///
+/// Em telas de pouca altura (ex.: celular na horizontal), o conteúdo passa a
+/// rolar verticalmente em vez de estourar o espaço (`RenderFlex overflow`).
 class MenuLateral extends StatelessWidget {
   const MenuLateral({
     super.key,
@@ -30,41 +33,73 @@ class MenuLateral extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.coresSM;
+    // Em celulares na horizontal, o furo da câmera frontal adiciona recuo à
+    // esquerda no SafeArea; somamos esse recuo para manter os 232 px úteis.
+    final recuoEsquerdo = MediaQuery.paddingOf(context).left;
     return Container(
-      width: largura,
+      width: largura + recuoEsquerdo,
       decoration: BoxDecoration(
         color: c.superficie,
         border: Border(right: BorderSide(color: c.borda)),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
       child: SafeArea(
         right: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 20),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: MarcaStudyMind(
-                  fundoLogo: c.primaria,
-                  tracoLogo: c.noPrimaria,
-                  corTexto: c.tinta,
+        child: LayoutBuilder(
+          builder: (context, restricoes) {
+            final compacta = restricoes.maxHeight < 420;
+            final paddingVertical = compacta ? 12.0 : 24.0;
+            final espacoLogo = compacta ? 12.0 : 20.0;
+            final alturaMinima = (restricoes.maxHeight - paddingVertical * 2)
+                .clamp(0.0, double.infinity);
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                paddingVertical,
+                16,
+                paddingVertical,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: alturaMinima),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(8, 0, 8, espacoLogo),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: MarcaStudyMind(
+                              fundoLogo: c.primaria,
+                              tracoLogo: c.noPrimaria,
+                              corTexto: c.tinta,
+                            ),
+                          ),
+                        ),
+                        for (var i = 0; i < destinos.length; i++)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: _ItemMenu(
+                              destino: destinos[i],
+                              ativo: i == indiceAtual,
+                              aoTocar: () => aoSelecionar(i),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: _CartaoPerfil(),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            for (var i = 0; i < destinos.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: _ItemMenu(
-                  destino: destinos[i],
-                  ativo: i == indiceAtual,
-                  aoTocar: () => aoSelecionar(i),
-                ),
-              ),
-            const Spacer(),
-            const _CartaoPerfil(),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -107,12 +142,16 @@ class _ItemMenu extends StatelessWidget {
                 children: [
                   Icon(destino.icone, size: 20, color: corIcone),
                   const SizedBox(width: 12),
-                  Text(
-                    destino.rotulo,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: ativo ? FontWeight.w700 : FontWeight.w500,
-                      color: corTexto,
+                  Expanded(
+                    child: Text(
+                      destino.rotulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: ativo ? FontWeight.w700 : FontWeight.w500,
+                        color: corTexto,
+                      ),
                     ),
                   ),
                 ],
