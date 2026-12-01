@@ -1,0 +1,34 @@
+
+# Segredos e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+serviceAccount*.json
+google-services.json
+GoogleService-Info.plist
+firebase-config.js
+!firebase-config.exemplo.js
+key.properties
+
+# Hospedagem / deploy
+fly.toml
+backend/scripts/enviar_segredos_fly.py
+frontend/.firebase/
+.firebaserc
+
+# Dependencias, builds e caches
+venv/
+__pycache__/
+*.pyc
+build/
+.dart_tool/
+.gradle/
+local.properties
+*.iml
+.idea/
+.vscode/
+.flutter-plugins-dependencies
